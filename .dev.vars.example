@@ -1,0 +1,10 @@
+# Supabase Project Configuration (Cloudflare Worker Secrets / .dev.vars)
+SUPABASE_URL="https://kfkqdkyncysexwvfdxin.supabase.co"
+SUPABASE_SERVICE_ROLE_KEY="YOUR_SUPABASE_SERVICE_ROLE_OR_SECRET_KEY"
+
+# Session signing secret (generate a strong random 32+ char string)
+SESSION_SECRET="REPLACE_WITH_RANDOM_64_CHAR_HEX"
+
+# Optional Host Admin credentials (leave unset to use first-run Admin Claim UI)
+ADMIN_USERNAME=
+ADMIN_PASSWORD=

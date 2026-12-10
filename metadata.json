@@ -1,0 +1,6 @@
+{
+  "name": "TO UCHIHA",
+  "description": "Aplikasi simulasi ujian JFT-Basic mode CBT dengan tema Modern Crimson & Charcoal Dojo, timer 60 menit, evaluasi jawaban konkret, pelaporan WhatsApp, dan panel Host Anggi Sensei.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
