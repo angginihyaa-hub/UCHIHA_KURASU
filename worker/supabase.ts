@@ -141,6 +141,34 @@ export function getSupabase(env: WorkerBindings): SupabaseClient {
   });
 }
 
+export const SUPABASE_PAGE_SIZE = 1000;
+
+/**
+ * Fetches all matching rows across PostgREST 1,000-row page boundaries.
+ * Callers must pass a query builder with deterministic `.order(...)` clauses.
+ */
+export async function fetchAllRows<T>(
+  fetchPage: (
+    from: number,
+    to: number,
+  ) => PromiseLike<{ data: T[] | null; error: { message: string } | null }>,
+  maxPages = 20,
+): Promise<T[]> {
+  const all: T[] = [];
+  for (let page = 0; page < maxPages; page += 1) {
+    const from = page * SUPABASE_PAGE_SIZE;
+    const to = from + SUPABASE_PAGE_SIZE - 1;
+    const { data, error } = await fetchPage(from, to);
+    if (error) {
+      throw new Error(error.message);
+    }
+    if (!data || data.length === 0) break;
+    all.push(...data);
+    if (data.length < SUPABASE_PAGE_SIZE) break;
+  }
+  return all;
+}
+
 export function normalizeMemberName(name: string): string {
   return name.trim().replace(/\s+/g, ' ').toUpperCase();
 }

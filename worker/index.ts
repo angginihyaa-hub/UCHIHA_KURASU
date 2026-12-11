@@ -30,6 +30,7 @@ import {
 } from './gamification';
 import {
   appendActivityEvent,
+  fetchAllRows,
   getSupabase,
   mapActiveExamRow,
   mapActivityRow,
@@ -227,6 +228,24 @@ function requireAuth(role?: 'student' | 'admin'): MiddlewareHandler<AppEnv> {
   };
 }
 
+async function fetchQuestionStepCounts(
+  supabase: ReturnType<typeof getSupabase>,
+): Promise<Map<number, number>> {
+  const rows = await fetchAllRows<{ id: string; step_number: number }>((from, to) =>
+    supabase
+      .from('questions')
+      .select('id, step_number')
+      .order('step_number', { ascending: true })
+      .order('id', { ascending: true })
+      .range(from, to),
+  );
+  const counts = new Map<number, number>();
+  for (const row of rows) {
+    counts.set(row.step_number, (counts.get(row.step_number) ?? 0) + 1);
+  }
+  return counts;
+}
+
 async function buildAdminLiveSnapshot(
   supabase: ReturnType<typeof getSupabase>,
   includeAttempts = true,
@@ -237,7 +256,7 @@ async function buildAdminLiveSnapshot(
 }> {
   const [
     { data: studentRows },
-    { data: questionRows },
+    questionCountByStep,
     { data: attemptRows },
     { data: activeRows },
     { data: sessionRows },
@@ -246,7 +265,7 @@ async function buildAdminLiveSnapshot(
     supabase
       .from('students')
       .select('username, full_name, member_id, needs_setup, unlocked_step, kicked_flag, created_at, last_login_at, last_active_at'),
-    supabase.from('questions').select('id, step_number'),
+    fetchQuestionStepCounts(supabase),
     supabase
       .from('exam_attempts')
       .select(ATTEMPT_SUMMARY_COLUMNS)
@@ -275,12 +294,6 @@ async function buildAdminLiveSnapshot(
   const activeByUser = new Map<string, DbActiveExamRow>();
   for (const a of (activeRows || []) as DbActiveExamRow[]) {
     activeByUser.set(a.username, a);
-  }
-
-  const questionCountByStep = new Map<number, number>();
-  for (const q of questionRows || []) {
-    const sn = (q as { step_number: number }).step_number;
-    questionCountByStep.set(sn, (questionCountByStep.get(sn) ?? 0) + 1);
   }
 
   const attempts = (attemptRows || []).map((r) => mapAttemptRow(r as DbAttemptRow));
@@ -867,13 +880,13 @@ app.get('/api/student/dashboard', requireAuth('student'), async (c) => {
 
   const [
     { data: stepRows },
-    { data: questionRows },
+    countsByStep,
     { data: attemptRows },
     { data: classStudentRows },
-    { data: classAttemptRows },
+    classAttemptRows,
   ] = await Promise.all([
     supabase.from('steps').select('*').order('step_number', { ascending: true }),
-    supabase.from('questions').select('id, step_number'),
+    fetchQuestionStepCounts(supabase),
     supabase
       .from('exam_attempts')
       .select(ATTEMPT_SUMMARY_COLUMNS)
@@ -882,19 +895,19 @@ app.get('/api/student/dashboard', requireAuth('student'), async (c) => {
     supabase
       .from('students')
       .select('username, full_name, needs_setup, unlocked_step'),
-    supabase
-      .from('exam_attempts')
-      .select('id, username, full_name, step_number, score, max_score, passed, duration_seconds_used, submitted_at')
-      .order('submitted_at', { ascending: false })
-      .limit(1500),
+    fetchAllRows<ClassAttemptSummaryRow>(
+      (from, to) =>
+        supabase
+          .from('exam_attempts')
+          .select('id, username, full_name, step_number, score, max_score, passed, duration_seconds_used, submitted_at')
+          .order('submitted_at', { ascending: false })
+          .order('id', { ascending: true })
+          .range(from, to),
+      2,
+    ),
   ]);
 
   const attempts = (attemptRows || []).map((r) => mapAttemptRow(r as DbAttemptRow));
-  const countsByStep = new Map<number, number>();
-  for (const q of questionRows || []) {
-    const sn = (q as { step_number: number }).step_number;
-    countsByStep.set(sn, (countsByStep.get(sn) ?? 0) + 1);
-  }
 
   const steps = (stepRows || []).map((row) => {
     const step = mapStepRow(row as DbStepRow);
@@ -1087,20 +1100,27 @@ app.get('/api/student/practice/flashcards', requireAuth('student'), async (c) =>
 
   const maxStep = Math.max(1, student?.unlocked_step || 1);
 
-  let qQuery = supabase
-    .from('questions')
-    .select('*')
-    .in('section', ['MOJI_GOI', 'KAIWA_HYOGEN']);
+  const qRows = await fetchAllRows<DbQuestionRow>((from, to) => {
+    let qQuery = supabase
+      .from('questions')
+      .select('*')
+      .in('section', ['MOJI_GOI', 'KAIWA_HYOGEN']);
 
-  if (requestedStep && Number.isInteger(requestedStep) && requestedStep >= 1 && requestedStep <= maxStep) {
-    qQuery = qQuery.eq('step_number', requestedStep);
-  } else {
-    qQuery = qQuery.lte('step_number', maxStep);
-  }
+    if (requestedStep && Number.isInteger(requestedStep) && requestedStep >= 1 && requestedStep <= maxStep) {
+      qQuery = qQuery.eq('step_number', requestedStep);
+    } else {
+      qQuery = qQuery.lte('step_number', maxStep);
+    }
 
-  const { data: qRows } = await qQuery;
-  const pool = (qRows || [])
-    .map((r) => mapQuestionRow(r as DbQuestionRow))
+    return qQuery
+      .order('step_number', { ascending: true })
+      .order('sort_order', { ascending: true })
+      .order('id', { ascending: true })
+      .range(from, to);
+  });
+
+  const pool = qRows
+    .map((r) => mapQuestionRow(r))
     .filter((q) => q.options.length >= 2);
 
   // Fisher-Yates shuffle for fresh random 12-card 5-minute sprint
@@ -1462,21 +1482,25 @@ app.post('/api/exam/submit', requireAuth('student'), async (c) => {
 // ==================== ADMIN ROUTES ====================
 app.get('/api/admin/overview', requireAuth('admin'), async (c) => {
   const supabase = getSupabase(c.env);
-  const [snapshot, { data: stepRows }, { data: questionRows }] = await Promise.all([
+  const [snapshot, { data: stepRows }, questionRows] = await Promise.all([
     buildAdminLiveSnapshot(supabase),
     supabase.from('steps').select('*').order('step_number', { ascending: true }),
-    supabase
-      .from('questions')
-      .select('*')
-      .order('step_number', { ascending: true })
-      .order('sort_order', { ascending: true })
-      .order('created_at', { ascending: true }),
+    fetchAllRows<DbQuestionRow>((from, to) =>
+      supabase
+        .from('questions')
+        .select('*')
+        .order('step_number', { ascending: true })
+        .order('sort_order', { ascending: true })
+        .order('created_at', { ascending: true })
+        .order('id', { ascending: true })
+        .range(from, to),
+    ),
   ]);
 
   return c.json({
     students: snapshot.students,
     steps: (stepRows || []).map((r) => mapStepRow(r as DbStepRow)),
-    questions: (questionRows || []).map((r) => mapQuestionRow(r as DbQuestionRow)),
+    questions: questionRows.map((r) => mapQuestionRow(r)),
     recentAttempts: snapshot.attempts.slice(0, 40),
     activityLog: snapshot.activityLog,
   });
