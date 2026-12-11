@@ -182,6 +182,24 @@ export default function App() {
     );
   }
 
+  const handleViewAttempt = useCallback(async (attempt: ExamAttempt) => {
+    setAutoSendAttemptId(null);
+    if (Array.isArray(attempt.evaluations) && attempt.evaluations.length > 0) {
+      setEvaluationAttempt(attempt);
+      setScreen('evaluation');
+      return;
+    }
+    try {
+      const res = await api.getAttemptDetail(attempt.id);
+      setEvaluationAttempt(res.attempt);
+      setScreen('evaluation');
+    } catch (err) {
+      if (err instanceof ApiError && !err.kicked) {
+        setDashboardError(err.message);
+      }
+    }
+  }, []);
+
   if (screen === 'student-dashboard' && dashboardData) {
     return (
       <StudentDashboard
@@ -190,11 +208,7 @@ export default function App() {
         error={dashboardError}
         onStartStep={(stepNum) => handleStartStep(stepNum, false)}
         onRestartStep={(stepNum) => handleStartStep(stepNum, true)}
-        onViewAttempt={(attempt) => {
-          setAutoSendAttemptId(null);
-          setEvaluationAttempt(attempt);
-          setScreen('evaluation');
-        }}
+        onViewAttempt={handleViewAttempt}
         onLogout={handleLogout}
       />
     );

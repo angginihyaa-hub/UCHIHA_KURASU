@@ -180,3 +180,79 @@ export interface AuthUser {
   firebaseUid?: string;
   cloudEmail?: string;
 }
+
+export interface LeaderboardEntry {
+  rank: number;
+  username: string;
+  fullName: string;
+  unlockedStep: number;
+  passedStepsCount: number;
+  bestScoreOverall: number;
+  averageScore: number;
+  totalAttempts: number;
+  isCurrentUser?: boolean;
+}
+
+export interface StepLeaderboardEntry {
+  rank: number;
+  username: string;
+  fullName: string;
+  score: number;
+  maxScore: number;
+  durationSecondsUsed: number;
+  submittedAt: string;
+  isCurrentUser?: boolean;
+}
+
+export interface StudentBadge {
+  id: string;
+  title: string;
+  description: string;
+  icon: 'flame' | 'award' | 'zap' | 'book' | 'headphones' | 'message' | 'file' | 'crown' | 'star';
+  earned: boolean;
+  earnedDetail?: string;
+  tier: 'bronze' | 'silver' | 'gold';
+}
+
+export interface SectionRadarItem {
+  section: JftSection;
+  labelId: string;
+  labelJp: string;
+  shortLabel: string;
+  correctCount: number;
+  totalCount: number;
+  accuracyPercent: number;
+}
+
+export interface StudentGamificationData {
+  currentStreakDays: number;
+  bestStreakDays: number;
+  activeToday: boolean;
+  badges: StudentBadge[];
+  sectionRadar: SectionRadarItem[];
+  strongestSection: SectionRadarItem | null;
+  weakestSection: SectionRadarItem | null;
+  recommendationText: string;
+  classLeaderboard: LeaderboardEntry[];
+  currentUserRank: number | null;
+  totalActiveClassMembers: number;
+  stepLeaderboards: Record<number, StepLeaderboardEntry[]>;
+}
+
+export interface PracticeQuestionItem {
+  id: string;
+  stepNumber: number;
+  section: JftSection;
+  promptJp: string;
+  promptId: string;
+  highlightTargets?: string[];
+  options: string[];
+  optionImages?: string[];
+  correctIndex: number;
+  explanation: string;
+  wrongReasons?: Record<string, string>;
+  imageUrl?: string;
+  audioUrl?: string;
+  audioScriptJp?: string;
+  lastSelectedIndex?: number | null;
+}

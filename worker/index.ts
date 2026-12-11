@@ -23,6 +23,12 @@ import {
 } from './auth';
 import { gradeAndFinalizeExam, VALID_SECTIONS } from './exam';
 import {
+  ATTEMPT_SUMMARY_COLUMNS,
+  computeStudentGamification,
+  type ClassAttemptSummaryRow,
+  type ClassStudentRow,
+} from './gamification';
+import {
   appendActivityEvent,
   getSupabase,
   mapActiveExamRow,
@@ -188,6 +194,9 @@ function requireAuth(role?: 'student' | 'admin'): MiddlewareHandler<AppEnv> {
     const supabase = getSupabase(c.env);
     const check = await verifySessionToken(supabase, c.env, token);
     if (!check.valid) {
+      if (check.transientError) {
+        return c.json({ error: 'Koneksi database sedang sibuk, silakan coba sesaat lagi.' }, 503);
+      }
       if (check.kicked) {
         return c.json(
           {
@@ -220,6 +229,7 @@ function requireAuth(role?: 'student' | 'admin'): MiddlewareHandler<AppEnv> {
 
 async function buildAdminLiveSnapshot(
   supabase: ReturnType<typeof getSupabase>,
+  includeAttempts = true,
 ): Promise<{
   students: StudentSummary[];
   activityLog: ReturnType<typeof mapActivityRow>[];
@@ -233,14 +243,16 @@ async function buildAdminLiveSnapshot(
     { data: sessionRows },
     { data: activityRows },
   ] = await Promise.all([
-    supabase.from('students').select('*'),
+    supabase
+      .from('students')
+      .select('username, full_name, member_id, needs_setup, unlocked_step, kicked_flag, created_at, last_login_at, last_active_at'),
     supabase.from('questions').select('id, step_number'),
     supabase
       .from('exam_attempts')
-      .select('*')
+      .select(ATTEMPT_SUMMARY_COLUMNS)
       .order('submitted_at', { ascending: false })
-      .limit(200),
-    supabase.from('active_exams').select('*'),
+      .limit(includeAttempts ? 500 : 300),
+    supabase.from('active_exams').select('username, step_number, expires_at, answers'),
     supabase
       .from('user_sessions')
       .select('username, role, last_seen_at, kicked, expires_at')
@@ -774,7 +786,11 @@ app.get('/api/student/dashboard', requireAuth('student'), async (c) => {
   const supabase = getSupabase(c.env);
 
   const [{ data: student }, { data: activeRow }] = await Promise.all([
-    supabase.from('students').select('*').eq('username', auth.username).maybeSingle<DbStudentRow>(),
+    supabase
+      .from('students')
+      .select('username, full_name, unlocked_step, saved_drafts')
+      .eq('username', auth.username)
+      .maybeSingle<DbStudentRow>(),
     supabase
       .from('active_exams')
       .select('*')
@@ -849,14 +865,28 @@ app.get('/api/student/dashboard', requireAuth('student'), async (c) => {
     draftByStep.set(mapped.stepNumber, mapped);
   }
 
-  const [{ data: stepRows }, { data: questionRows }, { data: attemptRows }] = await Promise.all([
+  const [
+    { data: stepRows },
+    { data: questionRows },
+    { data: attemptRows },
+    { data: classStudentRows },
+    { data: classAttemptRows },
+  ] = await Promise.all([
     supabase.from('steps').select('*').order('step_number', { ascending: true }),
     supabase.from('questions').select('id, step_number'),
     supabase
       .from('exam_attempts')
-      .select('*')
+      .select(ATTEMPT_SUMMARY_COLUMNS)
       .eq('username', student.username)
       .order('submitted_at', { ascending: false }),
+    supabase
+      .from('students')
+      .select('username, full_name, needs_setup, unlocked_step'),
+    supabase
+      .from('exam_attempts')
+      .select('id, username, full_name, step_number, score, max_score, passed, duration_seconds_used, submitted_at')
+      .order('submitted_at', { ascending: false })
+      .limit(1500),
   ]);
 
   const attempts = (attemptRows || []).map((r) => mapAttemptRow(r as DbAttemptRow));
@@ -913,6 +943,14 @@ app.get('/api/student/dashboard', requireAuth('student'), async (c) => {
 
   const activeQCount = activeDraft ? countsByStep.get(activeDraft.stepNumber) ?? 0 : 0;
 
+  const gamification = computeStudentGamification(
+    student.username,
+    unlockedStep,
+    attempts,
+    (classStudentRows || []) as ClassStudentRow[],
+    (classAttemptRows || []) as ClassAttemptSummaryRow[],
+  );
+
   return c.json({
     user: {
       username: student.username,
@@ -938,6 +976,157 @@ app.get('/api/student/dashboard', requireAuth('student'), async (c) => {
         }
       : null,
     autoSubmittedAttempt,
+    gamification,
+  });
+});
+
+app.get('/api/student/attempts/:id', requireAuth('student'), async (c) => {
+  const auth = c.get('auth');
+  const attemptId = String(c.req.param('id') || '').trim();
+  if (!attemptId) {
+    return c.json({ error: 'ID riwayat ujian tidak valid.' }, 400);
+  }
+
+  const supabase = getSupabase(c.env);
+  const { data: row, error } = await supabase
+    .from('exam_attempts')
+    .select('*')
+    .eq('id', attemptId)
+    .eq('username', auth.username)
+    .maybeSingle<DbAttemptRow>();
+
+  if (error || !row) {
+    return c.json({ error: 'Riwayat evaluasi ujian tidak ditemukan.' }, 404);
+  }
+
+  return c.json({ attempt: mapAttemptRow(row) });
+});
+
+app.get('/api/student/practice/wrong', requireAuth('student'), async (c) => {
+  const auth = c.get('auth');
+  const stepParam = c.req.query('stepNumber');
+  const filterStep = stepParam ? Number(stepParam) : null;
+  const supabase = getSupabase(c.env);
+
+  let attemptsQuery = supabase
+    .from('exam_attempts')
+    .select('id, step_number, submitted_at, evaluations')
+    .eq('username', auth.username)
+    .order('submitted_at', { ascending: false })
+    .limit(20);
+
+  if (filterStep && Number.isInteger(filterStep) && filterStep >= 1) {
+    attemptsQuery = attemptsQuery.eq('step_number', filterStep);
+  }
+
+  const { data: attemptRows } = await attemptsQuery;
+  const seenIds = new Set<string>();
+  const wrongById = new Map<string, number | null>();
+
+  for (const row of attemptRows || []) {
+    const evals = (row as { evaluations?: ExamAttempt['evaluations'] }).evaluations || [];
+    for (const ev of evals) {
+      if (!ev || !ev.questionId || seenIds.has(ev.questionId)) continue;
+      seenIds.add(ev.questionId);
+      if (!ev.isCorrect) {
+        wrongById.set(ev.questionId, ev.selectedIndex ?? null);
+      }
+    }
+  }
+
+  const wrongIds = Array.from(wrongById.keys()).slice(0, 40);
+  if (wrongIds.length === 0) {
+    return c.json({ items: [], totalWrongAvailable: 0 });
+  }
+
+  const { data: qRows } = await supabase
+    .from('questions')
+    .select('*')
+    .in('id', wrongIds)
+    .order('step_number', { ascending: true })
+    .order('sort_order', { ascending: true });
+
+  const items = (qRows || []).map((r) => {
+    const q = mapQuestionRow(r as DbQuestionRow);
+    return {
+      id: q.id,
+      stepNumber: q.stepNumber,
+      section: q.section,
+      promptJp: q.promptJp,
+      promptId: q.promptId,
+      highlightTargets: q.highlightTargets,
+      options: q.options,
+      optionImages: q.optionImages,
+      correctIndex: q.correctIndex,
+      explanation: q.explanation,
+      wrongReasons: q.wrongReasons,
+      imageUrl: q.imageUrl,
+      audioUrl: q.audioUrl,
+      audioScriptJp: q.audioScriptJp,
+      lastSelectedIndex: wrongById.get(q.id) ?? null,
+    };
+  });
+
+  return c.json({
+    items,
+    totalWrongAvailable: wrongById.size,
+  });
+});
+
+app.get('/api/student/practice/flashcards', requireAuth('student'), async (c) => {
+  const auth = c.get('auth');
+  const stepParam = c.req.query('stepNumber');
+  const requestedStep = stepParam ? Number(stepParam) : null;
+  const supabase = getSupabase(c.env);
+
+  const { data: student } = await supabase
+    .from('students')
+    .select('unlocked_step')
+    .eq('username', auth.username)
+    .maybeSingle<{ unlocked_step: number }>();
+
+  const maxStep = Math.max(1, student?.unlocked_step || 1);
+
+  let qQuery = supabase
+    .from('questions')
+    .select('*')
+    .in('section', ['MOJI_GOI', 'KAIWA_HYOGEN']);
+
+  if (requestedStep && Number.isInteger(requestedStep) && requestedStep >= 1 && requestedStep <= maxStep) {
+    qQuery = qQuery.eq('step_number', requestedStep);
+  } else {
+    qQuery = qQuery.lte('step_number', maxStep);
+  }
+
+  const { data: qRows } = await qQuery;
+  const pool = (qRows || [])
+    .map((r) => mapQuestionRow(r as DbQuestionRow))
+    .filter((q) => q.options.length >= 2);
+
+  // Fisher-Yates shuffle for fresh random 12-card 5-minute sprint
+  for (let i = pool.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [pool[i], pool[j]] = [pool[j], pool[i]];
+  }
+
+  const items = pool.slice(0, 12).map((q) => ({
+    id: q.id,
+    stepNumber: q.stepNumber,
+    section: q.section,
+    promptJp: q.promptJp,
+    promptId: q.promptId,
+    highlightTargets: q.highlightTargets,
+    options: q.options,
+    optionImages: q.optionImages,
+    correctIndex: q.correctIndex,
+    explanation: q.explanation,
+    wrongReasons: q.wrongReasons,
+    imageUrl: q.imageUrl,
+  }));
+
+  return c.json({
+    items,
+    maxUnlockedStep: maxStep,
   });
 });
 
@@ -1110,7 +1299,11 @@ app.post('/api/exam/sync', requireAuth('student'), async (c) => {
   const supabase = getSupabase(c.env);
 
   const [{ data: student }, { data: activeRow }] = await Promise.all([
-    supabase.from('students').select('*').eq('username', auth.username).maybeSingle<DbStudentRow>(),
+    supabase
+      .from('students')
+      .select('username, full_name, unlocked_step, saved_drafts')
+      .eq('username', auth.username)
+      .maybeSingle<DbStudentRow>(),
     supabase
       .from('active_exams')
       .select('*')
@@ -1199,7 +1392,11 @@ app.get('/api/exam/heartbeat', requireAuth('student'), async (c) => {
   const supabase = getSupabase(c.env);
 
   const [{ data: student }, { data: activeRow }] = await Promise.all([
-    supabase.from('students').select('*').eq('username', auth.username).maybeSingle<DbStudentRow>(),
+    supabase
+      .from('students')
+      .select('username, full_name, unlocked_step, saved_drafts')
+      .eq('username', auth.username)
+      .maybeSingle<DbStudentRow>(),
     supabase
       .from('active_exams')
       .select('*')
@@ -1230,7 +1427,11 @@ app.post('/api/exam/submit', requireAuth('student'), async (c) => {
   const supabase = getSupabase(c.env);
 
   const [{ data: student }, { data: activeRow }] = await Promise.all([
-    supabase.from('students').select('*').eq('username', auth.username).maybeSingle<DbStudentRow>(),
+    supabase
+      .from('students')
+      .select('username, full_name, unlocked_step, saved_drafts')
+      .eq('username', auth.username)
+      .maybeSingle<DbStudentRow>(),
     supabase
       .from('active_exams')
       .select('*')
@@ -1283,7 +1484,7 @@ app.get('/api/admin/overview', requireAuth('admin'), async (c) => {
 
 app.get('/api/admin/live-sync', requireAuth('admin'), async (c) => {
   const supabase = getSupabase(c.env);
-  const snapshot = await buildAdminLiveSnapshot(supabase);
+  const snapshot = await buildAdminLiveSnapshot(supabase, false);
   return c.json({
     students: snapshot.students,
     activityLog: snapshot.activityLog,

@@ -2,17 +2,30 @@ import React, { useMemo, useState } from 'react';
 import {
   AlertTriangle,
   Award,
+  BookOpen,
   CheckCircle2,
   Clock,
+  Crown,
+  Download,
+  Flame,
+  Headphones,
   Lock,
   LogOut,
+  MessageCircle,
   Play,
   RotateCcw,
+  Share2,
+  Star,
+  Trophy,
   Unlock,
+  Zap,
 } from 'lucide-react';
 import type { StudentDashboardResponse } from '../lib/api';
+import { downloadCertificatePng, shareCertificateCard } from '../lib/certificate';
 import { buildWhatsappUrl, formatDurationIndo } from '../lib/whatsapp';
-import type { ExamAttempt } from '../types/jft';
+import type { ExamAttempt, StudentBadge } from '../types/jft';
+import { PracticeHubView } from './PracticeHubView';
+import { StudentInsightsPanel } from './StudentInsightsPanel';
 
 interface StudentDashboardProps {
   data: StudentDashboardResponse;
@@ -31,6 +44,29 @@ function formatMmSs(totalSeconds: number): string {
   return `${mins}:${String(secs).padStart(2, '0')}`;
 }
 
+function BadgeIcon({ icon }: { icon: StudentBadge['icon'] }) {
+  switch (icon) {
+    case 'flame':
+      return <Flame className="w-5 h-5" />;
+    case 'zap':
+      return <Zap className="w-5 h-5" />;
+    case 'book':
+      return <BookOpen className="w-5 h-5" />;
+    case 'headphones':
+      return <Headphones className="w-5 h-5" />;
+    case 'message':
+      return <MessageCircle className="w-5 h-5" />;
+    case 'crown':
+      return <Crown className="w-5 h-5" />;
+    case 'star':
+      return <Star className="w-5 h-5" />;
+    default:
+      return <Award className="w-5 h-5" />;
+  }
+}
+
+type DashboardTab = 'overview' | 'leaderboard' | 'badges' | 'practice';
+
 export const StudentDashboard: React.FC<StudentDashboardProps> = ({
   data,
   startingStep,
@@ -40,10 +76,37 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
   onViewAttempt,
   onLogout,
 }) => {
-  const { user, activeExam } = data;
+  const { user, activeExam, gamification } = data;
   const steps = Array.isArray(data.steps) ? data.steps : [];
   const attempts = Array.isArray(data.attempts) ? data.attempts : [];
   const [confirmRestartStep, setConfirmRestartStep] = useState<number | null>(null);
+  const [activeTab, setActiveTab] = useState<DashboardTab>('overview');
+  const [practiceInitMode, setPracticeInitMode] = useState<'wrong' | 'flashcards'>('wrong');
+  const [practiceInitStep, setPracticeInitStep] = useState<number | undefined>(undefined);
+  const [leaderboardStep, setLeaderboardStep] = useState<number>(() => Math.max(1, user.unlockedStep));
+  const [certBusyId, setCertBusyId] = useState<string | null>(null);
+
+  const earnedBadgesCount = useMemo(
+    () => (gamification ? gamification.badges.filter((b) => b.earned).length : 0),
+    [gamification],
+  );
+  const totalBadgesCount = gamification ? gamification.badges.length : 10;
+
+  const passedCertificates = useMemo(() => {
+    const bestByStep = new Map<number, ExamAttempt>();
+    for (const a of attempts) {
+      if (!a.passed) continue;
+      const cur = bestByStep.get(a.stepNumber);
+      if (!cur || a.score > cur.score) bestByStep.set(a.stepNumber, a);
+    }
+    return Array.from(bestByStep.values()).sort((a, b) => b.stepNumber - a.stepNumber);
+  }, [attempts]);
+
+  const openPracticeTab = (mode: 'wrong' | 'flashcards', stepNumber?: number) => {
+    setPracticeInitMode(mode);
+    setPracticeInitStep(stepNumber);
+    setActiveTab('practice');
+  };
 
   const inProgressSteps = useMemo(
     () => steps.filter((s) => Boolean(s.inProgress)),
@@ -119,14 +182,27 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
             </p>
           </div>
 
-          <div className="grid grid-cols-3 gap-3 shrink-0">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 shrink-0">
             <div className="p-3.5 rounded-xl bg-[#141519] border border-white/10 text-center">
-              <div className="text-xs text-zinc-400">Waktu</div>
-              <div className="mt-1 text-lg font-bold text-white font-mono-tabular">60m</div>
+              <div className="text-xs text-zinc-400">Streak Harian</div>
+              <div className="mt-1 text-lg font-bold text-amber-400 font-mono-tabular inline-flex items-center gap-1 justify-center">
+                <Flame className="w-4 h-4" />
+                <span>{gamification ? gamification.currentStreakDays : 0}h</span>
+              </div>
             </div>
             <div className="p-3.5 rounded-xl bg-[#141519] border border-white/10 text-center">
-              <div className="text-xs text-zinc-400">Syarat Lulus</div>
-              <div className="mt-1 text-lg font-bold text-red-400 font-mono-tabular">220</div>
+              <div className="text-xs text-zinc-400">Peringkat Kelas</div>
+              <div className="mt-1 text-lg font-bold text-emerald-400 font-mono-tabular">
+                {gamification?.currentUserRank
+                  ? `#${gamification.currentUserRank}/${gamification.totalActiveClassMembers}`
+                  : '—'}
+              </div>
+            </div>
+            <div className="p-3.5 rounded-xl bg-[#141519] border border-white/10 text-center">
+              <div className="text-xs text-zinc-400">Lencana</div>
+              <div className="mt-1 text-lg font-bold text-red-400 font-mono-tabular">
+                {earnedBadgesCount}/{totalBadgesCount}
+              </div>
             </div>
             <div className="p-3.5 rounded-xl bg-[#141519] border border-white/10 text-center">
               <div className="text-xs text-zinc-400">Percobaan</div>
@@ -137,6 +213,36 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
           </div>
         </section>
 
+        {/* Dashboard Navigation Tabs */}
+        <nav className="flex flex-wrap gap-2 border-b border-white/10 pb-3">
+          {(
+            [
+              { id: 'overview', label: 'Simulasi & Progres', icon: Play },
+              { id: 'leaderboard', label: 'Papan Peringkat', icon: Trophy },
+              { id: 'badges', label: `Lencana & Sertifikat (${earnedBadgesCount})`, icon: Award },
+              { id: 'practice', label: 'Latihan Ringan & Flashcard', icon: Zap },
+            ] as const
+          ).map((t) => {
+            const Icon = t.icon;
+            const active = activeTab === t.id;
+            return (
+              <button
+                key={t.id}
+                type="button"
+                onClick={() => setActiveTab(t.id)}
+                className={`min-h-[42px] px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold inline-flex items-center gap-2 transition-colors ${
+                  active
+                    ? 'bg-[#B91C1C] text-white'
+                    : 'bg-[#1C1E24] border border-white/10 text-zinc-300 hover:bg-white/5'
+                }`}
+              >
+                <Icon className="w-4 h-4" />
+                <span>{t.label}</span>
+              </button>
+            );
+          })}
+        </nav>
+
         {error && (
           <div className="p-4 rounded-xl bg-red-950/60 border border-red-500/40 text-sm text-red-200 flex items-center gap-3">
             <AlertTriangle className="w-5 h-5 text-red-400 shrink-0" />
@@ -144,7 +250,46 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
           </div>
         )}
 
-        {/* Active Exam Resume Notice with Saved Progress */}
+        {activeTab === 'overview' && (
+          <>
+            {/* Quick Practice Shortcut Strip */}
+            <section className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <button
+                type="button"
+                onClick={() => openPracticeTab('wrong')}
+                className="p-4 rounded-2xl bg-[#1C1E24] hover:bg-[#23262E] border border-white/10 text-left flex items-center justify-between gap-3 transition-colors"
+              >
+                <div className="space-y-0.5">
+                  <div className="text-sm font-bold text-white inline-flex items-center gap-1.5">
+                    <RotateCcw className="w-4 h-4 text-red-400" />
+                    <span>Latihan Soal yang Pernah Salah</span>
+                  </div>
+                  <p className="text-xs text-zinc-400">
+                    Ulangi khusus soal keliru tanpa timer 60 menit untuk kejar nilai ≥ 220.
+                  </p>
+                </div>
+                <span className="text-xs font-semibold text-red-400 shrink-0">Buka →</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => openPracticeTab('flashcards')}
+                className="p-4 rounded-2xl bg-[#1C1E24] hover:bg-[#23262E] border border-white/10 text-left flex items-center justify-between gap-3 transition-colors"
+              >
+                <div className="space-y-0.5">
+                  <div className="text-sm font-bold text-white inline-flex items-center gap-1.5">
+                    <Zap className="w-4 h-4 text-amber-400" />
+                    <span>Flashcard & Kuis Kilat 5 Menit</span>
+                  </div>
+                  <p className="text-xs text-zinc-400">
+                    Pemanasan kosakata, kanji & percakapan santai dari HP Anda.
+                  </p>
+                </div>
+                <span className="text-xs font-semibold text-amber-400 shrink-0">Mulai →</span>
+              </button>
+            </section>
+
+            {/* Active Exam Resume Notice with Saved Progress */}
         {activeExam && (
           <section className="rounded-2xl bg-[#241619] border border-red-500/40 p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
             <div className="space-y-2 flex-1">
@@ -525,6 +670,24 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
                           <span>Ulangi Lagi</span>
                         </button>
                       )}
+                      {attempt.passed && (
+                        <button
+                          type="button"
+                          disabled={certBusyId === attempt.id}
+                          onClick={async () => {
+                            setCertBusyId(attempt.id);
+                            try {
+                              await downloadCertificatePng(attempt);
+                            } finally {
+                              setCertBusyId(null);
+                            }
+                          }}
+                          className="min-h-[42px] px-3.5 py-2 rounded-xl border border-amber-500/40 text-amber-300 hover:bg-amber-950/40 text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap disabled:opacity-60"
+                        >
+                          <Download className="w-3.5 h-3.5" />
+                          <span>Sertifikat</span>
+                        </button>
+                      )}
                       <button
                         type="button"
                         onClick={() => onViewAttempt(attempt)}
@@ -547,6 +710,316 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
             </div>
           )}
         </section>
+
+            {/* Personal Score Trend Chart & 4-Section Weakness Radar */}
+            {gamification && (
+              <StudentInsightsPanel attempts={attempts} gamification={gamification} />
+            )}
+          </>
+        )}
+
+        {activeTab === 'leaderboard' && gamification && (
+          <section className="space-y-6">
+            {/* Overall Class Leaderboard */}
+            <div className="rounded-2xl bg-[#1C1E24] border border-white/10 p-5 sm:p-6 space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  <Trophy className="w-5 h-5 text-amber-400" />
+                  <h2 className="text-lg font-bold text-white">
+                    Papan Peringkat Kelas (Progres Step & Rata-rata Skor)
+                  </h2>
+                </div>
+                <span className="text-xs text-zinc-400">
+                  Posisi Anda:{' '}
+                  <strong className="text-emerald-400 font-mono-tabular">
+                    {gamification.currentUserRank
+                      ? `#${gamification.currentUserRank} dari ${gamification.totalActiveClassMembers} siswa`
+                      : 'Belum ada'}
+                  </strong>
+                </span>
+              </div>
+
+              <div className="divide-y divide-white/10 rounded-xl bg-[#141519] border border-white/10 overflow-hidden">
+                {gamification.classLeaderboard.length === 0 ? (
+                  <div className="p-6 text-sm text-zinc-400 text-center">
+                    Belum ada data peringkat kelas.
+                  </div>
+                ) : (
+                  gamification.classLeaderboard.map((entry) => (
+                    <div
+                      key={entry.username}
+                      className={`px-4 py-3.5 flex flex-wrap items-center justify-between gap-3 ${
+                        entry.isCurrentUser ? 'bg-red-950/40 border-l-4 border-l-red-500' : ''
+                      }`}
+                    >
+                      <div className="flex items-center gap-3 min-w-0">
+                        <span
+                          className={`w-8 h-8 rounded-full font-bold text-xs font-mono-tabular flex items-center justify-center shrink-0 ${
+                            entry.rank === 1
+                              ? 'bg-amber-400 text-black'
+                              : entry.rank === 2
+                                ? 'bg-zinc-300 text-black'
+                                : entry.rank === 3
+                                  ? 'bg-amber-700 text-white'
+                                  : 'bg-white/10 text-zinc-300'
+                          }`}
+                        >
+                          #{entry.rank}
+                        </span>
+                        <div className="min-w-0">
+                          <div className="text-sm font-bold text-white truncate">
+                            {entry.fullName}{' '}
+                            {entry.isCurrentUser && (
+                              <span className="text-xs text-red-400 font-semibold">(Anda)</span>
+                            )}
+                          </div>
+                          <div className="text-xs text-zinc-400">
+                            @{entry.username} · {entry.passedStepsCount} Step Lulus ·{' '}
+                            {entry.totalAttempts}x percobaan
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="flex items-center gap-4 text-xs font-mono-tabular shrink-0">
+                        <div className="text-right">
+                          <div className="text-zinc-400">Terbuka</div>
+                          <div className="font-bold text-emerald-400">Step {entry.unlockedStep}</div>
+                        </div>
+                        <div className="text-right">
+                          <div className="text-zinc-400">Rata-rata</div>
+                          <div className="font-bold text-white">{entry.averageScore}/250</div>
+                        </div>
+                      </div>
+                    </div>
+                  ))
+                )}
+              </div>
+            </div>
+
+            {/* Per-Step Top 10 Leaderboard */}
+            <div className="rounded-2xl bg-[#1C1E24] border border-white/10 p-5 sm:p-6 space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <h3 className="text-base font-bold text-white">
+                  Top 10 Nilai Tertinggi Per Step
+                </h3>
+                <select
+                  value={leaderboardStep}
+                  onChange={(e) => setLeaderboardStep(Number(e.target.value))}
+                  aria-label="Pilih Step papan peringkat"
+                  className="min-h-[40px] px-3 py-1.5 rounded-xl bg-[#141519] border border-white/15 text-xs text-zinc-200"
+                >
+                  {steps.map((s) => (
+                    <option key={s.stepNumber} value={s.stepNumber}>
+                      {s.title}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              {(() => {
+                const list = gamification.stepLeaderboards[leaderboardStep] || [];
+                if (list.length === 0) {
+                  return (
+                    <div className="rounded-xl bg-[#141519] border border-white/10 p-6 text-sm text-zinc-400 text-center">
+                      Belum ada nilai masuk untuk Step {leaderboardStep}.
+                    </div>
+                  );
+                }
+                return (
+                  <div className="divide-y divide-white/10 rounded-xl bg-[#141519] border border-white/10 overflow-hidden">
+                    {list.map((row) => (
+                      <div
+                        key={`${leaderboardStep}-${row.username}`}
+                        className={`px-4 py-3 flex items-center justify-between gap-3 ${
+                          row.isCurrentUser ? 'bg-red-950/40 border-l-4 border-l-red-500' : ''
+                        }`}
+                      >
+                        <div className="flex items-center gap-3 min-w-0">
+                          <span className="w-7 text-center font-mono-tabular font-bold text-xs text-zinc-300">
+                            #{row.rank}
+                          </span>
+                          <div className="min-w-0">
+                            <div className="text-sm font-semibold text-white truncate">
+                              {row.fullName}{' '}
+                              {row.isCurrentUser && (
+                                <span className="text-xs text-red-400">(Anda)</span>
+                              )}
+                            </div>
+                            <div className="text-xs text-zinc-400">
+                              Waktu: {formatDurationIndo(row.durationSecondsUsed)}
+                            </div>
+                          </div>
+                        </div>
+                        <span className="font-mono-tabular font-bold text-sm text-emerald-400 shrink-0">
+                          {row.score} / {row.maxScore}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                );
+              })()}
+            </div>
+          </section>
+        )}
+
+        {activeTab === 'badges' && gamification && (
+          <section className="space-y-6">
+            {/* Streak & Achievement Badges */}
+            <div className="rounded-2xl bg-[#1C1E24] border border-white/10 p-5 sm:p-6 space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <h2 className="text-lg font-bold text-white">
+                    Lencana Pencapaian & Streak Harian
+                  </h2>
+                  <p className="text-xs text-zinc-400 mt-0.5">
+                    Streak aktif:{' '}
+                    <strong className="text-amber-400">
+                      {gamification.currentStreakDays} hari
+                    </strong>{' '}
+                    · Rekor terpanjang:{' '}
+                    <strong className="text-white">{gamification.bestStreakDays} hari</strong> ·{' '}
+                    {gamification.activeToday
+                      ? 'Sudah latihan hari ini!'
+                      : 'Kerjakan 1 TO hari ini untuk menjaga streak.'}
+                  </p>
+                </div>
+                <span className="px-3 py-1.5 rounded-full bg-white/5 border border-white/10 text-xs font-bold text-zinc-200 font-mono-tabular">
+                  {earnedBadgesCount} / {totalBadgesCount} Terbuka
+                </span>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+                {gamification.badges.map((b) => (
+                  <div
+                    key={b.id}
+                    className={`rounded-xl border p-4 flex items-start gap-3 ${
+                      b.earned
+                        ? b.tier === 'gold'
+                          ? 'bg-amber-950/30 border-amber-400/50'
+                          : 'bg-[#17221E] border-emerald-500/40'
+                        : 'bg-[#141519] border-white/10 opacity-60'
+                    }`}
+                  >
+                    <div
+                      className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${
+                        b.earned
+                          ? b.tier === 'gold'
+                            ? 'bg-amber-500/20 text-amber-300'
+                            : 'bg-emerald-500/20 text-emerald-300'
+                          : 'bg-white/5 text-zinc-500'
+                      }`}
+                    >
+                      <BadgeIcon icon={b.icon} />
+                    </div>
+                    <div className="min-w-0 space-y-1">
+                      <div className="text-sm font-bold text-white">{b.title}</div>
+                      <p className="text-xs text-zinc-400 leading-relaxed">{b.description}</p>
+                      {b.earned && b.earnedDetail && (
+                        <div className="text-[11px] font-semibold text-emerald-300">
+                          ✓ {b.earnedDetail}
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Digital Certificates Showcase */}
+            <div className="rounded-2xl bg-[#1C1E24] border border-white/10 p-5 sm:p-6 space-y-4">
+              <div>
+                <h3 className="text-base font-bold text-white">
+                  Kartu Kelulusan Digital ("Siap JFT-Basic")
+                </h3>
+                <p className="text-xs text-zinc-400 mt-0.5">
+                  Setiap Step yang lulus (≥ 220/250) menghasilkan kartu kelulusan resmi bertanda tangan Anggi Sensei. Skor ≥ 235 mendapat Predikat Emas!
+                </p>
+              </div>
+
+              {passedCertificates.length === 0 ? (
+                <div className="rounded-xl bg-[#141519] border border-white/10 p-6 text-sm text-zinc-400 text-center">
+                  Lulus minimal 1 Step (skor ≥ 220/250) untuk membuka Sertifikat Kelulusan Digital Anda.
+                </div>
+              ) : (
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+                  {passedCertificates.map((a) => (
+                    <div
+                      key={a.id}
+                      className={`rounded-xl border p-4 flex flex-col justify-between gap-4 ${
+                        a.score >= 235
+                          ? 'bg-amber-950/25 border-amber-400/50'
+                          : 'bg-[#141519] border-white/15'
+                      }`}
+                    >
+                      <div className="space-y-1">
+                        <div className="flex items-center justify-between text-xs">
+                          <span
+                            className={`font-bold ${
+                              a.score >= 235 ? 'text-amber-300' : 'text-emerald-300'
+                            }`}
+                          >
+                            {a.score >= 235 ? '★ PREDIKAT EMAS' : '✓ LULUS STANDAR'}
+                          </span>
+                          <span className="text-zinc-400">
+                            {new Date(a.submittedAt).toLocaleDateString('id-ID')}
+                          </span>
+                        </div>
+                        <div className="text-base font-bold text-white">{a.stepTitle}</div>
+                        <div className="text-xs text-zinc-300 font-mono-tabular">
+                          Skor Terbaik: <strong>{a.score} / {a.maxScore}</strong> ({a.correctCount}/
+                          {a.totalQuestions} benar)
+                        </div>
+                      </div>
+
+                      <div className="flex flex-wrap items-center gap-2">
+                        <button
+                          type="button"
+                          disabled={certBusyId === a.id}
+                          onClick={async () => {
+                            setCertBusyId(a.id);
+                            try {
+                              await downloadCertificatePng(a);
+                            } finally {
+                              setCertBusyId(null);
+                            }
+                          }}
+                          className="flex-1 min-h-[40px] px-3.5 py-2 rounded-xl bg-[#B91C1C] hover:bg-[#991B1B] text-white text-xs font-semibold inline-flex items-center justify-center gap-1.5"
+                        >
+                          <Download className="w-3.5 h-3.5" />
+                          <span>Unduh PNG</span>
+                        </button>
+                        <button
+                          type="button"
+                          disabled={certBusyId === a.id}
+                          onClick={async () => {
+                            setCertBusyId(a.id);
+                            try {
+                              await shareCertificateCard(a);
+                            } finally {
+                              setCertBusyId(null);
+                            }
+                          }}
+                          className="min-h-[40px] px-3.5 py-2 rounded-xl border border-white/15 hover:bg-white/10 text-zinc-200 text-xs font-semibold inline-flex items-center justify-center gap-1.5"
+                        >
+                          <Share2 className="w-3.5 h-3.5" />
+                          <span>Bagikan</span>
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          </section>
+        )}
+
+        {activeTab === 'practice' && (
+          <PracticeHubView
+            maxUnlockedStep={user.unlockedStep}
+            initialMode={practiceInitMode}
+            initialStepFilter={practiceInitStep}
+          />
+        )}
       </main>
 
       {/* Confirm Restart In-Progress Draft Modal */}

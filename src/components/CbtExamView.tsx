@@ -140,6 +140,10 @@ export const CbtExamView: React.FC<CbtExamViewProps> = ({
   const [syncError, setSyncError] = useState<string | null>(null);
 
   const hasAutoSubmittedRef = useRef(false);
+  const submittingRef = useRef(false);
+  const syncTimerRef = useRef<number | null>(null);
+  const inFlightSyncRef = useRef(false);
+  const pendingSyncRef = useRef(false);
   const answersRef = useRef(answers);
   const flaggedRef = useRef(flagged);
   const audioCountsRef = useRef(audioPlayCounts);
@@ -152,6 +156,7 @@ export const CbtExamView: React.FC<CbtExamViewProps> = ({
   // Reset local state cleanly whenever a brand new attemptId starts (e.g., after Ulangi dari Awal)
   useEffect(() => {
     hasAutoSubmittedRef.current = false;
+    submittingRef.current = false;
     setSubmitting(false);
     setRestarting(false);
     setShowConfirmModal(false);
@@ -168,8 +173,13 @@ export const CbtExamView: React.FC<CbtExamViewProps> = ({
 
   const performSubmit = useCallback(
     async (isAuto: boolean) => {
-      if (submitting || hasAutoSubmittedRef.current) return;
+      if (submittingRef.current || submitting || hasAutoSubmittedRef.current) return;
+      submittingRef.current = true;
       if (isAuto) hasAutoSubmittedRef.current = true;
+      if (syncTimerRef.current) {
+        window.clearTimeout(syncTimerRef.current);
+        syncTimerRef.current = null;
+      }
       setSubmitting(true);
       setShowConfirmModal(false);
       try {
@@ -182,15 +192,13 @@ export const CbtExamView: React.FC<CbtExamViewProps> = ({
           return;
         }
         hasAutoSubmittedRef.current = false;
+        submittingRef.current = false;
         setSyncError(err instanceof ApiError ? err.message : 'Gagal mengirim jawaban. Coba lagi.');
         setSubmitting(false);
       }
     },
     [
       examSession.attemptId,
-      examSession.expiresAtMs,
-      examSession.step.durationMinutes,
-      examSession.step.stepNumber,
       onExitToDashboard,
       onFinished,
       submitting,
@@ -211,9 +219,10 @@ export const CbtExamView: React.FC<CbtExamViewProps> = ({
     return () => window.clearInterval(interval);
   }, [examSession.expiresAtMs, performSubmit]);
 
-  // Real-time heartbeat every 4s to catch Admin Kick or server expiration
+  // Heartbeat every 12s to catch Admin Kick or server expiration without overloading DB
   useEffect(() => {
     const hb = window.setInterval(async () => {
+      if (submittingRef.current || hasAutoSubmittedRef.current) return;
       try {
         const res = await api.heartbeatExam();
         if (res.expired && res.attempt && !hasAutoSubmittedRef.current) {
@@ -224,11 +233,50 @@ export const CbtExamView: React.FC<CbtExamViewProps> = ({
       } catch {
         // Kick error is handled globally via api.ts onKickedHandler
       }
-    }, 4000);
+    }, 12000);
     return () => window.clearInterval(hb);
   }, [examSession.attemptId, onFinished]);
 
-  // Sync answers/flags/currentIndex to server & localStorage backup
+  // Coalesced server sync + instant localStorage backup to prevent request storms and UI lag
+  const executeServerSync = useCallback(
+    async (keepalive = false) => {
+      if (submittingRef.current || hasAutoSubmittedRef.current) return;
+      if (inFlightSyncRef.current && !keepalive) {
+        pendingSyncRef.current = true;
+        return;
+      }
+      inFlightSyncRef.current = true;
+      try {
+        setSyncError(null);
+        const res = await api.syncExam(
+          {
+            answers: answersRef.current,
+            flagged: flaggedRef.current,
+            audioPlayCounts: audioCountsRef.current,
+            currentIndex: currentIndexRef.current,
+          },
+          { keepalive },
+        );
+        if (res.expired && res.attempt && !hasAutoSubmittedRef.current) {
+          hasAutoSubmittedRef.current = true;
+          clearLocalDraft(examSession.attemptId);
+          onFinished(res.attempt, res.attempt.passed ? res.attempt.stepNumber + 1 : res.attempt.stepNumber);
+        }
+      } catch (err) {
+        if (err instanceof ApiError && !err.kicked && err.status !== 404) {
+          setSyncError('Koneksi sempat terganggu, jawaban tersimpan di perangkat & akan disinkronkan ulang.');
+        }
+      } finally {
+        inFlightSyncRef.current = false;
+        if (pendingSyncRef.current && !submittingRef.current) {
+          pendingSyncRef.current = false;
+          void executeServerSync(false);
+        }
+      }
+    },
+    [examSession.attemptId, onFinished],
+  );
+
   const syncNow = useCallback(
     async (
       nextAnswers: Record<string, number>,
@@ -243,59 +291,47 @@ export const CbtExamView: React.FC<CbtExamViewProps> = ({
         audioPlayCounts: nextAudioCounts,
         currentIndex: nextIndex,
       });
-      try {
-        setSyncError(null);
-        const res = await api.syncExam(
-          {
-            answers: nextAnswers,
-            flagged: nextFlagged,
-            audioPlayCounts: nextAudioCounts,
-            currentIndex: nextIndex,
-          },
-          { keepalive },
-        );
-        if (res.expired && res.attempt && !hasAutoSubmittedRef.current) {
-          hasAutoSubmittedRef.current = true;
-          clearLocalDraft(examSession.attemptId);
-          onFinished(res.attempt, res.attempt.passed ? res.attempt.stepNumber + 1 : res.attempt.stepNumber);
+      if (keepalive) {
+        if (syncTimerRef.current) {
+          window.clearTimeout(syncTimerRef.current);
+          syncTimerRef.current = null;
         }
-      } catch (err) {
-        if (err instanceof ApiError && !err.kicked) {
-          setSyncError('Koneksi sempat terganggu, jawaban tersimpan di perangkat & akan disinkronkan ulang.');
-        }
+        await executeServerSync(true);
+        return;
       }
+      if (syncTimerRef.current) {
+        window.clearTimeout(syncTimerRef.current);
+      }
+      syncTimerRef.current = window.setTimeout(() => {
+        syncTimerRef.current = null;
+        void executeServerSync(false);
+      }, 450);
     },
-    [
-      examSession.attemptId,
-      examSession.expiresAtMs,
-      examSession.step.durationMinutes,
-      examSession.step.stepNumber,
-      onFinished,
-    ],
+    [examSession.attemptId, executeServerSync],
   );
 
   // Persist currentIndex lightly on question navigation so student resumes at exact question
   useEffect(() => {
-    const timer = window.setTimeout(() => {
-      writeLocalDraft(examSession.attemptId, {
-        answers: answersRef.current,
-        flagged: flaggedRef.current,
-        audioPlayCounts: audioCountsRef.current,
-        currentIndex,
-      });
-      api
-        .syncExam({
-          answers: answersRef.current,
-          flagged: flaggedRef.current,
-          audioPlayCounts: audioCountsRef.current,
-          currentIndex,
-        })
-        .catch(() => {
-          // Silent background position sync
-        });
-    }, 350);
-    return () => window.clearTimeout(timer);
-  }, [currentIndex, examSession.attemptId]);
+    writeLocalDraft(examSession.attemptId, {
+      answers: answersRef.current,
+      flagged: flaggedRef.current,
+      audioPlayCounts: audioCountsRef.current,
+      currentIndex,
+    });
+    if (syncTimerRef.current) {
+      window.clearTimeout(syncTimerRef.current);
+    }
+    syncTimerRef.current = window.setTimeout(() => {
+      syncTimerRef.current = null;
+      void executeServerSync(false);
+    }, 650);
+    return () => {
+      if (syncTimerRef.current) {
+        window.clearTimeout(syncTimerRef.current);
+        syncTimerRef.current = null;
+      }
+    };
+  }, [currentIndex, examSession.attemptId, executeServerSync]);
 
   // Flush progress reliably when user switches apps or closes browser tab on iOS/Android
   useEffect(() => {

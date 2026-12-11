@@ -171,12 +171,23 @@ export async function createSessionToken(
     exp: now + ttlMs,
   };
 
+  // Keep up to 2 prior recent sessions so reloading/second tab doesn't abruptly boot the user;
+  // Admin Kick still revokes all sessions simultaneously via kickUserSessions().
   if (role === 'student') {
-    await supabase
+    const { data: existingSessions } = await supabase
       .from('user_sessions')
-      .delete()
+      .select('sid')
       .eq('username', username)
-      .eq('role', 'student');
+      .eq('role', 'student')
+      .order('last_seen_at', { ascending: false });
+
+    const staleSids = (existingSessions || [])
+      .slice(2)
+      .map((s) => (s as { sid: string }).sid)
+      .filter(Boolean);
+    if (staleSids.length > 0) {
+      await supabase.from('user_sessions').delete().in('sid', staleSids);
+    }
   }
 
   const nowIso = new Date(now).toISOString();
@@ -207,7 +218,7 @@ export async function verifySessionToken(
   token: string,
 ): Promise<
   | { valid: true; payload: TokenPayload; session: DbSessionRow }
-  | { valid: false; kicked: boolean; reason?: string }
+  | { valid: false; kicked: boolean; reason?: string; transientError?: boolean }
 > {
   const parts = token.split('.');
   if (parts.length !== 2) return { valid: false, kicked: false };
@@ -231,7 +242,10 @@ export async function verifySessionToken(
       .eq('sid', payload.sid)
       .maybeSingle<DbSessionRow>();
 
-    if (error || !session) {
+    if (error) {
+      return { valid: false, kicked: false, transientError: true };
+    }
+    if (!session) {
       return { valid: false, kicked: false };
     }
     if (session.kicked) {

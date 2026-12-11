@@ -7,12 +7,15 @@ import {
   Check,
   CheckCircle2,
   Copy,
+  Download,
   Lock,
   MessageCircle,
   RotateCcw,
+  Share2,
   Unlock,
   XCircle,
 } from 'lucide-react';
+import { downloadCertificatePng, shareCertificateCard } from '../lib/certificate';
 import {
   buildWhatsappSummaryText,
   buildWhatsappUrl,
@@ -43,6 +46,7 @@ export const EvaluationView: React.FC<EvaluationViewProps> = ({
   const wrongItems = evaluations.filter((e) => !e.isCorrect);
   const [filter, setFilter] = useState<'wrong' | 'all'>(wrongItems.length > 0 ? 'wrong' : 'all');
   const [copied, setCopied] = useState(false);
+  const [certBusy, setCertBusy] = useState(false);
   const [autoSentNotice, setAutoSentNotice] = useState(false);
   const dispatchedAttemptRef = useRef<string | null>(null);
 
@@ -202,6 +206,49 @@ export const EvaluationView: React.FC<EvaluationViewProps> = ({
               {copied ? <Check className="w-4 h-4 text-emerald-400" /> : <Copy className="w-4 h-4" />}
               <span>{copied ? 'Rekap Tersalin!' : 'Salin Rekap Hasil'}</span>
             </button>
+
+            {attempt.passed && (
+              <>
+                <button
+                  type="button"
+                  disabled={certBusy}
+                  onClick={async () => {
+                    setCertBusy(true);
+                    try {
+                      await downloadCertificatePng(attempt);
+                    } finally {
+                      setCertBusy(false);
+                    }
+                  }}
+                  className={`min-h-[48px] px-4 py-3 rounded-xl font-semibold text-sm inline-flex items-center justify-center gap-2 transition-colors disabled:opacity-60 ${
+                    attempt.score >= 235
+                      ? 'bg-amber-500 hover:bg-amber-600 text-black'
+                      : 'bg-white/10 hover:bg-white/15 text-white'
+                  }`}
+                >
+                  <Download className="w-4 h-4" />
+                  <span>
+                    {attempt.score >= 235 ? 'Unduh Sertifikat Emas (PNG)' : 'Unduh Kartu Kelulusan'}
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  disabled={certBusy}
+                  onClick={async () => {
+                    setCertBusy(true);
+                    try {
+                      await shareCertificateCard(attempt);
+                    } finally {
+                      setCertBusy(false);
+                    }
+                  }}
+                  className="min-h-[48px] px-4 py-3 rounded-xl border border-amber-400/40 text-amber-200 hover:bg-amber-500/10 font-semibold text-sm inline-flex items-center justify-center gap-2 transition-colors disabled:opacity-60"
+                >
+                  <Share2 className="w-4 h-4" />
+                  <span>Bagikan Sertifikat</span>
+                </button>
+              </>
+            )}
 
             <button
               type="button"

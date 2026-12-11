@@ -8,9 +8,11 @@ import type {
 } from '../src/types/jft';
 import {
   appendActivityEvent,
+  mapAttemptRow,
   mapQuestionRow,
   mapStepRow,
   type DbActiveExamRow,
+  type DbAttemptRow,
   type DbQuestionRow,
   type DbStepRow,
   type DbStudentRow,
@@ -191,6 +193,10 @@ export async function gradeAndFinalizeExam(
   const nextDrafts: Record<string, ActiveExamState> = { ...(student.saved_drafts || {}) };
   delete nextDrafts[String(active.step_number)];
 
+  let finalAttempt = attempt;
+  let finalUnlockedStep = nextUnlockedStep;
+  let alreadyRecorded = false;
+
   const { error: insertErr } = await supabase.from('exam_attempts').insert({
     id: attempt.id,
     username: attempt.username,
@@ -212,29 +218,53 @@ export async function gradeAndFinalizeExam(
   });
 
   if (insertErr) {
-    throw new Error(`Gagal menyimpan hasil ujian: ${insertErr.message}`);
+    const isDuplicate =
+      insertErr.code === '23505' ||
+      insertErr.message.toLowerCase().includes('duplicate key');
+    if (!isDuplicate) {
+      throw new Error(`Gagal menyimpan hasil ujian: ${insertErr.message}`);
+    }
+    alreadyRecorded = true;
+    const { data: existingRow } = await supabase
+      .from('exam_attempts')
+      .select('*')
+      .eq('id', attempt.id)
+      .maybeSingle<DbAttemptRow>();
+    if (existingRow) {
+      finalAttempt = mapAttemptRow(existingRow);
+      if (finalAttempt.passed && student.unlocked_step <= finalAttempt.stepNumber) {
+        finalUnlockedStep = finalAttempt.stepNumber + 1;
+      }
+    }
   }
 
-  await Promise.all([
-    supabase.from('active_exams').delete().eq('username', student.username),
+  const cleanupTasks: PromiseLike<unknown>[] = [
+    supabase.from('active_exams').delete().eq('username', student.username).eq('attempt_id', active.attempt_id),
     supabase
       .from('students')
       .update({
-        unlocked_step: nextUnlockedStep,
+        unlocked_step: finalUnlockedStep,
         saved_drafts: nextDrafts,
         last_active_at: submittedAt,
       })
       .eq('username', student.username),
-    appendActivityEvent(supabase, {
-      type: 'EXAM_SUBMITTED',
-      username: student.username,
-      fullName: student.full_name,
-      stepNumber: attempt.stepNumber,
-      score: attempt.score,
-      passed: attempt.passed,
-      detail: `${autoSubmitted ? 'Auto-submit' : 'Selesai'} Step ${attempt.stepNumber}: ${attempt.score}/${attempt.maxScore} (${attempt.passed ? 'LULUS' : 'TIDAK LULUS'})`,
-    }),
-  ]);
+  ];
 
-  return { attempt, unlockedStep: nextUnlockedStep };
+  if (!alreadyRecorded) {
+    cleanupTasks.push(
+      appendActivityEvent(supabase, {
+        type: 'EXAM_SUBMITTED',
+        username: student.username,
+        fullName: student.full_name,
+        stepNumber: finalAttempt.stepNumber,
+        score: finalAttempt.score,
+        passed: finalAttempt.passed,
+        detail: `${autoSubmitted ? 'Auto-submit' : 'Selesai'} Step ${finalAttempt.stepNumber}: ${finalAttempt.score}/${finalAttempt.maxScore} (${finalAttempt.passed ? 'LULUS' : 'TIDAK LULUS'})`,
+      }),
+    );
+  }
+
+  await Promise.all(cleanupTasks);
+
+  return { attempt: finalAttempt, unlockedStep: finalUnlockedStep };
 }

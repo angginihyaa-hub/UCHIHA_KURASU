@@ -3,9 +3,11 @@ import type {
   ExamAttempt,
   ExamStep,
   PendingMemberItem,
+  PracticeQuestionItem,
   PublicQuestion,
   Question,
   StudentActivityEvent,
+  StudentGamificationData,
   StudentSummary,
 } from '../types/jft';
 
@@ -41,6 +43,25 @@ export class ApiError extends Error {
   }
 }
 
+async function fetchWithRetry(path: string, init: RequestInit): Promise<Response> {
+  const method = (init.method || 'GET').toUpperCase();
+  const canRetry = method === 'GET';
+  try {
+    const res = await fetch(path, init);
+    if (canRetry && (res.status === 502 || res.status === 503 || res.status === 504)) {
+      await new Promise((r) => window.setTimeout(r, 400));
+      return fetch(path, init);
+    }
+    return res;
+  } catch (err) {
+    if (canRetry) {
+      await new Promise((r) => window.setTimeout(r, 400));
+      return fetch(path, init);
+    }
+    throw err;
+  }
+}
+
 async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
   const headers = new Headers(options.headers || {});
   if (!headers.has('Content-Type') && options.body) {
@@ -50,7 +71,7 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
     headers.set('Authorization', `Bearer ${memoryToken}`);
   }
 
-  const res = await fetch(path, {
+  const res = await fetchWithRetry(path, {
     ...options,
     cache: 'no-store',
     credentials: 'include',
@@ -119,6 +140,7 @@ export interface StudentDashboardResponse {
   attempts: ExamAttempt[];
   activeExam: InProgressExamSummary | null;
   autoSubmittedAttempt: ExamAttempt | null;
+  gamification?: StudentGamificationData;
 }
 
 export interface ExamStartResponse {
@@ -189,8 +211,23 @@ export const api = {
       attempts: Array.isArray(raw.attempts) ? raw.attempts : [],
       activeExam: raw.activeExam ?? null,
       autoSubmittedAttempt: raw.autoSubmittedAttempt ?? null,
+      gamification: raw.gamification,
     };
   },
+  getAttemptDetail: (attemptId: string) =>
+    request<{ attempt: ExamAttempt }>(`/api/student/attempts/${encodeURIComponent(attemptId)}`),
+  getWrongPractice: (stepNumber?: number) =>
+    request<{ items: PracticeQuestionItem[]; totalWrongAvailable: number }>(
+      stepNumber
+        ? `/api/student/practice/wrong?stepNumber=${stepNumber}`
+        : '/api/student/practice/wrong',
+    ),
+  getFlashcards: (stepNumber?: number) =>
+    request<{ items: PracticeQuestionItem[]; maxUnlockedStep: number }>(
+      stepNumber
+        ? `/api/student/practice/flashcards?stepNumber=${stepNumber}`
+        : '/api/student/practice/flashcards',
+    ),
   startExam: (stepNumber: number, restart = false) =>
     request<ExamStartResponse>('/api/exam/start', {
       method: 'POST',
