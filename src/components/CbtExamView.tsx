@@ -219,10 +219,12 @@ export const CbtExamView: React.FC<CbtExamViewProps> = ({
     return () => window.clearInterval(interval);
   }, [examSession.expiresAtMs, performSubmit]);
 
-  // Heartbeat every 12s to catch Admin Kick or server expiration without overloading DB
+  // Heartbeat every 30s (only while tab is visible) to catch Admin Kick or server expiration without burning quota
   useEffect(() => {
     const hb = window.setInterval(async () => {
-      if (submittingRef.current || hasAutoSubmittedRef.current) return;
+      if (submittingRef.current || hasAutoSubmittedRef.current || document.visibilityState === 'hidden') {
+        return;
+      }
       try {
         const res = await api.heartbeatExam();
         if (res.expired && res.attempt && !hasAutoSubmittedRef.current) {
@@ -233,7 +235,7 @@ export const CbtExamView: React.FC<CbtExamViewProps> = ({
       } catch {
         // Kick error is handled globally via api.ts onKickedHandler
       }
-    }, 12000);
+    }, 30000);
     return () => window.clearInterval(hb);
   }, [examSession.attemptId, onFinished]);
 

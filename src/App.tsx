@@ -45,14 +45,15 @@ export default function App() {
     return () => setOnKickedHandler(null);
   }, []);
 
-  // Maintain live student presence heartbeat on dashboard so Admin sees Online/Offline status & instant Kick
+  // Maintain live student presence heartbeat on dashboard (every 45s while tab visible)
   useEffect(() => {
     if (!user || user.role !== 'student' || screen !== 'student-dashboard') return;
     const hb = window.setInterval(() => {
+      if (document.visibilityState === 'hidden') return;
       api.getMe().catch(() => {
         // Kick error is handled globally via api.ts onKickedHandler
       });
-    }, 10000);
+    }, 45000);
     return () => window.clearInterval(hb);
   }, [user, screen]);
 

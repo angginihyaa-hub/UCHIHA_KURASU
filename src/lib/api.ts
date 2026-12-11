@@ -86,8 +86,12 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
     if (data?.kicked && onKickedCallback) {
       onKickedCallback(data.error || 'Sesi Anda telah dihentikan oleh Anggi Sensei.');
     }
+    const fallbackError =
+      res.status === 429
+        ? 'Kuota harian server Cloudflare (paket gratis 100.000 request/hari) sedang penuh dan akan reset otomatis pukul 07.00 WIB.'
+        : 'Terjadi kesalahan jaringan atau server.';
     throw new ApiError(
-      data?.error || 'Terjadi kesalahan jaringan atau server.',
+      data?.error || fallbackError,
       res.status,
       Boolean(data?.kicked),
       Boolean(data?.notFoundLocally),

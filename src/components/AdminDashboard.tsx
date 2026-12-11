@@ -432,7 +432,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ adminName, onLog
       onMessage: handleRealtimeMessage,
     });
 
-    // Layer 3: Lightweight live-sync fallback (every 2.5s when visible + instant on tab focus)
+    // Layer 3: Lightweight live-sync fallback (every 15s when visible + instant on tab focus)
     let syncing = false;
     const syncLiveNow = async () => {
       if (!active || syncing || document.visibilityState === 'hidden') return;
@@ -448,7 +448,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ adminName, onLog
       }
     };
 
-    const syncTimer = window.setInterval(syncLiveNow, 2500);
+    const syncTimer = window.setInterval(syncLiveNow, 15000);
     const onVisibilityOrFocus = () => {
       if (document.visibilityState === 'visible') {
         void syncLiveNow();
