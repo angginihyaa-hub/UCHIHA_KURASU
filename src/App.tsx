@@ -148,6 +148,24 @@ export default function App() {
     setScreen('login');
   };
 
+  const handleViewAttempt = useCallback(async (attempt: ExamAttempt) => {
+    setAutoSendAttemptId(null);
+    if (Array.isArray(attempt.evaluations) && attempt.evaluations.length > 0) {
+      setEvaluationAttempt(attempt);
+      setScreen('evaluation');
+      return;
+    }
+    try {
+      const res = await api.getAttemptDetail(attempt.id);
+      setEvaluationAttempt(res.attempt);
+      setScreen('evaluation');
+    } catch (err) {
+      if (err instanceof ApiError && !err.kicked) {
+        setDashboardError(err.message);
+      }
+    }
+  }, []);
+
   if (screen === 'admin-dashboard' && user?.role === 'admin') {
     return <AdminDashboard adminName={user.fullName} onLogout={handleLogout} />;
   }
@@ -181,24 +199,6 @@ export default function App() {
       />
     );
   }
-
-  const handleViewAttempt = useCallback(async (attempt: ExamAttempt) => {
-    setAutoSendAttemptId(null);
-    if (Array.isArray(attempt.evaluations) && attempt.evaluations.length > 0) {
-      setEvaluationAttempt(attempt);
-      setScreen('evaluation');
-      return;
-    }
-    try {
-      const res = await api.getAttemptDetail(attempt.id);
-      setEvaluationAttempt(res.attempt);
-      setScreen('evaluation');
-    } catch (err) {
-      if (err instanceof ApiError && !err.kicked) {
-        setDashboardError(err.message);
-      }
-    }
-  }, []);
 
   if (screen === 'student-dashboard' && dashboardData) {
     return (
