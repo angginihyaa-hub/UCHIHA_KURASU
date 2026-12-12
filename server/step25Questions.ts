@@ -10,9 +10,9 @@ const PTS_DOKKAI = 88 / 12;
 export const STEP_25_METADATA: ExamStep = {
   stepNumber: 25,
   title: 'STEP 25',
-  subtitle: '49 Soal (Moji Goi, Kaiwa Hyougen, Chōkai, Dokkai) · 60 Menit · Lulus ≥ 200/250',
+  subtitle: '49 Soal (Moji Goi, Kaiwa Hyougen, Chōkai, Dokkai) · 60 Menit · Lulus ≥ 220/250',
   durationMinutes: 60,
-  passingScore: 200,
+  passingScore: 220,
   maxScore: 250,
 };
 
