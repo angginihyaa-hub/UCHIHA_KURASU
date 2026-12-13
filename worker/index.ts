@@ -32,6 +32,7 @@ import {
   appendActivityEvent,
   fetchAllRows,
   getSupabase,
+  isOpenCrucialStep,
   mapActiveExamRow,
   mapActivityRow,
   mapAttemptRow,
@@ -936,7 +937,7 @@ app.get('/api/student/dashboard', requireAuth('student'), async (c) => {
     return {
       ...step,
       questionCount: qCount,
-      unlocked: step.stepNumber <= unlockedStep,
+      unlocked: step.stepNumber <= unlockedStep || isOpenCrucialStep(step.stepNumber),
       bestScore,
       latestScore: latestAttempt ? latestAttempt.score : null,
       latestPassed: latestAttempt ? latestAttempt.passed : null,
@@ -1106,10 +1107,15 @@ app.get('/api/student/practice/flashcards', requireAuth('student'), async (c) =>
       .select('*')
       .in('section', ['MOJI_GOI', 'KAIWA_HYOGEN']);
 
-    if (requestedStep && Number.isInteger(requestedStep) && requestedStep >= 1 && requestedStep <= maxStep) {
+    if (
+      requestedStep &&
+      Number.isInteger(requestedStep) &&
+      requestedStep >= 1 &&
+      (requestedStep <= maxStep || isOpenCrucialStep(requestedStep))
+    ) {
       qQuery = qQuery.eq('step_number', requestedStep);
     } else {
-      qQuery = qQuery.lte('step_number', maxStep);
+      qQuery = qQuery.or(`step_number.lte.${maxStep},and(step_number.gte.31,step_number.lte.36)`);
     }
 
     return qQuery
@@ -1194,7 +1200,7 @@ app.post('/api/exam/start', requireAuth('student'), async (c) => {
   if (!stepRow) {
     return c.json({ error: 'Paket simulasi tidak ditemukan.' }, 404);
   }
-  if (stepNumber > student.unlocked_step) {
+  if (stepNumber > student.unlocked_step && !isOpenCrucialStep(stepNumber)) {
     return c.json(
       {
         error: `Step ${stepNumber} masih terkunci. Anda wajib mencapai nilai minimal 220/250 di Step ${stepNumber - 1} terlebih dahulu.`,

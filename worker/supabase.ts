@@ -169,6 +169,17 @@ export async function fetchAllRows<T>(
   return all;
 }
 
+export const OPEN_CRUCIAL_STEP_MIN = 31;
+export const OPEN_CRUCIAL_STEP_MAX = 36;
+
+/**
+ * Crucial JFT-Basic packages (STEP 31–36) that every student may access directly
+ * regardless of their sequential `unlocked_step` progress on Steps 1–30.
+ */
+export function isOpenCrucialStep(stepNumber: number): boolean {
+  return stepNumber >= OPEN_CRUCIAL_STEP_MIN && stepNumber <= OPEN_CRUCIAL_STEP_MAX;
+}
+
 export function normalizeMemberName(name: string): string {
   return name.trim().replace(/\s+/g, ' ').toUpperCase();
 }

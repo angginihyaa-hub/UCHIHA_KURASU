@@ -356,13 +356,16 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
 
         {/* Steps / Packages Grid */}
         <section className="space-y-4">
-          <div className="flex items-baseline justify-between gap-4">
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
             <h2 className="text-lg font-bold text-white">Daftar Step Simulasi JFT-Basic</h2>
-            <span className="text-xs text-zinc-400">Urutan berjenjang · Wajib ≥ 220 untuk lanjut</span>
+            <span className="text-xs text-zinc-400">
+              Step 1–30 berjenjang (≥ 220) · <strong className="text-amber-300">Step 31–36 Krusial terbuka untuk semua</strong>
+            </span>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             {steps.map((step) => {
+              const isCrucialOpen = step.stepNumber >= 31 && step.stepNumber <= 36;
               const isLocked = !step.unlocked;
               const draft = step.inProgress;
               const hasDraft = Boolean(draft);
@@ -380,7 +383,9 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
                       ? 'bg-[#17191E] border-white/5 opacity-80'
                       : hasDraft
                         ? 'bg-[#1F1A1D] border-red-500/40'
-                        : 'bg-[#1C1E24] border-white/15'
+                        : isCrucialOpen
+                          ? 'bg-[#221D18] border-amber-500/45'
+                          : 'bg-[#1C1E24] border-white/15'
                   }`}
                 >
                   <div className="space-y-3">
@@ -402,6 +407,11 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
                         <span className="inline-flex items-center gap-1 text-emerald-400 font-semibold">
                           <CheckCircle2 className="w-3.5 h-3.5" />
                           Lulus
+                        </span>
+                      ) : isCrucialOpen ? (
+                        <span className="inline-flex items-center gap-1 text-amber-300 font-semibold">
+                          <Star className="w-3.5 h-3.5" />
+                          Krusial · Terbuka
                         </span>
                       ) : (
                         <span className="inline-flex items-center gap-1 text-red-400 font-semibold">

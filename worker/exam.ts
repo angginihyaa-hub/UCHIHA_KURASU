@@ -8,6 +8,7 @@ import type {
 } from '../src/types/jft';
 import {
   appendActivityEvent,
+  isOpenCrucialStep,
   mapAttemptRow,
   mapQuestionRow,
   mapStepRow,
@@ -186,7 +187,7 @@ export async function gradeAndFinalizeExam(
   };
 
   let nextUnlockedStep = student.unlocked_step;
-  if (passed && student.unlocked_step <= active.step_number) {
+  if (passed && !isOpenCrucialStep(active.step_number) && student.unlocked_step <= active.step_number) {
     nextUnlockedStep = active.step_number + 1;
   }
 
@@ -232,7 +233,11 @@ export async function gradeAndFinalizeExam(
       .maybeSingle<DbAttemptRow>();
     if (existingRow) {
       finalAttempt = mapAttemptRow(existingRow);
-      if (finalAttempt.passed && student.unlocked_step <= finalAttempt.stepNumber) {
+      if (
+        finalAttempt.passed &&
+        !isOpenCrucialStep(finalAttempt.stepNumber) &&
+        student.unlocked_step <= finalAttempt.stepNumber
+      ) {
         finalUnlockedStep = finalAttempt.stepNumber + 1;
       }
     }
