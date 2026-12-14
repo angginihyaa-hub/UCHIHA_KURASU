@@ -41,6 +41,7 @@ import {
   type StudentSummary,
 } from '../types/jft';
 import { AdminStepPreview } from './AdminStepPreview';
+import { DojoBrandLockup } from './DojoBrand';
 import { HighlightedJapaneseText } from './HighlightedJapaneseText';
 
 interface AdminDashboardProps {
@@ -947,7 +948,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ adminName, onLog
   const stepQuestions = (data?.questions || []).filter((q) => q.stepNumber === filterStep);
 
   return (
-    <div className="min-h-dvh bg-[#141519] text-[#F3F4F6] flex flex-col">
+    <div className="dojo-shell dojo-grid-bg text-[#F3F4F6] flex flex-col">
       {previewStep !== null ? (
         <AdminStepPreview
           steps={data?.steps || []}
@@ -960,40 +961,42 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ adminName, onLog
       ) : (
         <>
       {/* Top Bar Contract */}
-      <header className="sticky top-0 z-30 border-b border-white/10 bg-[#141519]/90 backdrop-blur-md">
+      <header className="sticky top-0 z-30 dojo-header">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-6">
-          <span className="text-lg font-extrabold tracking-tight text-white whitespace-nowrap shrink-0">
-            TO UCHIHA
-          </span>
+          <DojoBrandLockup size="md" subtitle={`Host · ${adminName}`} />
 
-          <div className="hidden md:flex items-center gap-3 text-sm text-zinc-400">
-            <span className="text-red-400 font-semibold">Panel Host · {adminName}</span>
-            <span aria-hidden="true">·</span>
-            <span className="font-mono-tabular">{data?.students?.length ?? 0} Peserta</span>
-            <span aria-hidden="true">·</span>
-            <span className="font-mono-tabular">{data?.questions?.length ?? 0} Total Soal</span>
+          <div className="hidden md:flex items-center gap-2 text-xs">
+            <span className="px-3 py-1 rounded-full bg-red-500/15 border border-red-400/25 text-red-300 font-semibold">
+              Panel Host Anggi Sensei
+            </span>
+            <span className="px-3 py-1 rounded-full bg-white/[0.04] border border-white/[0.08] text-zinc-300 font-mono-tabular">
+              {data?.students?.length ?? 0} Peserta
+            </span>
+            <span className="px-3 py-1 rounded-full bg-white/[0.04] border border-white/[0.08] text-zinc-300 font-mono-tabular">
+              {data?.questions?.length ?? 0} Soal
+            </span>
           </div>
 
           <button
             type="button"
             onClick={onLogout}
-            className="min-h-[40px] px-4 py-2 rounded-lg border border-white/15 text-xs font-semibold text-zinc-200 hover:bg-white/5 flex items-center gap-1.5 whitespace-nowrap shrink-0"
+            className="min-h-[40px] px-4 py-2 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] border border-white/[0.12] text-xs font-semibold text-zinc-100 flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-all"
           >
-            <LogOut className="w-3.5 h-3.5" />
+            <LogOut className="w-3.5 h-3.5 text-zinc-400" />
             <span>Keluar Host</span>
           </button>
         </div>
       </header>
 
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
+      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6 animate-fade-up">
         {/* Sub-Navigation Tabs */}
         <div className="flex flex-wrap items-center justify-between gap-4">
-          <div className="flex flex-wrap items-center gap-1.5 p-1 rounded-xl bg-[#1C1E24] border border-white/10">
+          <div className="flex flex-wrap items-center gap-1.5 p-1.5 rounded-2xl dojo-subcard">
             <button
               type="button"
               onClick={() => setTab('students')}
-              className={`min-h-[42px] px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold flex items-center gap-2 transition-colors whitespace-nowrap ${
-                tab === 'students' ? 'bg-[#B91C1C] text-white' : 'text-zinc-400 hover:text-white'
+              className={`min-h-[42px] px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold flex items-center gap-2 transition-all whitespace-nowrap ${
+                tab === 'students' ? 'dojo-btn-primary text-white' : 'text-zinc-400 hover:text-white hover:bg-white/[0.04]'
               }`}
             >
               <Users className="w-4 h-4" />
@@ -1002,8 +1005,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ adminName, onLog
             <button
               type="button"
               onClick={() => setTab('questions')}
-              className={`min-h-[42px] px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold flex items-center gap-2 transition-colors whitespace-nowrap ${
-                tab === 'questions' ? 'bg-[#B91C1C] text-white' : 'text-zinc-400 hover:text-white'
+              className={`min-h-[42px] px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold flex items-center gap-2 transition-all whitespace-nowrap ${
+                tab === 'questions' ? 'dojo-btn-primary text-white' : 'text-zinc-400 hover:text-white hover:bg-white/[0.04]'
               }`}
             >
               <Plus className="w-4 h-4" />
@@ -1012,8 +1015,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ adminName, onLog
             <button
               type="button"
               onClick={() => setTab('import')}
-              className={`min-h-[42px] px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold flex items-center gap-2 transition-colors whitespace-nowrap ${
-                tab === 'import' ? 'bg-[#B91C1C] text-white' : 'text-zinc-400 hover:text-white'
+              className={`min-h-[42px] px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold flex items-center gap-2 transition-all whitespace-nowrap ${
+                tab === 'import' ? 'dojo-btn-primary text-white' : 'text-zinc-400 hover:text-white hover:bg-white/[0.04]'
               }`}
             >
               <FileUp className="w-4 h-4" />
@@ -1022,8 +1025,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ adminName, onLog
             <button
               type="button"
               onClick={() => setTab('steps')}
-              className={`min-h-[42px] px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold flex items-center gap-2 transition-colors whitespace-nowrap ${
-                tab === 'steps' ? 'bg-[#B91C1C] text-white' : 'text-zinc-400 hover:text-white'
+              className={`min-h-[42px] px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold flex items-center gap-2 transition-all whitespace-nowrap ${
+                tab === 'steps' ? 'dojo-btn-primary text-white' : 'text-zinc-400 hover:text-white hover:bg-white/[0.04]'
               }`}
             >
               <Layers className="w-4 h-4" />
@@ -1034,7 +1037,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ adminName, onLog
           <button
             type="button"
             onClick={() => loadOverview(false)}
-            className="min-h-[42px] px-3.5 py-2 rounded-xl border border-white/15 text-xs font-semibold text-zinc-200 hover:bg-white/5 flex items-center gap-1.5"
+            className="min-h-[42px] px-4 py-2 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] border border-white/15 text-xs font-semibold text-zinc-200 flex items-center gap-1.5 transition-all"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
             <span>Segarkan</span>
@@ -1106,14 +1109,14 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ adminName, onLog
             )}
 
             {/* Real-Time Summary Cards */}
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
               <button
                 type="button"
                 onClick={() => setStudentFilter('all')}
-                className={`text-left p-4 rounded-2xl bg-[#1C1E24] border transition-colors ${
+                className={`text-left p-4 rounded-2xl dojo-card transition-all ${
                   studentFilter === 'all'
                     ? 'border-red-500/70'
-                    : 'border-white/10 hover:border-white/25'
+                    : 'hover:border-white/25'
                 }`}
               >
                 <div className="flex items-center justify-between text-xs text-zinc-400">
@@ -1129,10 +1132,10 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ adminName, onLog
               <button
                 type="button"
                 onClick={() => setStudentFilter('active')}
-                className={`text-left p-4 rounded-2xl bg-[#1C1E24] border transition-colors ${
+                className={`text-left p-4 rounded-2xl dojo-card transition-all ${
                   studentFilter === 'active'
                     ? 'border-emerald-500/70'
-                    : 'border-white/10 hover:border-white/25'
+                    : 'hover:border-white/25'
                 }`}
               >
                 <div className="flex items-center justify-between text-xs text-zinc-400">
@@ -1148,10 +1151,10 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ adminName, onLog
               <button
                 type="button"
                 onClick={() => setStudentFilter('in_exam')}
-                className={`text-left p-4 rounded-2xl bg-[#1C1E24] border transition-colors ${
+                className={`text-left p-4 rounded-2xl dojo-card transition-all ${
                   studentFilter === 'in_exam'
                     ? 'border-amber-500/70'
-                    : 'border-white/10 hover:border-white/25'
+                    : 'hover:border-white/25'
                 }`}
               >
                 <div className="flex items-center justify-between text-xs text-zinc-400">
@@ -1167,10 +1170,10 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ adminName, onLog
               <button
                 type="button"
                 onClick={() => setStudentFilter('new')}
-                className={`text-left p-4 rounded-2xl bg-[#1C1E24] border transition-colors ${
+                className={`text-left p-4 rounded-2xl dojo-card transition-all ${
                   studentFilter === 'new'
                     ? 'border-sky-500/70'
-                    : 'border-white/10 hover:border-white/25'
+                    : 'hover:border-white/25'
                 }`}
               >
                 <div className="flex items-center justify-between text-xs text-zinc-400">
@@ -1195,7 +1198,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ adminName, onLog
                       value={searchQuery}
                       onChange={(e) => setSearchQuery(e.target.value)}
                       placeholder="Cari nama atau username peserta..."
-                      className="w-full min-h-[44px] pl-10 pr-4 rounded-xl bg-[#1C1E24] border border-white/15 text-sm text-white placeholder:text-zinc-500 focus:outline-none focus:border-red-500"
+                      className="w-full min-h-[44px] pl-10 pr-4 rounded-xl bg-[#0B0D13]/90 border border-white/15 text-sm text-white placeholder:text-zinc-500 focus:outline-none focus:border-red-500"
                     />
                   </div>
 
@@ -1208,7 +1211,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ adminName, onLog
                     <button
                       type="button"
                       onClick={() => setShowAddStudent(true)}
-                      className="min-h-[44px] px-4 py-2.5 rounded-xl bg-[#B91C1C] hover:bg-[#991B1B] text-white text-sm font-semibold flex items-center justify-center gap-2"
+                      className="min-h-[44px] px-4 py-2.5 rounded-xl dojo-btn-primary text-white text-sm font-semibold flex items-center justify-center gap-2"
                     >
                       <UserPlus className="w-4 h-4" />
                       <span>Tambah Peserta</span>

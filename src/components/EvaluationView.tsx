@@ -23,6 +23,7 @@ import {
   triggerWhatsappAutoSend,
 } from '../lib/whatsapp';
 import { SECTION_LABELS, type ExamAttempt } from '../types/jft';
+import { DojoBrandLockup } from './DojoBrand';
 import { HighlightedJapaneseText } from './HighlightedJapaneseText';
 
 interface EvaluationViewProps {
@@ -79,21 +80,24 @@ export const EvaluationView: React.FC<EvaluationViewProps> = ({
     }
   };
 
+  const scorePct =
+    attempt.maxScore > 0
+      ? Math.max(0, Math.min(100, Math.round((attempt.score / attempt.maxScore) * 100)))
+      : 0;
+  const ringRadius = 54;
+  const ringCircumference = 2 * Math.PI * ringRadius;
+  const ringDashOffset = ringCircumference * (1 - scorePct / 100);
+
   return (
-    <div className="min-h-dvh bg-[#141519] text-[#F3F4F6] flex flex-col">
+    <div className="dojo-shell dojo-grid-bg text-[#F3F4F6] flex flex-col">
       {/* Top Bar Contract */}
-      <header className="sticky top-0 z-30 border-b border-white/10 bg-[#141519]/90 backdrop-blur-md">
+      <header className="sticky top-0 z-30 dojo-header">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-6">
-          <span className="text-lg font-extrabold tracking-tight text-white whitespace-nowrap shrink-0">
-            TO UCHIHA
-          </span>
-          <span className="hidden sm:inline text-sm text-zinc-400 truncate">
-            Evaluasi Pasca-Ujian · {attempt.stepTitle}
-          </span>
+          <DojoBrandLockup size="md" subtitle={`Evaluasi · ${attempt.stepTitle}`} />
           <button
             type="button"
             onClick={onBackToDashboard}
-            className="min-h-[40px] px-4 py-2 rounded-lg border border-white/15 text-xs font-semibold text-zinc-200 hover:bg-white/5 flex items-center gap-1.5 whitespace-nowrap shrink-0"
+            className="min-h-[40px] px-4 py-2 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] border border-white/[0.12] text-xs font-semibold text-zinc-100 flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-all"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
             <span>Dashboard</span>
@@ -101,40 +105,37 @@ export const EvaluationView: React.FC<EvaluationViewProps> = ({
         </div>
       </header>
 
-      <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-8">
+      <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-8 animate-fade-up">
         {/* Score & Pass/Fail Result Card */}
         <section
-          className={`rounded-2xl border p-6 sm:p-8 space-y-6 ${
+          className={`relative overflow-hidden rounded-3xl border p-6 sm:p-8 space-y-6 ${
             attempt.passed
-              ? 'bg-[#17221E] border-emerald-500/35'
-              : 'bg-[#241619] border-red-500/40'
+              ? 'bg-gradient-to-br from-[#122620] via-[#131922] to-[#10131C] border-emerald-500/40 shadow-[0_18px_46px_-22px_rgba(16,185,129,0.45)]'
+              : 'bg-gradient-to-br from-[#281318] via-[#181620] to-[#10131C] border-red-500/40 shadow-[0_18px_46px_-22px_rgba(220,38,38,0.45)]'
           }`}
         >
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-            <div className="space-y-2.5 max-w-2xl">
+            <div className="space-y-3 max-w-2xl">
               <div className="flex flex-wrap items-center gap-2 text-xs font-semibold">
                 {attempt.passed ? (
-                  <span className="inline-flex items-center gap-1.5 text-emerald-300">
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-emerald-300">
                     <Award className="w-4 h-4" />
                     STATUS: LULUS STANDAR JFT-BASIC
                   </span>
                 ) : (
-                  <span className="inline-flex items-center gap-1.5 text-red-300">
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-red-500/15 border border-red-400/30 text-red-300">
                     <AlertTriangle className="w-4 h-4" />
                     STATUS: TIDAK LULUS — WAJIB MENGULANG
                   </span>
                 )}
                 {attempt.autoSubmitted && (
-                  <>
-                    <span className="text-zinc-500" aria-hidden="true">
-                      ·
-                    </span>
-                    <span className="text-amber-300">Auto-Submit Batas Waktu 60 Menit</span>
-                  </>
+                  <span className="px-2.5 py-1 rounded-full bg-amber-500/15 border border-amber-400/25 text-amber-300">
+                    Auto-Submit 60 Menit
+                  </span>
                 )}
               </div>
 
-              <h1 className="text-2xl sm:text-3xl font-bold text-white [text-wrap:balance]">
+              <h1 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight [text-wrap:balance]">
                 {attempt.passed
                   ? `Selamat ${attempt.fullName}, Anda Lulus Step ${attempt.stepNumber}!`
                   : `${attempt.fullName}, Skor Anda Belum Mencapai Standar 220`}
@@ -156,21 +157,43 @@ export const EvaluationView: React.FC<EvaluationViewProps> = ({
               </p>
             </div>
 
-            {/* Numeric Score Box */}
-            <div className="p-5 rounded-2xl bg-[#141519]/90 border border-white/15 text-center min-w-[200px] shrink-0">
-              <div className="text-xs text-zinc-400">Skor Akhir Anda</div>
-              <div className="mt-1 flex items-baseline justify-center gap-1.5 font-mono-tabular">
-                <span
-                  className={`text-4xl sm:text-5xl font-extrabold ${
-                    attempt.passed ? 'text-emerald-400' : 'text-red-400'
-                  }`}
-                >
-                  {attempt.score}
-                </span>
-                <span className="text-lg text-zinc-400">/ {attempt.maxScore}</span>
+            {/* Radial Score Gauge Box */}
+            <div className="p-5 rounded-3xl dojo-subcard text-center min-w-[215px] shrink-0 flex flex-col items-center">
+              <div className="relative w-32 h-32 flex items-center justify-center">
+                <svg viewBox="0 0 128 128" className="w-full h-full -rotate-90">
+                  <circle
+                    cx="64"
+                    cy="64"
+                    r={ringRadius}
+                    fill="none"
+                    stroke="rgba(255,255,255,0.08)"
+                    strokeWidth="10"
+                  />
+                  <circle
+                    cx="64"
+                    cy="64"
+                    r={ringRadius}
+                    fill="none"
+                    stroke={attempt.passed ? '#10B981' : '#EF4444'}
+                    strokeWidth="10"
+                    strokeLinecap="round"
+                    strokeDasharray={ringCircumference}
+                    strokeDashoffset={ringDashOffset}
+                  />
+                </svg>
+                <div className="absolute inset-0 flex flex-col items-center justify-center font-mono-tabular">
+                  <span
+                    className={`text-3xl font-extrabold ${
+                      attempt.passed ? 'text-emerald-400' : 'text-red-400'
+                    }`}
+                  >
+                    {attempt.score}
+                  </span>
+                  <span className="text-[11px] text-zinc-400">/ {attempt.maxScore}</span>
+                </div>
               </div>
-              <div className="mt-2 text-xs text-zinc-400 font-mono-tabular">
-                Benar {attempt.correctCount} dari {attempt.totalQuestions} soal ·{' '}
+              <div className="mt-2 text-xs text-zinc-300 font-mono-tabular">
+                Benar <strong>{attempt.correctCount}</strong> / {attempt.totalQuestions} ·{' '}
                 {formatDurationIndo(attempt.durationSecondsUsed)}
               </div>
             </div>
@@ -271,7 +294,7 @@ export const EvaluationView: React.FC<EvaluationViewProps> = ({
               <button
                 type="button"
                 onClick={() => onStartNextStep(nextStepNumber)}
-                className="min-h-[48px] px-5 py-3 rounded-xl bg-[#B91C1C] hover:bg-[#991B1B] text-white font-semibold text-sm inline-flex items-center justify-center gap-2 transition-colors"
+                className="min-h-[48px] px-5 py-3 rounded-xl dojo-btn-primary text-white font-semibold text-sm inline-flex items-center justify-center gap-2"
               >
                 <span>Lanjut Step {nextStepNumber}</span>
                 <ArrowRight className="w-4 h-4" />
@@ -282,23 +305,31 @@ export const EvaluationView: React.FC<EvaluationViewProps> = ({
 
         {/* Section Breakdown */}
         <section className="space-y-3">
-          <h2 className="text-lg font-bold text-white">Ringkasan Per Bagian JFT-Basic</h2>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <h2 className="text-lg font-extrabold text-white">Ringkasan Per Bagian JFT-Basic</h2>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
             {attempt.sectionBreakdown.map((sec) => {
               const label = SECTION_LABELS[sec.section];
               const pct = sec.total > 0 ? Math.round((sec.correct / sec.total) * 100) : 0;
               return (
                 <div
                   key={sec.section}
-                  className="rounded-xl bg-[#1C1E24] border border-white/10 p-4 space-y-2"
+                  className="rounded-2xl dojo-card p-4 space-y-2.5"
                 >
                   <div className="text-xs text-zinc-400">{label.id}</div>
                   <div className="text-base font-bold font-jp text-white">{label.jp}</div>
-                  <div className="flex items-baseline justify-between pt-1">
+                  <div className="w-full h-1.5 rounded-full bg-white/[0.08] overflow-hidden">
+                    <div
+                      className={`h-full rounded-full ${
+                        pct >= 85 ? 'bg-emerald-400' : pct >= 70 ? 'bg-amber-400' : 'bg-red-400'
+                      }`}
+                      style={{ width: `${pct}%` }}
+                    />
+                  </div>
+                  <div className="flex items-baseline justify-between pt-0.5">
                     <span className="text-sm font-bold font-mono-tabular text-white">
                       {sec.correct} / {sec.total} benar
                     </span>
-                    <span className="text-xs font-mono-tabular text-zinc-400">{pct}%</span>
+                    <span className="text-xs font-mono-tabular text-zinc-300 font-semibold">{pct}%</span>
                   </div>
                 </div>
               );
@@ -310,20 +341,20 @@ export const EvaluationView: React.FC<EvaluationViewProps> = ({
         <section className="space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
-              <h2 className="text-lg font-bold text-white">
-                Evaluasi Pembahasan & Alasan Konkret Jawaban
+              <h2 className="text-lg font-extrabold text-white">
+                Evaluasi Pembahasan &amp; Alasan Konkret Jawaban
               </h2>
               <p className="text-xs text-zinc-400 mt-0.5">
                 Pelajari penyebab spesifik pada setiap jawaban yang salah agar tidak terulang saat mengulang.
               </p>
             </div>
 
-            <div className="inline-flex items-center gap-1 p-1 rounded-xl bg-[#1C1E24] border border-white/10 self-start">
+            <div className="inline-flex items-center gap-1 p-1 rounded-xl dojo-subcard self-start">
               <button
                 type="button"
                 onClick={() => setFilter('wrong')}
-                className={`min-h-[40px] px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap ${
-                  filter === 'wrong' ? 'bg-[#B91C1C] text-white' : 'text-zinc-400 hover:text-white'
+                className={`min-h-[40px] px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all whitespace-nowrap ${
+                  filter === 'wrong' ? 'dojo-btn-primary text-white' : 'text-zinc-400 hover:text-white'
                 }`}
               >
                 Jawaban Salah ({wrongItems.length})
@@ -331,8 +362,8 @@ export const EvaluationView: React.FC<EvaluationViewProps> = ({
               <button
                 type="button"
                 onClick={() => setFilter('all')}
-                className={`min-h-[40px] px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap ${
-                  filter === 'all' ? 'bg-[#B91C1C] text-white' : 'text-zinc-400 hover:text-white'
+                className={`min-h-[40px] px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all whitespace-nowrap ${
+                  filter === 'all' ? 'dojo-btn-primary text-white' : 'text-zinc-400 hover:text-white'
                 }`}
               >
                 Semua Soal ({attempt.totalQuestions})

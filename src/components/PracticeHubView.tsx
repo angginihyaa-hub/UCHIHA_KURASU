@@ -100,10 +100,10 @@ export const PracticeHubView: React.FC<PracticeHubViewProps> = ({
   return (
     <section className="space-y-5">
       {/* Mode Switcher Header */}
-      <div className="rounded-2xl bg-[#1C1E24] border border-white/10 p-5 space-y-4">
+      <div className="rounded-3xl dojo-card p-5 space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <h2 className="text-lg font-bold text-white">Mode Belajar Ringan (Tanpa Beban Timer TO)</h2>
+            <h2 className="text-lg font-extrabold text-white">Mode Belajar Ringan (Tanpa Beban Timer TO)</h2>
             <p className="text-xs text-zinc-400 mt-1">
               Cocok untuk latihan santai dari HP 5–10 menit untuk menaikkan nilai sebelum mengulang TO penuh.
             </p>
@@ -116,7 +116,7 @@ export const PracticeHubView: React.FC<PracticeHubViewProps> = ({
                 setStepFilter(e.target.value === 'all' ? 'all' : Number(e.target.value))
               }
               aria-label="Filter Step latihan"
-              className="min-h-[40px] px-3 py-1.5 rounded-xl bg-[#141519] border border-white/15 text-xs text-zinc-200"
+              className="min-h-[40px] px-3 py-1.5 rounded-xl bg-[#0B0D13] border border-white/15 text-xs text-zinc-200"
             >
               <option value="all">Semua Step Terbuka (1–{maxUnlockedStep})</option>
               {Array.from({ length: maxUnlockedStep }, (_, i) => i + 1).map((sn) => (
@@ -142,10 +142,10 @@ export const PracticeHubView: React.FC<PracticeHubViewProps> = ({
           <button
             type="button"
             onClick={() => setMode('wrong')}
-            className={`p-4 rounded-xl border text-left transition-colors flex items-start gap-3 ${
+            className={`p-4 rounded-2xl border text-left transition-all flex items-start gap-3 ${
               mode === 'wrong'
-                ? 'bg-[#2A171B] border-red-500/60 text-white'
-                : 'bg-[#141519] border-white/10 text-zinc-300 hover:bg-white/[0.03]'
+                ? 'bg-gradient-to-br from-[#2B151B] to-[#141722] border-red-500/60 text-white shadow-[0_8px_24px_-12px_rgba(220,38,38,0.45)]'
+                : 'dojo-subcard text-zinc-300 hover:bg-white/[0.04]'
             }`}
           >
             <RotateCcw className="w-5 h-5 text-red-400 shrink-0 mt-0.5" />
@@ -160,15 +160,15 @@ export const PracticeHubView: React.FC<PracticeHubViewProps> = ({
           <button
             type="button"
             onClick={() => setMode('flashcards')}
-            className={`p-4 rounded-xl border text-left transition-colors flex items-start gap-3 ${
+            className={`p-4 rounded-2xl border text-left transition-all flex items-start gap-3 ${
               mode === 'flashcards'
-                ? 'bg-[#2A171B] border-red-500/60 text-white'
-                : 'bg-[#141519] border-white/10 text-zinc-300 hover:bg-white/[0.03]'
+                ? 'bg-gradient-to-br from-[#2B151B] to-[#141722] border-red-500/60 text-white shadow-[0_8px_24px_-12px_rgba(220,38,38,0.45)]'
+                : 'dojo-subcard text-zinc-300 hover:bg-white/[0.04]'
             }`}
           >
             <Zap className="w-5 h-5 text-amber-400 shrink-0 mt-0.5" />
             <div>
-              <div className="text-sm font-bold">Flashcard & Kuis Kilat 5 Menit</div>
+              <div className="text-sm font-bold">Flashcard &amp; Kuis Kilat 5 Menit</div>
               <div className="text-xs text-zinc-400 mt-0.5">
                 12 kartu kosakata, kanji, dan ekspresi acak untuk pemanasan cepat dari HP.
               </div>
@@ -185,10 +185,10 @@ export const PracticeHubView: React.FC<PracticeHubViewProps> = ({
                   setFlashSubMode('flip');
                   setFlipped(false);
                 }}
-                className={`min-h-[38px] px-3.5 py-1.5 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 ${
+                className={`min-h-[38px] px-3.5 py-1.5 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 transition-all ${
                   flashSubMode === 'flip'
-                    ? 'bg-red-700 text-white'
-                    : 'bg-[#141519] border border-white/10 text-zinc-300'
+                    ? 'dojo-btn-primary text-white'
+                    : 'dojo-subcard text-zinc-300'
                 }`}
               >
                 <Layers className="w-3.5 h-3.5" />
@@ -200,10 +200,10 @@ export const PracticeHubView: React.FC<PracticeHubViewProps> = ({
                   setFlashSubMode('quiz');
                   setSprintSecondsLeft(300);
                 }}
-                className={`min-h-[38px] px-3.5 py-1.5 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 ${
+                className={`min-h-[38px] px-3.5 py-1.5 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 transition-all ${
                   flashSubMode === 'quiz'
-                    ? 'bg-red-700 text-white'
-                    : 'bg-[#141519] border border-white/10 text-zinc-300'
+                    ? 'dojo-btn-primary text-white'
+                    : 'dojo-subcard text-zinc-300'
                 }`}
               >
                 <Clock className="w-3.5 h-3.5" />
@@ -231,11 +231,11 @@ export const PracticeHubView: React.FC<PracticeHubViewProps> = ({
       )}
 
       {loading ? (
-        <div className="rounded-2xl bg-[#1C1E24] border border-white/10 p-10 text-center text-sm text-zinc-400">
+        <div className="rounded-3xl dojo-card p-10 text-center text-sm text-zinc-400">
           Memuat soal latihan ringan...
         </div>
       ) : items.length === 0 ? (
-        <div className="rounded-2xl bg-[#1C1E24] border border-white/10 p-8 text-center space-y-2">
+        <div className="rounded-3xl dojo-card p-8 text-center space-y-2">
           <Sparkles className="w-8 h-8 text-emerald-400 mx-auto" />
           <p className="text-base font-bold text-white">
             {mode === 'wrong'
@@ -250,7 +250,7 @@ export const PracticeHubView: React.FC<PracticeHubViewProps> = ({
         </div>
       ) : mode === 'flashcards' && flashSubMode === 'flip' && currentItem ? (
         /* Interactive Flip Flashcard UI */
-        <div className="rounded-2xl bg-[#1C1E24] border border-white/10 p-5 sm:p-7 space-y-5">
+        <div className="rounded-3xl dojo-card p-5 sm:p-7 space-y-5">
           <div className="flex items-center justify-between text-xs text-zinc-400">
             <span className="font-semibold text-zinc-200">
               Kartu {index + 1} / {items.length} · Step {currentItem.stepNumber} (
@@ -352,7 +352,7 @@ export const PracticeHubView: React.FC<PracticeHubViewProps> = ({
                   setIndex((i) => Math.min(items.length - 1, i + 1));
                   setFlipped(false);
                 }}
-                className="min-h-[44px] px-4 py-2 rounded-xl bg-[#B91C1C] hover:bg-[#991B1B] text-white text-xs font-semibold disabled:opacity-40 inline-flex items-center gap-1.5"
+                className="min-h-[44px] px-4 py-2 rounded-xl dojo-btn-primary text-white text-xs font-semibold disabled:opacity-40 inline-flex items-center gap-1.5"
               >
                 <span>Berikutnya</span>
                 <ArrowRight className="w-4 h-4" />
@@ -495,7 +495,7 @@ export const PracticeHubView: React.FC<PracticeHubViewProps> = ({
                 type="button"
                 disabled={index + 1 >= items.length}
                 onClick={() => setIndex((i) => Math.min(items.length - 1, i + 1))}
-                className="min-h-[44px] px-5 py-2 rounded-xl bg-[#B91C1C] hover:bg-[#991B1B] text-white text-xs font-semibold disabled:opacity-40 inline-flex items-center gap-1.5"
+                className="min-h-[44px] px-5 py-2 rounded-xl dojo-btn-primary text-white text-xs font-semibold disabled:opacity-40 inline-flex items-center gap-1.5"
               >
                 <span>Soal Berikutnya</span>
                 <ArrowRight className="w-4 h-4" />

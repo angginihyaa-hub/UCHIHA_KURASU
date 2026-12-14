@@ -432,11 +432,13 @@ export const CbtExamView: React.FC<CbtExamViewProps> = ({
   const isFlagged = flagged.includes(currentQuestion.id);
   const selectedOpt = answers[currentQuestion.id];
   const sectionMeta = SECTION_LABELS[currentQuestion.section];
+  const answeredPct =
+    questions.length > 0 ? Math.min(100, Math.round((answeredCount / questions.length) * 100)) : 0;
 
   return (
-    <div className="min-h-dvh bg-[#141519] text-[#F3F4F6] flex flex-col">
-      {/* Compact Sticky Top CBT Bar (<15% mobile height) */}
-      <header className="sticky top-0 z-30 border-b border-white/10 bg-[#181A20]/95 backdrop-blur-md">
+    <div className="dojo-shell dojo-grid-bg text-[#F3F4F6] flex flex-col">
+      {/* Compact Sticky Top CBT Bar + Live Progress Line */}
+      <header className="sticky top-0 z-30 dojo-header">
         <div className="max-w-7xl mx-auto px-3 sm:px-6 h-14 flex items-center justify-between gap-2 sm:gap-4">
           <div className="flex items-center gap-2 sm:gap-3 min-w-0">
             <button
@@ -444,23 +446,26 @@ export const CbtExamView: React.FC<CbtExamViewProps> = ({
               onClick={handleSaveAndExit}
               disabled={savingExit || submitting}
               title="Simpan progres dan kembali ke Dashboard"
-              className="min-h-[38px] px-2.5 sm:px-3 rounded-lg border border-white/15 hover:bg-white/10 text-zinc-200 text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap shrink-0 disabled:opacity-50"
+              className="min-h-[38px] px-2.5 sm:px-3 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] border border-white/15 text-zinc-200 text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap shrink-0 disabled:opacity-50"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
               <span className="hidden sm:inline">{savingExit ? 'Menyimpan...' : 'Simpan & Keluar'}</span>
               <span className="sm:hidden">{savingExit ? '...' : 'Simpan'}</span>
             </button>
-            <span className="hidden md:inline text-xs text-zinc-400 truncate">
-              Step {examSession.step.stepNumber} · {studentName}
+            <span className="hidden md:inline-flex items-center gap-2 text-xs text-zinc-300 truncate">
+              <span className="px-2 py-0.5 rounded-md bg-red-500/15 border border-red-400/25 text-red-300 font-bold font-mono-tabular">
+                STEP {examSession.step.stepNumber}
+              </span>
+              <span className="truncate">{studentName}</span>
             </span>
           </div>
 
           {/* Prominent Countdown Timer */}
           <div
-            className={`px-3 sm:px-3.5 py-1.5 rounded-lg border flex items-center gap-1.5 sm:gap-2 font-mono-tabular text-sm sm:text-base font-bold shrink-0 ${
+            className={`px-3 sm:px-4 py-1.5 rounded-xl border flex items-center gap-1.5 sm:gap-2 font-mono-tabular text-sm sm:text-base font-extrabold shrink-0 transition-colors ${
               isLowTime
-                ? 'bg-red-950/80 border-red-500 text-red-200'
-                : 'bg-[#141519] border-white/15 text-white'
+                ? 'bg-red-950/90 border-red-500 text-red-200 animate-pulse shadow-[0_0_20px_-4px_rgba(239,68,68,0.65)]'
+                : 'bg-[#0B0D13]/90 border-white/15 text-white'
             }`}
           >
             <Clock className="w-4 h-4 text-red-400" />
@@ -471,7 +476,7 @@ export const CbtExamView: React.FC<CbtExamViewProps> = ({
             <button
               type="button"
               onClick={() => setShowMobileNav(true)}
-              className="lg:hidden min-h-[40px] px-2.5 rounded-lg border border-white/15 text-xs font-semibold text-zinc-200 flex items-center gap-1.5"
+              className="lg:hidden min-h-[40px] px-2.5 rounded-xl bg-white/[0.05] border border-white/15 text-xs font-semibold text-zinc-200 flex items-center gap-1.5"
             >
               <Grid className="w-4 h-4" />
               <span className="font-mono-tabular">
@@ -482,12 +487,19 @@ export const CbtExamView: React.FC<CbtExamViewProps> = ({
               type="button"
               onClick={() => setShowConfirmModal(true)}
               disabled={submitting}
-              className="min-h-[40px] px-3 sm:px-4 rounded-lg bg-[#B91C1C] hover:bg-[#991B1B] text-white text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap"
+              className="min-h-[40px] px-3 sm:px-4 rounded-xl dojo-btn-primary text-white text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap"
             >
               <Send className="w-3.5 h-3.5" />
               <span>Selesai</span>
             </button>
           </div>
+        </div>
+        {/* Thin Live Completion Progress Bar */}
+        <div className="w-full h-0.5 bg-white/[0.06]">
+          <div
+            className="h-full bg-gradient-to-r from-red-500 via-amber-400 to-emerald-400 transition-all duration-300"
+            style={{ width: `${answeredPct}%` }}
+          />
         </div>
       </header>
 
@@ -720,11 +732,11 @@ export const CbtExamView: React.FC<CbtExamViewProps> = ({
         </section>
 
         {/* Desktop Sidebar Question Navigator */}
-        <aside className="hidden lg:block lg:col-span-4 xl:col-span-3 rounded-2xl bg-[#1C1E24] border border-white/10 p-5 space-y-5 sticky top-20">
+        <aside className="hidden lg:block lg:col-span-4 xl:col-span-3 rounded-3xl dojo-card p-5 space-y-5 sticky top-20">
           <div className="space-y-1">
-            <h2 className="text-sm font-bold text-white">Navigasi Nomor Soal</h2>
+            <h2 className="text-sm font-extrabold text-white">Navigasi Nomor Soal</h2>
             <p className="text-xs text-zinc-400 font-mono-tabular">
-              Terjawab {answeredCount} dari {questions.length} soal
+              Terjawab {answeredCount} dari {questions.length} soal ({answeredPct}%)
             </p>
           </div>
 
@@ -779,7 +791,7 @@ export const CbtExamView: React.FC<CbtExamViewProps> = ({
               type="button"
               onClick={() => setShowConfirmModal(true)}
               disabled={submitting}
-              className="w-full min-h-[46px] px-4 py-2.5 rounded-xl bg-[#B91C1C] hover:bg-[#991B1B] text-white text-sm font-semibold flex items-center justify-center gap-2"
+              className="w-full min-h-[46px] px-4 py-2.5 rounded-xl dojo-btn-primary text-white text-sm font-semibold flex items-center justify-center gap-2"
             >
               <Send className="w-4 h-4" />
               <span>Submit Jawaban</span>
@@ -801,7 +813,7 @@ export const CbtExamView: React.FC<CbtExamViewProps> = ({
       {/* Mobile Question Navigator Bottom Sheet */}
       {showMobileNav && (
         <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-end lg:hidden">
-          <div className="w-full rounded-t-3xl bg-[#1C1E24] border-t border-white/15 p-5 pb-safe max-h-[80dvh] overflow-y-auto space-y-4">
+          <div className="w-full rounded-t-3xl dojo-card border-t border-white/15 p-5 pb-safe max-h-[80dvh] overflow-y-auto space-y-4">
             <div className="flex items-center justify-between">
               <div>
                 <h3 className="text-base font-bold text-white">Pilih Nomor Soal</h3>
@@ -897,7 +909,7 @@ export const CbtExamView: React.FC<CbtExamViewProps> = ({
       {/* Submit Confirmation Dialog */}
       {showConfirmModal && (
         <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm p-4 flex items-center justify-center">
-          <div className="w-full max-w-md rounded-2xl bg-[#1C1E24] border border-white/15 p-6 space-y-4">
+          <div className="w-full max-w-md rounded-3xl dojo-card p-6 space-y-4">
             <div className="flex items-start gap-3">
               <AlertTriangle className="w-6 h-6 text-amber-400 shrink-0 mt-0.5" />
               <div className="space-y-1">
@@ -934,7 +946,7 @@ export const CbtExamView: React.FC<CbtExamViewProps> = ({
       {/* Restart From Question 1 Confirmation Dialog */}
       {showRestartModal && (
         <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm p-4 flex items-center justify-center">
-          <div className="w-full max-w-md rounded-2xl bg-[#1C1E24] border border-white/15 p-6 space-y-4">
+          <div className="w-full max-w-md rounded-3xl dojo-card p-6 space-y-4">
             <div className="flex items-start gap-3">
               <RotateCcw className="w-6 h-6 text-amber-400 shrink-0 mt-0.5" />
               <div className="space-y-1">

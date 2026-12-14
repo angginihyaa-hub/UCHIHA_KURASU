@@ -56,9 +56,9 @@ export const AdminStepPreview: React.FC<AdminStepPreviewProps> = ({
   };
 
   return (
-    <div className="min-h-dvh bg-[#141519] text-[#F3F4F6] flex flex-col">
+    <div className="dojo-shell dojo-grid-bg text-[#F3F4F6] flex flex-col">
       {/* Top Bar */}
-      <header className="sticky top-0 z-30 border-b border-white/10 bg-[#181A20]/95 backdrop-blur-md">
+      <header className="sticky top-0 z-30 dojo-header">
         <div className="max-w-7xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3 min-w-0">
             <button
@@ -347,7 +347,7 @@ export const AdminStepPreview: React.FC<AdminStepPreviewProps> = ({
           </section>
 
           {/* Sidebar Question Navigator */}
-          <aside className="lg:col-span-4 xl:col-span-3 rounded-2xl bg-[#1C1E24] border border-white/10 p-5 space-y-4 lg:sticky lg:top-20">
+          <aside className="lg:col-span-4 xl:col-span-3 rounded-3xl dojo-card p-5 space-y-4 lg:sticky lg:top-20">
             <div className="space-y-1">
               <h2 className="text-sm font-bold text-white">Daftar Nomor Soal</h2>
               <p className="text-xs text-zinc-400 font-mono-tabular">

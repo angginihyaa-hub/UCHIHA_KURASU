@@ -39,6 +39,10 @@ export const StudentInsightsPanel: React.FC<StudentInsightsPanelProps> = ({
   });
 
   const polylineStr = points.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
+  const areaPolygonStr =
+    points.length > 1
+      ? `${points[0].x.toFixed(1)},${(padT + innerH).toFixed(1)} ${polylineStr} ${points[points.length - 1].x.toFixed(1)},${(padT + innerH).toFixed(1)}`
+      : '';
   const passY = yForScore(220);
 
   // SVG 4-axis diamond radar coordinates
@@ -61,24 +65,28 @@ export const StudentInsightsPanel: React.FC<StudentInsightsPanelProps> = ({
     .join(' ');
 
   return (
-    <section className="rounded-2xl bg-[#1C1E24] border border-white/10 p-5 sm:p-6 space-y-5">
+    <section className="rounded-3xl dojo-card p-5 sm:p-6 space-y-5">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-        <div className="flex items-center gap-2">
-          <TrendingUp className="w-5 h-5 text-red-400" />
-          <h2 className="text-lg font-bold text-white">Grafik Perkembangan & Radar Kelemahan</h2>
+        <div className="flex items-center gap-2.5">
+          <div className="w-9 h-9 rounded-xl bg-red-500/15 border border-red-400/25 text-red-400 flex items-center justify-center">
+            <TrendingUp className="w-5 h-5" />
+          </div>
+          <h2 className="text-lg font-extrabold text-white">Grafik Perkembangan &amp; Radar Kelemahan</h2>
         </div>
-        <span className="text-xs text-zinc-400">Target Lulus JFT-Basic: 220 / 250</span>
+        <span className="px-3 py-1 rounded-full bg-white/[0.04] border border-white/[0.08] text-xs text-zinc-300">
+          Target Lulus JFT-Basic: <strong className="text-emerald-400">220 / 250</strong>
+        </span>
       </div>
 
       {/* Personalized recommendation */}
-      <div className="rounded-xl bg-[#141519] border border-amber-500/30 p-3.5 flex items-start gap-3 text-xs sm:text-sm text-amber-100">
+      <div className="rounded-2xl dojo-subcard border-amber-500/30 p-4 flex items-start gap-3 text-xs sm:text-sm text-amber-100">
         <Lightbulb className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
         <p className="leading-relaxed">{gamification.recommendationText}</p>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
         {/* Left: Score Progression Line Chart */}
-        <div className="lg:col-span-7 rounded-xl bg-[#141519] border border-white/10 p-4 space-y-2">
+        <div className="lg:col-span-7 rounded-2xl dojo-subcard p-4 space-y-2">
           <div className="flex items-center justify-between text-xs text-zinc-400">
             <span className="font-semibold text-zinc-200">
               Tren Nilai ({chartAttempts.length} Percobaan Terakhir)
@@ -92,6 +100,12 @@ export const StudentInsightsPanel: React.FC<StudentInsightsPanelProps> = ({
             </div>
           ) : (
             <svg viewBox={`0 0 ${chartW} ${chartH}`} className="w-full h-auto overflow-visible">
+              <defs>
+                <linearGradient id="score-area-grad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor="#EF4444" stopOpacity="0.32" />
+                  <stop offset="100%" stopColor="#EF4444" stopOpacity="0.0" />
+                </linearGradient>
+              </defs>
               {[0, 125, 250].map((val) => {
                 const y = yForScore(val);
                 return (
@@ -141,14 +155,17 @@ export const StudentInsightsPanel: React.FC<StudentInsightsPanelProps> = ({
               </text>
 
               {points.length > 1 && (
-                <polyline
-                  fill="none"
-                  stroke="#EF4444"
-                  strokeWidth="2.5"
-                  strokeLinejoin="round"
-                  strokeLinecap="round"
-                  points={polylineStr}
-                />
+                <>
+                  <polygon fill="url(#score-area-grad)" points={areaPolygonStr} />
+                  <polyline
+                    fill="none"
+                    stroke="#EF4444"
+                    strokeWidth="2.5"
+                    strokeLinejoin="round"
+                    strokeLinecap="round"
+                    points={polylineStr}
+                  />
+                </>
               )}
 
               {points.map((p) => (
@@ -189,7 +206,7 @@ export const StudentInsightsPanel: React.FC<StudentInsightsPanelProps> = ({
         </div>
 
         {/* Right: 4-Section Diamond Radar & Accuracy Bars */}
-        <div className="lg:col-span-5 rounded-xl bg-[#141519] border border-white/10 p-4 flex flex-col sm:flex-row lg:flex-col xl:flex-row items-center gap-4">
+        <div className="lg:col-span-5 rounded-2xl dojo-subcard p-4 flex flex-col sm:flex-row lg:flex-col xl:flex-row items-center gap-4">
           <svg viewBox="0 0 230 230" className="w-44 h-44 shrink-0">
             {[0.25, 0.5, 0.75, 1].map((scale) => {
               const r = maxR * scale;

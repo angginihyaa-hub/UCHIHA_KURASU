@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { AdminDashboard } from './components/AdminDashboard';
 import { CbtExamView } from './components/CbtExamView';
+import { DojoLogoCrest } from './components/DojoBrand';
 import { EvaluationView } from './components/EvaluationView';
 import { LoginView } from './components/LoginView';
 import { StudentDashboard } from './components/StudentDashboard';
@@ -217,10 +218,19 @@ export default function App() {
 
   if (restoringSession) {
     return (
-      <div className="min-h-dvh bg-[#141519] text-[#F3F4F6] flex items-center justify-center p-6">
-        <div className="text-center space-y-2">
-          <div className="w-8 h-8 rounded-full border-2 border-white/20 border-t-[#B91C1C] animate-spin mx-auto" />
-          <p className="text-sm text-zinc-400">Memulihkan sesi TO UCHIHA...</p>
+      <div className="min-h-dvh text-[#F3F4F6] flex items-center justify-center p-6 dojo-grid-bg">
+        <div className="dojo-card rounded-3xl px-8 py-9 text-center space-y-4 max-w-xs w-full animate-fade-up">
+          <div className="relative w-14 h-14 mx-auto flex items-center justify-center">
+            <div className="absolute inset-0 rounded-2xl bg-red-500/25 blur-xl animate-pulse" />
+            <DojoLogoCrest className="relative w-12 h-12" />
+          </div>
+          <div className="space-y-1">
+            <p className="text-base font-extrabold tracking-tight text-white">TO UCHIHA</p>
+            <p className="text-xs text-zinc-400">Memulihkan sesi simulasi Anda...</p>
+          </div>
+          <div className="w-32 h-1 mx-auto rounded-full bg-white/10 overflow-hidden">
+            <div className="h-full w-1/2 rounded-full bg-gradient-to-r from-red-500 to-amber-400 animate-pulse" />
+          </div>
         </div>
       </div>
     );

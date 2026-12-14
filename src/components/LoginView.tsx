@@ -1,20 +1,26 @@
 import React, { useEffect, useState } from 'react';
 import {
   AlertCircle,
+  BookOpen,
   ChevronLeft,
   ChevronRight,
   CloudCheck,
   Eye,
   EyeOff,
+  Headphones,
   KeyRound,
   Lock,
+  MessageSquare,
   ShieldCheck,
+  Sparkles,
+  User,
   UserCheck,
   UserPlus,
 } from 'lucide-react';
 import { api, ApiError, setAuthToken } from '../lib/api';
 import { clearSavedStudentCredential } from '../lib/savedCredentials';
 import type { AuthUser, PendingMemberItem } from '../types/jft';
+import { DojoBrandLockup } from './DojoBrand';
 
 interface LoginViewProps {
   onAuthenticated: (user: AuthUser) => void;
@@ -189,50 +195,60 @@ export const LoginView: React.FC<LoginViewProps> = ({
   };
 
   return (
-    <div className="min-h-dvh bg-[#141519] text-[#F3F4F6] flex flex-col">
-      {/* Top Bar Contract: 3-zone single line */}
-      <header className="w-full border-b border-white/10 bg-[#141519]/90 backdrop-blur-md">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-8">
-          <span className="text-lg font-extrabold tracking-tight text-white whitespace-nowrap shrink-0">
-            TO UCHIHA
-          </span>
-          <nav className="hidden md:flex items-center gap-6 text-sm text-zinc-400">
-            <span className="whitespace-nowrap shrink-0">Simulasi JFT-Basic</span>
-            <span className="text-zinc-600" aria-hidden="true">
-              ·
+    <div className="dojo-shell dojo-grid-bg text-[#F3F4F6] flex flex-col">
+      {/* Top Bar Contract: 3-zone sleek glass header */}
+      <header className="sticky top-0 z-30 w-full dojo-header">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4 sm:gap-8">
+          <DojoBrandLockup size="md" subtitle="Anggi Sensei · JFT-Basic" />
+
+          <nav className="hidden lg:flex items-center gap-2 text-xs text-zinc-300">
+            <span className="px-3 py-1 rounded-full bg-white/[0.04] border border-white/[0.08] whitespace-nowrap">
+              36 Paket Step
             </span>
-            <span className="whitespace-nowrap shrink-0">Durasi 60 Menit</span>
-            <span className="text-zinc-600" aria-hidden="true">
-              ·
+            <span className="px-3 py-1 rounded-full bg-white/[0.04] border border-white/[0.08] whitespace-nowrap">
+              Durasi 60 Menit
             </span>
-            <span className="whitespace-nowrap shrink-0">Lulus ≥ 220/250</span>
+            <span className="px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-400/25 text-emerald-300 font-semibold whitespace-nowrap">
+              Lulus ≥ 220/250
+            </span>
           </nav>
+
           <button
             type="button"
             onClick={() => {
               setError(null);
               setTab(tab === 'admin-login' ? 'student-login' : 'admin-login');
             }}
-            className="min-h-[40px] px-4 py-2 text-xs font-semibold rounded-lg border border-white/15 text-zinc-200 hover:bg-white/5 transition-colors whitespace-nowrap shrink-0"
+            className="min-h-[40px] px-4 py-2 text-xs font-semibold rounded-xl bg-white/[0.05] hover:bg-white/[0.1] border border-white/[0.12] text-zinc-100 inline-flex items-center gap-2 transition-all whitespace-nowrap shrink-0"
           >
-            {tab === 'admin-login' ? 'Portal Siswa' : 'Host Admin'}
+            {tab === 'admin-login' ? (
+              <>
+                <UserCheck className="w-3.5 h-3.5 text-red-400" />
+                <span>Portal Siswa</span>
+              </>
+            ) : (
+              <>
+                <ShieldCheck className="w-3.5 h-3.5 text-amber-400" />
+                <span>Host Admin</span>
+              </>
+            )}
           </button>
         </div>
       </header>
 
       <main className="flex-1 flex items-center justify-center px-4 py-6 sm:py-10">
-        <div className="w-full max-w-5xl grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-stretch">
+        <div className="w-full max-w-5xl grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-stretch animate-fade-up">
           {/* Left Dojo Photo Slideshow Showcase */}
-          <section className="lg:col-span-6 rounded-2xl overflow-hidden bg-[#1C1E24] border border-white/10 flex flex-col">
-            <div className="relative aspect-[16/10] lg:aspect-auto lg:h-80 overflow-hidden bg-[#141519] group">
+          <section className="lg:col-span-6 rounded-3xl overflow-hidden dojo-card flex flex-col">
+            <div className="relative aspect-[16/10] lg:aspect-auto lg:h-84 overflow-hidden bg-[#0B0D13] group">
               {DOJO_SLIDESHOW_PHOTOS.map((photo, idx) => {
                 const isActive = idx === slideIndex;
                 return (
                   <div
                     key={photo.src}
                     aria-hidden={!isActive}
-                    className={`absolute inset-0 transition-opacity duration-700 ease-in-out ${
-                      isActive ? 'opacity-100 z-10' : 'opacity-0 z-0 pointer-events-none'
+                    className={`absolute inset-0 transition-all duration-700 ease-out ${
+                      isActive ? 'opacity-100 scale-100 z-10' : 'opacity-0 scale-[1.03] z-0 pointer-events-none'
                     }`}
                   >
                     {photo.portrait ? (
@@ -262,7 +278,13 @@ export const LoginView: React.FC<LoginViewProps> = ({
                 );
               })}
 
-              <div className="absolute inset-0 z-20 bg-gradient-to-t from-[#1C1E24] via-black/30 to-transparent pointer-events-none" />
+              <div className="absolute inset-0 z-20 bg-gradient-to-t from-[#11141D] via-[#11141D]/35 to-black/25 pointer-events-none" />
+
+              {/* Top Left Frosted Dojo Pill */}
+              <div className="absolute top-3.5 left-3.5 z-30 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-black/50 backdrop-blur-md border border-white/15 text-[11px] font-semibold text-white">
+                <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+                <span>Kelas Aktif · Anggi Sensei</span>
+              </div>
 
               {/* Subtle Previous / Next Controls */}
               <button
@@ -273,7 +295,7 @@ export const LoginView: React.FC<LoginViewProps> = ({
                     (prev) => (prev - 1 + DOJO_SLIDESHOW_PHOTOS.length) % DOJO_SLIDESHOW_PHOTOS.length,
                   )
                 }
-                className="absolute left-3 top-1/2 -translate-y-1/2 z-30 min-h-[36px] min-w-[36px] rounded-full bg-black/45 hover:bg-black/75 text-white/90 flex items-center justify-center opacity-80 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity"
+                className="absolute left-3 top-1/2 -translate-y-1/2 z-30 min-h-[38px] min-w-[38px] rounded-full bg-black/55 hover:bg-black/80 border border-white/15 text-white flex items-center justify-center opacity-85 sm:opacity-0 sm:group-hover:opacity-100 transition-all backdrop-blur-sm"
               >
                 <ChevronLeft className="w-4 h-4" />
               </button>
@@ -281,13 +303,13 @@ export const LoginView: React.FC<LoginViewProps> = ({
                 type="button"
                 aria-label="Foto berikutnya"
                 onClick={() => setSlideIndex((prev) => (prev + 1) % DOJO_SLIDESHOW_PHOTOS.length)}
-                className="absolute right-3 top-1/2 -translate-y-1/2 z-30 min-h-[36px] min-w-[36px] rounded-full bg-black/45 hover:bg-black/75 text-white/90 flex items-center justify-center opacity-80 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity"
+                className="absolute right-3 top-1/2 -translate-y-1/2 z-30 min-h-[38px] min-w-[38px] rounded-full bg-black/55 hover:bg-black/80 border border-white/15 text-white flex items-center justify-center opacity-85 sm:opacity-0 sm:group-hover:opacity-100 transition-all backdrop-blur-sm"
               >
                 <ChevronRight className="w-4 h-4" />
               </button>
 
               {/* Slide Progress Dots */}
-              <div className="absolute top-3 right-3 z-30 flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-black/45 backdrop-blur-sm">
+              <div className="absolute top-3.5 right-3.5 z-30 flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-black/50 border border-white/10 backdrop-blur-md">
                 {DOJO_SLIDESHOW_PHOTOS.map((_, idx) => (
                   <button
                     key={idx}
@@ -295,17 +317,17 @@ export const LoginView: React.FC<LoginViewProps> = ({
                     aria-label={`Tampilkan foto ${idx + 1}`}
                     onClick={() => setSlideIndex(idx)}
                     className={`h-1.5 rounded-full transition-all ${
-                      idx === slideIndex ? 'w-4 bg-[#EF4444]' : 'w-1.5 bg-white/45 hover:bg-white/75'
+                      idx === slideIndex ? 'w-5 bg-red-500' : 'w-1.5 bg-white/45 hover:bg-white/75'
                     }`}
                   />
                 ))}
               </div>
 
               <div className="absolute bottom-4 left-5 right-5 z-30 pointer-events-none">
-                <p className="text-xs font-medium text-red-300 tracking-wide">
-                  Anggi Sensei · Program Persiapan JFT-Basic
+                <p className="text-[11px] font-bold uppercase tracking-wider text-red-300">
+                  Program Persiapan JFT-Basic
                 </p>
-                <h1 className="mt-1 text-2xl sm:text-3xl font-bold text-white leading-tight [text-wrap:balance]">
+                <h1 className="mt-1 text-2xl sm:text-[26px] font-extrabold text-white leading-tight [text-wrap:balance]">
                   Dojo Simulasi Ujian JFT-Basic Berbasis CBT
                 </h1>
               </div>
@@ -314,41 +336,61 @@ export const LoginView: React.FC<LoginViewProps> = ({
             <div className="p-5 sm:p-6 flex-1 flex flex-col justify-between gap-5">
               <div className="space-y-4">
                 <p className="text-sm text-zinc-300 leading-relaxed">
-                  Website ujian simulasi resmi kelas <strong className="text-white">TO UCHIHA</strong>.
-                  Dapat langsung diakses lewat browser Safari (iOS), Chrome (Android), maupun laptop
-                  tanpa perlu mengunduh aplikasi, dengan kartu soal terang dan pemutar audio yang lancar.
+                  Platform try-out interaktif resmi kelas <strong className="text-white">TO UCHIHA</strong>.
+                  Akses langsung lewat Safari (iOS), Chrome (Android), maupun laptop dengan soal HD,
+                  audio Chōkai jernih, flashcard, serta evaluasi pembahasan otomatis.
                 </p>
 
-                <div className="grid grid-cols-2 gap-3 pt-1">
-                  <div className="p-3.5 rounded-xl bg-[#141519] border border-white/10">
-                    <div className="text-xs text-zinc-400">Batas Waktu</div>
-                    <div className="mt-1 text-lg font-bold text-white font-mono-tabular">60 Menit</div>
-                    <div className="text-xs text-zinc-500 mt-0.5">Auto-submit otomatis</div>
+                <div className="grid grid-cols-3 gap-2.5 pt-1">
+                  <div className="p-3 rounded-2xl dojo-subcard">
+                    <div className="text-[11px] text-zinc-400">Batas Waktu</div>
+                    <div className="mt-1 text-base sm:text-lg font-extrabold text-white font-mono-tabular">
+                      60 Min
+                    </div>
+                    <div className="text-[11px] text-zinc-500 mt-0.5">Auto-submit</div>
                   </div>
-                  <div className="p-3.5 rounded-xl bg-[#141519] border border-white/10">
-                    <div className="text-xs text-zinc-400">Standar Kelulusan</div>
-                    <div className="mt-1 text-lg font-bold text-red-400 font-mono-tabular">220 / 250</div>
-                    <div className="text-xs text-zinc-500 mt-0.5">Kunci step otomatis</div>
+                  <div className="p-3 rounded-2xl dojo-subcard">
+                    <div className="text-[11px] text-zinc-400">Standar Lulus</div>
+                    <div className="mt-1 text-base sm:text-lg font-extrabold text-red-400 font-mono-tabular">
+                      220/250
+                    </div>
+                    <div className="text-[11px] text-zinc-500 mt-0.5">Buka Step</div>
+                  </div>
+                  <div className="p-3 rounded-2xl dojo-subcard">
+                    <div className="text-[11px] text-zinc-400">Bank Materi</div>
+                    <div className="mt-1 text-base sm:text-lg font-extrabold text-amber-400 font-mono-tabular">
+                      36 Step
+                    </div>
+                    <div className="text-[11px] text-zinc-500 mt-0.5">Step 31–36 Open</div>
                   </div>
                 </div>
               </div>
 
-              <div className="pt-3 border-t border-white/10 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-zinc-400">
-                <span>文字と語彙</span>
-                <span aria-hidden="true">·</span>
-                <span>会話と表現</span>
-                <span aria-hidden="true">·</span>
-                <span>聴解 (Audio)</span>
-                <span aria-hidden="true">·</span>
-                <span>読解</span>
+              <div className="pt-3.5 border-t border-white/[0.08] flex flex-wrap items-center gap-2 text-[11px] text-zinc-300">
+                <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white/[0.04] border border-white/[0.06] font-jp">
+                  <BookOpen className="w-3 h-3 text-red-400" />
+                  文字と語彙
+                </span>
+                <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white/[0.04] border border-white/[0.06] font-jp">
+                  <MessageSquare className="w-3 h-3 text-amber-400" />
+                  会話と表現
+                </span>
+                <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white/[0.04] border border-white/[0.06] font-jp">
+                  <Headphones className="w-3 h-3 text-sky-400" />
+                  聴解 Audio
+                </span>
+                <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white/[0.04] border border-white/[0.06] font-jp">
+                  <Sparkles className="w-3 h-3 text-emerald-400" />
+                  読解
+                </span>
               </div>
             </div>
           </section>
 
           {/* Right Auth Form Card */}
-          <section className="lg:col-span-6 rounded-2xl bg-[#1C1E24] border border-white/10 p-5 sm:p-7 flex flex-col justify-center">
+          <section className="lg:col-span-6 rounded-3xl dojo-card p-5 sm:p-7 flex flex-col justify-center">
             {kickNotice && (
-              <div className="mb-5 p-4 rounded-xl bg-red-950/70 border border-red-500/40 flex items-start gap-3">
+              <div className="mb-5 p-4 rounded-2xl bg-red-950/70 border border-red-500/40 flex items-start gap-3">
                 <AlertCircle className="w-5 h-5 text-red-400 shrink-0 mt-0.5" />
                 <div className="flex-1 text-sm text-red-100">
                   <p className="font-semibold">Sesi Dihentikan</p>
@@ -367,17 +409,17 @@ export const LoginView: React.FC<LoginViewProps> = ({
             )}
 
             {/* Mode Segmented Tabs */}
-            <div className="grid grid-cols-3 gap-1.5 p-1 bg-[#141519] rounded-xl border border-white/10 mb-6">
+            <div className="grid grid-cols-3 gap-1.5 p-1.5 bg-[#0B0D13]/90 rounded-2xl border border-white/[0.08] mb-6">
               <button
                 type="button"
                 onClick={() => {
                   setError(null);
                   setTab('student-login');
                 }}
-                className={`min-h-[44px] px-2.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap ${
+                className={`min-h-[42px] px-2.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all whitespace-nowrap ${
                   tab === 'student-login'
-                    ? 'bg-[#B91C1C] text-white'
-                    : 'text-zinc-400 hover:text-white'
+                    ? 'dojo-btn-primary text-white'
+                    : 'text-zinc-400 hover:text-white hover:bg-white/[0.04]'
                 }`}
               >
                 Masuk Siswa
@@ -389,10 +431,10 @@ export const LoginView: React.FC<LoginViewProps> = ({
                   setTab('student-register');
                   loadPendingMembers();
                 }}
-                className={`min-h-[44px] px-2.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap ${
+                className={`min-h-[42px] px-2.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all whitespace-nowrap ${
                   tab === 'student-register'
-                    ? 'bg-[#B91C1C] text-white'
-                    : 'text-zinc-400 hover:text-white'
+                    ? 'dojo-btn-primary text-white'
+                    : 'text-zinc-400 hover:text-white hover:bg-white/[0.04]'
                 }`}
               >
                 Aktivasi / Daftar
@@ -403,10 +445,10 @@ export const LoginView: React.FC<LoginViewProps> = ({
                   setError(null);
                   setTab('admin-login');
                 }}
-                className={`min-h-[44px] px-2.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap ${
+                className={`min-h-[42px] px-2.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all whitespace-nowrap ${
                   tab === 'admin-login'
-                    ? 'bg-[#B91C1C] text-white'
-                    : 'text-zinc-400 hover:text-white'
+                    ? 'dojo-btn-primary text-white'
+                    : 'text-zinc-400 hover:text-white hover:bg-white/[0.04]'
                 }`}
               >
                 Admin Host
@@ -414,7 +456,7 @@ export const LoginView: React.FC<LoginViewProps> = ({
             </div>
 
             {error && (
-              <div className="mb-4 p-3.5 rounded-xl bg-red-950/60 border border-red-500/40 text-sm text-red-200 flex items-start gap-2.5">
+              <div className="mb-4 p-3.5 rounded-2xl bg-red-950/60 border border-red-500/40 text-sm text-red-200 flex items-start gap-2.5">
                 <AlertCircle className="w-4 h-4 text-red-400 shrink-0 mt-0.5" />
                 <span>{error}</span>
               </div>
@@ -423,7 +465,7 @@ export const LoginView: React.FC<LoginViewProps> = ({
             {tab === 'student-login' && (
               <form onSubmit={handleStudentLogin} autoComplete="off" className="space-y-4">
                 <div>
-                  <h2 className="text-xl font-bold text-white">Login Peserta Simulasi</h2>
+                  <h2 className="text-xl font-extrabold text-white">Login Peserta Simulasi</h2>
                   <p className="text-sm text-zinc-400 mt-1">
                     Masukkan username dan password Anda. Demi keamanan akun, kredensial tidak ditampilkan atau diisi otomatis.
                   </p>
@@ -433,22 +475,25 @@ export const LoginView: React.FC<LoginViewProps> = ({
                   <label htmlFor="student-account-input" className="block text-xs font-semibold text-zinc-300 mb-1.5">
                     Username Siswa
                   </label>
-                  <input
-                    id="student-account-input"
-                    name="login_account_entry"
-                    type="text"
-                    autoComplete="off"
-                    autoCapitalize="none"
-                    autoCorrect="off"
-                    spellCheck={false}
-                    data-lpignore="true"
-                    data-form-type="other"
-                    required
-                    value={username}
-                    onChange={(e) => setUsername(e.target.value)}
-                    placeholder="Masukkan username Anda"
-                    className="w-full min-h-[48px] px-4 rounded-xl bg-[#141519] border border-white/15 text-white placeholder:text-zinc-500 focus:outline-none focus:border-red-500 focus:ring-2 focus:ring-red-500/30 text-base"
-                  />
+                  <div className="relative">
+                    <User className="w-4 h-4 text-zinc-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                    <input
+                      id="student-account-input"
+                      name="login_account_entry"
+                      type="text"
+                      autoComplete="off"
+                      autoCapitalize="none"
+                      autoCorrect="off"
+                      spellCheck={false}
+                      data-lpignore="true"
+                      data-form-type="other"
+                      required
+                      value={username}
+                      onChange={(e) => setUsername(e.target.value)}
+                      placeholder="Masukkan username Anda"
+                      className="w-full min-h-[48px] pl-10 pr-4 rounded-xl bg-[#0B0D13]/90 border border-white/15 text-white placeholder:text-zinc-500 focus:outline-none focus:border-red-500 focus:ring-2 focus:ring-red-500/25 text-base transition-all"
+                    />
+                  </div>
                 </div>
 
                 <div>
@@ -456,6 +501,7 @@ export const LoginView: React.FC<LoginViewProps> = ({
                     Password
                   </label>
                   <div className="relative">
+                    <Lock className="w-4 h-4 text-zinc-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                     <input
                       id="student-secret-input"
                       name="login_secret_entry"
@@ -467,13 +513,13 @@ export const LoginView: React.FC<LoginViewProps> = ({
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
                       placeholder="Masukkan password Anda"
-                      className="w-full min-h-[48px] pl-4 pr-12 rounded-xl bg-[#141519] border border-white/15 text-white placeholder:text-zinc-500 focus:outline-none focus:border-red-500 focus:ring-2 focus:ring-red-500/30 text-base"
+                      className="w-full min-h-[48px] pl-10 pr-12 rounded-xl bg-[#0B0D13]/90 border border-white/15 text-white placeholder:text-zinc-500 focus:outline-none focus:border-red-500 focus:ring-2 focus:ring-red-500/25 text-base transition-all"
                     />
                     <button
                       type="button"
                       aria-label={showPassword ? 'Sembunyikan password' : 'Lihat password'}
                       onClick={() => setShowPassword((v) => !v)}
-                      className="absolute right-1.5 top-1/2 -translate-y-1/2 min-h-[40px] min-w-[40px] flex items-center justify-center text-zinc-400 hover:text-white"
+                      className="absolute right-1.5 top-1/2 -translate-y-1/2 min-h-[40px] min-w-[40px] flex items-center justify-center text-zinc-400 hover:text-white rounded-lg"
                     >
                       {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
                     </button>
@@ -483,7 +529,7 @@ export const LoginView: React.FC<LoginViewProps> = ({
                 <button
                   type="submit"
                   disabled={loading}
-                  className="w-full min-h-[48px] px-5 py-3 rounded-xl bg-[#B91C1C] hover:bg-[#991B1B] active:scale-[0.99] text-white font-semibold text-sm flex items-center justify-center gap-2 transition-all disabled:opacity-60"
+                  className="w-full min-h-[50px] px-5 py-3 rounded-xl dojo-btn-primary text-white font-bold text-sm flex items-center justify-center gap-2 disabled:opacity-60"
                 >
                   <UserCheck className="w-4 h-4" />
                   <span>{loading ? 'Memverifikasi...' : 'Masuk ke Simulasi'}</span>
@@ -512,29 +558,29 @@ export const LoginView: React.FC<LoginViewProps> = ({
             {tab === 'student-register' && (
               <form onSubmit={handleStudentRegister} autoComplete="off" className="space-y-4">
                 <div>
-                  <h2 className="text-xl font-bold text-white">
+                  <h2 className="text-xl font-extrabold text-white">
                     {registerMode === 'member' && pendingMembers.length > 0
                       ? 'Aktivasi Akun Member'
                       : 'Pendaftaran Peserta Baru'}
                   </h2>
                   <p className="text-sm text-zinc-400 mt-1">
                     {registerMode === 'member' && pendingMembers.length > 0
-                      ? 'Pilih nama Anda dari daftar member, lalu wajib buat Username dan Password terlebih dahulu sebelum masuk ke Step 1.'
+                      ? 'Pilih nama Anda dari daftar member, lalu buat Username dan Password terlebih dahulu sebelum masuk ke Step 1.'
                       : 'Peserta baru memulai dari Step 1 dan membuka Step berikutnya setelah lulus skor minimal 220/250.'}
                   </p>
                 </div>
 
                 {pendingMembers.length > 0 && (
-                  <div className="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-[#141519] border border-white/10">
+                  <div className="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-[#0B0D13]/90 border border-white/10">
                     <button
                       type="button"
                       onClick={() => {
                         setError(null);
                         setRegisterMode('member');
                       }}
-                      className={`min-h-[38px] px-3 rounded-lg text-xs font-semibold transition-colors ${
+                      className={`min-h-[38px] px-3 rounded-lg text-xs font-semibold transition-all ${
                         registerMode === 'member'
-                          ? 'bg-white/10 text-white'
+                          ? 'bg-white/12 text-white border border-white/10'
                           : 'text-zinc-400 hover:text-zinc-200'
                       }`}
                     >
@@ -546,9 +592,9 @@ export const LoginView: React.FC<LoginViewProps> = ({
                         setError(null);
                         setRegisterMode('new');
                       }}
-                      className={`min-h-[38px] px-3 rounded-lg text-xs font-semibold transition-colors ${
+                      className={`min-h-[38px] px-3 rounded-lg text-xs font-semibold transition-all ${
                         registerMode === 'new'
-                          ? 'bg-white/10 text-white'
+                          ? 'bg-white/12 text-white border border-white/10'
                           : 'text-zinc-400 hover:text-zinc-200'
                       }`}
                     >
@@ -567,7 +613,7 @@ export const LoginView: React.FC<LoginViewProps> = ({
                       required
                       value={selectedMemberId}
                       onChange={(e) => setSelectedMemberId(e.target.value)}
-                      className="w-full min-h-[48px] px-4 rounded-xl bg-[#141519] border border-white/15 text-white focus:outline-none focus:border-red-500 focus:ring-2 focus:ring-red-500/30 text-base"
+                      className="w-full min-h-[48px] px-4 rounded-xl bg-[#0B0D13]/90 border border-white/15 text-white focus:outline-none focus:border-red-500 focus:ring-2 focus:ring-red-500/25 text-base"
                     >
                       <option value="">-- Pilih Nama Anda --</option>
                       {pendingMembers.map((m) => (
@@ -592,7 +638,7 @@ export const LoginView: React.FC<LoginViewProps> = ({
                       value={fullName}
                       onChange={(e) => setFullName(e.target.value)}
                       placeholder="Masukkan nama lengkap Anda"
-                      className="w-full min-h-[48px] px-4 rounded-xl bg-[#141519] border border-white/15 text-white placeholder:text-zinc-500 focus:outline-none focus:border-red-500 focus:ring-2 focus:ring-red-500/30 text-base"
+                      className="w-full min-h-[48px] px-4 rounded-xl bg-[#0B0D13]/90 border border-white/15 text-white placeholder:text-zinc-500 focus:outline-none focus:border-red-500 focus:ring-2 focus:ring-red-500/25 text-base"
                     />
                   </div>
                 )}
@@ -614,7 +660,7 @@ export const LoginView: React.FC<LoginViewProps> = ({
                     value={username}
                     onChange={(e) => setUsername(e.target.value)}
                     placeholder="Contoh: alya_mutia"
-                    className="w-full min-h-[48px] px-4 rounded-xl bg-[#141519] border border-white/15 text-white placeholder:text-zinc-500 focus:outline-none focus:border-red-500 focus:ring-2 focus:ring-red-500/30 text-base"
+                    className="w-full min-h-[48px] px-4 rounded-xl bg-[#0B0D13]/90 border border-white/15 text-white placeholder:text-zinc-500 focus:outline-none focus:border-red-500 focus:ring-2 focus:ring-red-500/25 text-base"
                   />
                 </div>
 
@@ -633,7 +679,7 @@ export const LoginView: React.FC<LoginViewProps> = ({
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
                       placeholder="Masukkan password pilihan Anda"
-                      className="w-full min-h-[48px] pl-4 pr-12 rounded-xl bg-[#141519] border border-white/15 text-white placeholder:text-zinc-500 focus:outline-none focus:border-red-500 focus:ring-2 focus:ring-red-500/30 text-base"
+                      className="w-full min-h-[48px] pl-4 pr-12 rounded-xl bg-[#0B0D13]/90 border border-white/15 text-white placeholder:text-zinc-500 focus:outline-none focus:border-red-500 focus:ring-2 focus:ring-red-500/25 text-base"
                     />
                     <button
                       type="button"
@@ -648,7 +694,7 @@ export const LoginView: React.FC<LoginViewProps> = ({
                 <button
                   type="submit"
                   disabled={loading}
-                  className="w-full min-h-[48px] px-5 py-3 rounded-xl bg-[#B91C1C] hover:bg-[#991B1B] active:scale-[0.99] text-white font-semibold text-sm flex items-center justify-center gap-2 transition-all disabled:opacity-60"
+                  className="w-full min-h-[50px] px-5 py-3 rounded-xl dojo-btn-primary text-white font-bold text-sm flex items-center justify-center gap-2 disabled:opacity-60"
                 >
                   <UserPlus className="w-4 h-4" />
                   <span>
@@ -672,11 +718,11 @@ export const LoginView: React.FC<LoginViewProps> = ({
             {tab === 'admin-login' && (
               <form onSubmit={handleAdminSubmit} autoComplete="off" className="space-y-4">
                 <div>
-                  <div className="flex items-center gap-2 text-red-400 text-xs font-semibold">
-                    <ShieldCheck className="w-4 h-4" />
+                  <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-red-500/15 border border-red-400/25 text-red-300 text-xs font-semibold">
+                    <ShieldCheck className="w-3.5 h-3.5" />
                     <span>Panel Host · Anggi Sensei</span>
                   </div>
-                  <h2 className="text-xl font-bold text-white mt-1">
+                  <h2 className="text-xl font-extrabold text-white mt-2">
                     {adminClaimed ? 'Login Host Admin' : 'Aktivasi Perdana Host Admin'}
                   </h2>
                   <p className="text-sm text-zinc-400 mt-1">
@@ -703,7 +749,7 @@ export const LoginView: React.FC<LoginViewProps> = ({
                     value={adminUsername}
                     onChange={(e) => setAdminUsername(e.target.value)}
                     placeholder="Masukkan username Host"
-                    className="w-full min-h-[48px] px-4 rounded-xl bg-[#141519] border border-white/15 text-white placeholder:text-zinc-500 focus:outline-none focus:border-red-500 focus:ring-2 focus:ring-red-500/30 text-base"
+                    className="w-full min-h-[48px] px-4 rounded-xl bg-[#0B0D13]/90 border border-white/15 text-white placeholder:text-zinc-500 focus:outline-none focus:border-red-500 focus:ring-2 focus:ring-red-500/25 text-base"
                   />
                 </div>
 
@@ -722,7 +768,7 @@ export const LoginView: React.FC<LoginViewProps> = ({
                       value={adminPassword}
                       onChange={(e) => setAdminPassword(e.target.value)}
                       placeholder="Masukkan password Host"
-                      className="w-full min-h-[48px] pl-4 pr-12 rounded-xl bg-[#141519] border border-white/15 text-white placeholder:text-zinc-500 focus:outline-none focus:border-red-500 focus:ring-2 focus:ring-red-500/30 text-base"
+                      className="w-full min-h-[48px] pl-4 pr-12 rounded-xl bg-[#0B0D13]/90 border border-white/15 text-white placeholder:text-zinc-500 focus:outline-none focus:border-red-500 focus:ring-2 focus:ring-red-500/25 text-base"
                     />
                     <button
                       type="button"
@@ -737,7 +783,7 @@ export const LoginView: React.FC<LoginViewProps> = ({
                 <button
                   type="submit"
                   disabled={loading}
-                  className="w-full min-h-[48px] px-5 py-3 rounded-xl bg-[#B91C1C] hover:bg-[#991B1B] active:scale-[0.99] text-white font-semibold text-sm flex items-center justify-center gap-2 transition-all disabled:opacity-60"
+                  className="w-full min-h-[50px] px-5 py-3 rounded-xl dojo-btn-primary text-white font-bold text-sm flex items-center justify-center gap-2 disabled:opacity-60"
                 >
                   {adminClaimed ? <KeyRound className="w-4 h-4" /> : <Lock className="w-4 h-4" />}
                   <span>
