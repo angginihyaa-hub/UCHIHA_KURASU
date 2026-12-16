@@ -29,6 +29,8 @@ import {
   type ClassStudentRow,
 } from './gamification';
 import {
+  OPEN_CRUCIAL_STEP_MAX,
+  OPEN_CRUCIAL_STEP_MIN,
   appendActivityEvent,
   fetchAllRows,
   getSupabase,
@@ -1115,7 +1117,9 @@ app.get('/api/student/practice/flashcards', requireAuth('student'), async (c) =>
     ) {
       qQuery = qQuery.eq('step_number', requestedStep);
     } else {
-      qQuery = qQuery.or(`step_number.lte.${maxStep},and(step_number.gte.31,step_number.lte.36)`);
+      qQuery = qQuery.or(
+        `step_number.lte.${maxStep},and(step_number.gte.${OPEN_CRUCIAL_STEP_MIN},step_number.lte.${OPEN_CRUCIAL_STEP_MAX})`,
+      );
     }
 
     return qQuery

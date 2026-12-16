@@ -125,7 +125,7 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
 
   const passedStepsCount = useMemo(() => steps.filter((s) => s.passed).length, [steps]);
   const crucialStepsCount = useMemo(
-    () => steps.filter((s) => s.stepNumber >= 31 && s.stepNumber <= 36).length,
+    () => steps.filter((s) => s.stepNumber >= 25 && s.stepNumber <= 34).length,
     [steps],
   );
   const openReadyCount = useMemo(
@@ -136,7 +136,7 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
   const filteredSteps = useMemo(() => {
     const q = stepSearch.trim().toLowerCase();
     return steps.filter((step) => {
-      const isCrucial = step.stepNumber >= 31 && step.stepNumber <= 36;
+      const isCrucial = step.stepNumber >= 25 && step.stepNumber <= 34;
       if (stepFilter === 'open' && (!step.unlocked || step.passed)) return false;
       if (stepFilter === 'crucial' && !isCrucial) return false;
       if (stepFilter === 'passed' && !step.passed) return false;
@@ -226,7 +226,7 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
                 <div className="flex items-center justify-between text-xs">
                   <span className="text-zinc-400 font-medium">Progres Kelulusan Dojo</span>
                   <span className="font-mono-tabular font-bold text-emerald-300">
-                    {passedStepsCount}/{steps.length || 36} Step Lulus ({overallCompletionPct}%)
+                    {passedStepsCount}/{steps.length || 34} Step Lulus ({overallCompletionPct}%)
                   </span>
                 </div>
                 <div className="w-full h-2 rounded-full bg-white/[0.08] overflow-hidden">
@@ -446,8 +446,8 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
                 <div>
                   <h2 className="text-lg font-extrabold text-white">Daftar Step Simulasi JFT-Basic</h2>
                   <p className="text-xs text-zinc-400 mt-0.5">
-                    Step 1–30 berjenjang (≥ 220) ·{' '}
-                    <strong className="text-amber-300">Step 31–36 Krusial terbuka untuk semua siswa</strong>
+                    Step 1–24 berjenjang (≥ 220) ·{' '}
+                    <strong className="text-amber-300">Step 25–34 Krusial terbuka untuk semua siswa</strong>
                   </p>
                 </div>
 
@@ -471,7 +471,7 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
                   [
                     { id: 'all', label: `Semua (${steps.length})` },
                     { id: 'open', label: `Siap Dikerjakan (${openReadyCount})` },
-                    { id: 'crucial', label: `Step Krusial 31–36 (${crucialStepsCount})` },
+                    { id: 'crucial', label: `Step Krusial 25–34 (${crucialStepsCount})` },
                     { id: 'passed', label: `Sudah Lulus (${passedStepsCount})` },
                     { id: 'locked', label: 'Terkunci' },
                   ] as const
@@ -501,7 +501,7 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
               ) : (
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                   {filteredSteps.map((step) => {
-                    const isCrucialOpen = step.stepNumber >= 31 && step.stepNumber <= 36;
+                    const isCrucialOpen = step.stepNumber >= 25 && step.stepNumber <= 34;
                     const isLocked = !step.unlocked;
                     const draft = step.inProgress;
                     const hasDraft = Boolean(draft);

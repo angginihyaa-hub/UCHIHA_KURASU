@@ -203,7 +203,7 @@ export const LoginView: React.FC<LoginViewProps> = ({
 
           <nav className="hidden lg:flex items-center gap-2 text-xs text-zinc-300">
             <span className="px-3 py-1 rounded-full bg-white/[0.04] border border-white/[0.08] whitespace-nowrap">
-              36 Paket Step
+              34 Paket Step
             </span>
             <span className="px-3 py-1 rounded-full bg-white/[0.04] border border-white/[0.08] whitespace-nowrap">
               Durasi 60 Menit
@@ -359,9 +359,9 @@ export const LoginView: React.FC<LoginViewProps> = ({
                   <div className="p-3 rounded-2xl dojo-subcard">
                     <div className="text-[11px] text-zinc-400">Bank Materi</div>
                     <div className="mt-1 text-base sm:text-lg font-extrabold text-amber-400 font-mono-tabular">
-                      36 Step
+                      34 Step
                     </div>
-                    <div className="text-[11px] text-zinc-500 mt-0.5">Step 31–36 Open</div>
+                    <div className="text-[11px] text-zinc-500 mt-0.5">Step 25–34 Open</div>
                   </div>
                 </div>
               </div>
