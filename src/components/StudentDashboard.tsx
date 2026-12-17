@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react';
 import {
   AlertTriangle,
   Award,
+  BookMarked,
   BookOpen,
   CheckCircle2,
   Clock,
@@ -28,6 +29,7 @@ import { buildWhatsappUrl, formatDurationIndo } from '../lib/whatsapp';
 import type { ExamAttempt, StudentBadge } from '../types/jft';
 import { DojoBrandLockup } from './DojoBrand';
 import { PracticeHubView } from './PracticeHubView';
+import { RangkumanBunpou } from './RangkumanBunpou';
 import { StudentInsightsPanel } from './StudentInsightsPanel';
 
 interface StudentDashboardProps {
@@ -75,7 +77,7 @@ function BadgeIcon({ icon }: { icon: StudentBadge['icon'] }) {
   }
 }
 
-type DashboardTab = 'overview' | 'leaderboard' | 'badges' | 'practice';
+type DashboardTab = 'overview' | 'leaderboard' | 'badges' | 'practice' | 'bunpou';
 type StepFilterMode = 'all' | 'open' | 'crucial' | 'passed' | 'locked';
 
 export const StudentDashboard: React.FC<StudentDashboardProps> = ({
@@ -292,6 +294,7 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
           {(
             [
               { id: 'overview', label: 'Simulasi & Progres', icon: Play },
+              { id: 'bunpou', label: 'Rangkuman Bunpou', icon: BookMarked },
               { id: 'leaderboard', label: 'Papan Peringkat', icon: Trophy },
               { id: 'badges', label: `Lencana & Sertifikat (${earnedBadgesCount})`, icon: Award },
               { id: 'practice', label: 'Latihan & Flashcard', icon: Zap },
@@ -326,8 +329,8 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
 
         {activeTab === 'overview' && (
           <>
-            {/* Quick Practice Shortcut Strip */}
-            <section className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            {/* Quick Practice & Bunpou Shortcut Strip */}
+            <section className="grid grid-cols-1 md:grid-cols-3 gap-3.5">
               <button
                 type="button"
                 onClick={() => openPracticeTab('wrong')}
@@ -371,6 +374,29 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
                 </div>
                 <span className="px-3 py-1 rounded-lg bg-amber-500/10 text-xs font-semibold text-amber-300 shrink-0 group-hover:bg-amber-500/20 transition-colors">
                   Mulai →
+                </span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setActiveTab('bunpou')}
+                className="group p-4 sm:p-5 rounded-2xl dojo-card hover:border-emerald-500/40 text-left flex items-center justify-between gap-4 transition-all"
+              >
+                <div className="flex items-start gap-3.5">
+                  <div className="w-10 h-10 rounded-xl bg-emerald-500/15 border border-emerald-400/25 text-emerald-400 flex items-center justify-center shrink-0">
+                    <BookMarked className="w-5 h-5" />
+                  </div>
+                  <div className="space-y-0.5">
+                    <div className="text-sm font-bold text-white group-hover:text-emerald-200 transition-colors">
+                      Rangkuman Bunpou (64 Pola A2)
+                    </div>
+                    <p className="text-xs text-zinc-400">
+                      Kelompok A–O, perbandingan nuansa, mode latihan &amp; perubahan kata kerja.
+                    </p>
+                  </div>
+                </div>
+                <span className="px-3 py-1 rounded-lg bg-emerald-500/10 text-xs font-semibold text-emerald-300 shrink-0 group-hover:bg-emerald-500/20 transition-colors">
+                  Baca →
                 </span>
               </button>
             </section>
@@ -1242,6 +1268,8 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
             initialStepFilter={practiceInitStep}
           />
         )}
+
+        {activeTab === 'bunpou' && <RangkumanBunpou />}
       </main>
 
       {/* Confirm Restart In-Progress Draft Modal */}

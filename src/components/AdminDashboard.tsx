@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   Activity,
   Bell,
+  BookMarked,
   CheckCircle2,
   Clock,
   CloudCheck,
@@ -43,13 +44,14 @@ import {
 import { AdminStepPreview } from './AdminStepPreview';
 import { DojoBrandLockup } from './DojoBrand';
 import { HighlightedJapaneseText } from './HighlightedJapaneseText';
+import { RangkumanBunpou } from './RangkumanBunpou';
 
 interface AdminDashboardProps {
   adminName: string;
   onLogout: () => void;
 }
 
-type AdminTab = 'students' | 'questions' | 'import' | 'steps';
+type AdminTab = 'students' | 'questions' | 'import' | 'steps' | 'bunpou';
 type StudentFilter = 'all' | 'active' | 'in_exam' | 'new' | 'pending' | 'offline';
 
 const NEW_MEMBER_WINDOW_MS = 24 * 60 * 60 * 1000;
@@ -1031,6 +1033,16 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ adminName, onLog
             >
               <Layers className="w-4 h-4" />
               <span>Paket Step</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setTab('bunpou')}
+              className={`min-h-[42px] px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold flex items-center gap-2 transition-all whitespace-nowrap ${
+                tab === 'bunpou' ? 'dojo-btn-primary text-white' : 'text-zinc-400 hover:text-white hover:bg-white/[0.04]'
+              }`}
+            >
+              <BookMarked className="w-4 h-4" />
+              <span>Rangkuman Bunpou</span>
             </button>
           </div>
 
@@ -2037,6 +2049,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ adminName, onLog
             </div>
           </section>
         )}
+
+        {/* TAB 5: RANGKUMAN BUNPOU (64 POLA A2) */}
+        {tab === 'bunpou' && <RangkumanBunpou />}
       </main>
 
       {/* Add Student Modal */}
