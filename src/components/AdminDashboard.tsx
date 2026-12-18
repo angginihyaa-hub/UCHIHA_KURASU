@@ -963,8 +963,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ adminName, onLog
       ) : (
         <>
       {/* Top Bar Contract */}
-      <header className="sticky top-0 z-30 dojo-header">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-6">
+      <header className="md:sticky md:top-0 z-30 dojo-header">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-6">
           <DojoBrandLockup size="md" subtitle={`Host · ${adminName}`} />
 
           <div className="hidden md:flex items-center gap-2 text-xs">

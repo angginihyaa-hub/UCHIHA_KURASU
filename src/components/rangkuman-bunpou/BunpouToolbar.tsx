@@ -59,9 +59,10 @@ export const BunpouToolbar: React.FC<BunpouToolbarProps> = ({
 }) => {
   return (
     <section
-      className={`sticky top-[68px] z-20 rounded-2xl border p-4 sm:p-5 space-y-3.5 transition-colors ${
+      id="bunpou-toolbar-anchor"
+      className={`scroll-mt-4 md:scroll-mt-20 rounded-2xl border p-3.5 sm:p-5 space-y-3 transition-colors ${
         isLight
-          ? 'bg-white/95 backdrop-blur-md border-zinc-200 shadow-md'
+          ? 'bg-white border-zinc-200 shadow-xs'
           : 'dojo-card border-white/10'
       }`}
     >

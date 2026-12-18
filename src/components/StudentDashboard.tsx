@@ -174,8 +174,8 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
   return (
     <div className="dojo-shell dojo-grid-bg text-[#F3F4F6] flex flex-col">
       {/* Top Bar Contract: 3 zones */}
-      <header className="sticky top-0 z-30 dojo-header">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4 sm:gap-8">
+      <header className="md:sticky md:top-0 z-30 dojo-header">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-4 sm:gap-8">
           <DojoBrandLockup size="md" subtitle="Portal Peserta" />
 
           <div className="hidden md:flex items-center gap-3 px-3.5 py-1.5 rounded-full bg-white/[0.04] border border-white/[0.08] text-xs">

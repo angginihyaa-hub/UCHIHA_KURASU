@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { BookOpen, RotateCcw } from 'lucide-react';
+import { ArrowUp, BookOpen, RotateCcw } from 'lucide-react';
 import {
   BUNPOU_GROUPS,
   BUNPOU_PATTERNS,
@@ -71,6 +71,14 @@ export const RangkumanBunpouView: React.FC = () => {
 
   const [activeGroupId, setActiveGroupId] = useState<BunpouGroupId | null>('A');
   const [highlightedNumber, setHighlightedNumber] = useState<number | null>(null);
+  const [showBackToFilter, setShowBackToFilter] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => setShowBackToFilter(window.scrollY > 420);
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
 
   const patternByNumber = useMemo(() => {
     const map = new Map<number, (typeof BUNPOU_PATTERNS)[number]>();
@@ -200,7 +208,7 @@ export const RangkumanBunpouView: React.FC = () => {
           if (gid) setActiveGroupId(gid);
         }
       },
-      { rootMargin: '-180px 0px -55% 0px', threshold: 0.01 },
+      { rootMargin: '-90px 0px -65% 0px', threshold: 0.01 },
     );
 
     for (const sec of sections) observer.observe(sec);
@@ -365,6 +373,29 @@ export const RangkumanBunpouView: React.FC = () => {
                 />
               ))}
             </div>
+          )}
+
+          {showBackToFilter && (
+            <button
+              type="button"
+              onClick={() => {
+                const el = document.getElementById('bunpou-toolbar-anchor');
+                if (el) {
+                  el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                } else {
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                }
+              }}
+              aria-label="Kembali ke pencarian dan filter"
+              className={`fixed bottom-4 right-4 z-30 min-h-[40px] px-3.5 py-2 rounded-full border text-xs font-bold inline-flex items-center gap-1.5 shadow-lg backdrop-blur-md transition-all ${
+                isLight
+                  ? 'bg-white/95 hover:bg-zinc-100 border-zinc-300 text-zinc-900'
+                  : 'bg-[#141824]/95 hover:bg-[#1C2233] border-white/20 text-white'
+              }`}
+            >
+              <ArrowUp className="w-3.5 h-3.5 text-red-400" />
+              <span>Cari / Filter</span>
+            </button>
           )}
         </>
       )}

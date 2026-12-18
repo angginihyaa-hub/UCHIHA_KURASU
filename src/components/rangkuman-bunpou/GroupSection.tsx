@@ -37,7 +37,7 @@ export const GroupSection: React.FC<GroupSectionProps> = ({
     <section
       id={`bunpou-group-${group.id}`}
       data-bunpou-group={group.id}
-      className={`scroll-mt-44 rounded-3xl border overflow-hidden transition-colors ${
+      className={`scroll-mt-4 md:scroll-mt-20 rounded-3xl border overflow-hidden transition-colors ${
         isLight ? 'bg-zinc-50/70 border-zinc-200' : 'bg-[#10131C]/70 border-white/[0.08]'
       }`}
     >

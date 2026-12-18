@@ -58,7 +58,7 @@ export const BunpouCard: React.FC<BunpouCardProps> = ({
   return (
     <article
       id={`bunpou-card-${pattern.code}`}
-      className={`scroll-mt-40 rounded-2xl border p-5 sm:p-6 flex flex-col justify-between gap-4 transition-all duration-300 ${
+      className={`scroll-mt-4 md:scroll-mt-20 rounded-2xl border p-4 sm:p-6 flex flex-col justify-between gap-4 transition-all duration-300 ${
         isHighlighted
           ? isLight
             ? 'bg-red-50/70 border-red-500 ring-2 ring-red-500/30 shadow-md'
