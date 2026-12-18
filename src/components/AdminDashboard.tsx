@@ -10,6 +10,7 @@ import {
   Edit3,
   Eye,
   FileUp,
+  GraduationCap,
   ImagePlus,
   KeyRound,
   Layers,
@@ -44,6 +45,7 @@ import {
 import { AdminStepPreview } from './AdminStepPreview';
 import { DojoBrandLockup } from './DojoBrand';
 import { HighlightedJapaneseText } from './HighlightedJapaneseText';
+import { IrodoriA1Menu } from './irodori/IrodoriA1Menu';
 import { RangkumanBunpou } from './RangkumanBunpou';
 
 interface AdminDashboardProps {
@@ -51,7 +53,7 @@ interface AdminDashboardProps {
   onLogout: () => void;
 }
 
-type AdminTab = 'students' | 'questions' | 'import' | 'steps' | 'bunpou';
+type AdminTab = 'students' | 'questions' | 'import' | 'steps' | 'bunpou' | 'irodori';
 type StudentFilter = 'all' | 'active' | 'in_exam' | 'new' | 'pending' | 'offline';
 
 const NEW_MEMBER_WINDOW_MS = 24 * 60 * 60 * 1000;
@@ -1043,6 +1045,16 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ adminName, onLog
             >
               <BookMarked className="w-4 h-4" />
               <span>Rangkuman Bunpou</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setTab('irodori')}
+              className={`min-h-[42px] px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold flex items-center gap-2 transition-all whitespace-nowrap ${
+                tab === 'irodori' ? 'dojo-btn-primary text-white' : 'text-zinc-400 hover:text-white hover:bg-white/[0.04]'
+              }`}
+            >
+              <GraduationCap className="w-4 h-4" />
+              <span>いろどり入門</span>
             </button>
           </div>
 
@@ -2052,6 +2064,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ adminName, onLog
 
         {/* TAB 5: RANGKUMAN BUNPOU (64 POLA A2) */}
         {tab === 'bunpou' && <RangkumanBunpou />}
+
+        {/* TAB 6: いろどり入門の授業 (18 BAB A1 STARTER) */}
+        {tab === 'irodori' && <IrodoriA1Menu defaultSenseiMode={true} />}
       </main>
 
       {/* Add Student Modal */}

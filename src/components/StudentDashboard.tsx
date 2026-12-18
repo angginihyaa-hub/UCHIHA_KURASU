@@ -12,6 +12,7 @@ import {
   Crown,
   Download,
   Flame,
+  GraduationCap,
   Headphones,
   Home,
   Lock,
@@ -35,8 +36,14 @@ import type { StudentDashboardResponse } from '../lib/api';
 import { downloadCertificatePng, shareCertificateCard } from '../lib/certificate';
 import { buildWhatsappUrl, formatDurationIndo } from '../lib/whatsapp';
 import type { ExamAttempt, StudentBadge } from '../types/jft';
+import {
+  IRODORI_A1_STORAGE_KEY,
+  loadIrodoriA1Chapters,
+  type IrodoriChapter,
+} from '../data/irodoriA1Curriculum';
 import { useAppTheme } from '../utils/theme';
 import { DojoLogoCrest } from './DojoBrand';
+import { IrodoriA1ClassCard, IrodoriA1Menu } from './irodori/IrodoriA1Menu';
 import { PracticeHubView } from './PracticeHubView';
 import { RangkumanBunpou } from './RangkumanBunpou';
 import { StudentInsightsPanel } from './StudentInsightsPanel';
@@ -104,7 +111,7 @@ function BadgeIcon({ icon }: { icon: StudentBadge['icon'] }) {
   }
 }
 
-type DashboardTab = 'overview' | 'leaderboard' | 'badges' | 'practice' | 'bunpou';
+type DashboardTab = 'overview' | 'irodori' | 'leaderboard' | 'badges' | 'practice' | 'bunpou';
 type StepFilterMode = 'all' | 'open' | 'crucial' | 'passed' | 'locked';
 
 export const StudentDashboard: React.FC<StudentDashboardProps> = ({
@@ -134,18 +141,32 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
     mastered: typeof window !== 'undefined' ? readLocalCount(BUNPOU_MASTERED_KEY) : 0,
     bookmarks: typeof window !== 'undefined' ? readLocalCount(BUNPOU_BOOKMARKS_KEY) : 0,
   }));
+  const [irodoriChapters, setIrodoriChapters] = useState<IrodoriChapter[]>(() =>
+    loadIrodoriA1Chapters(),
+  );
 
-  // Refresh Bunpou progress & bookmarks whenever returning to Home or storage changes
+  // Refresh Bunpou & Irodori progress whenever returning to Home or storage changes
   useEffect(() => {
-    const syncBunpou = () => {
+    const syncLocal = () => {
       setBunpouStats({
         mastered: readLocalCount(BUNPOU_MASTERED_KEY),
         bookmarks: readLocalCount(BUNPOU_BOOKMARKS_KEY),
       });
+      setIrodoriChapters(loadIrodoriA1Chapters());
     };
-    syncBunpou();
-    window.addEventListener('storage', syncBunpou);
-    return () => window.removeEventListener('storage', syncBunpou);
+    const onStorage = (e: StorageEvent) => {
+      if (
+        !e.key ||
+        e.key === BUNPOU_MASTERED_KEY ||
+        e.key === BUNPOU_BOOKMARKS_KEY ||
+        e.key === IRODORI_A1_STORAGE_KEY
+      ) {
+        syncLocal();
+      }
+    };
+    syncLocal();
+    window.addEventListener('storage', onStorage);
+    return () => window.removeEventListener('storage', onStorage);
   }, [activeTab]);
 
   const earnedBadgesCount = useMemo(
@@ -371,6 +392,7 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
             {(
               [
                 { id: 'overview', label: 'Home & Simulasi', icon: Home },
+                { id: 'irodori', label: 'いろどり入門', icon: GraduationCap },
                 { id: 'bunpou', label: 'Rangkuman Bunpou', icon: BookMarked },
                 { id: 'practice', label: 'Kosakata & Kanji', icon: Zap },
                 { id: 'leaderboard', label: 'Papan Peringkat', icon: Trophy },
@@ -664,6 +686,15 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
                   </div>
                 </button>
               </div>
+
+              {/* 3. Featured Class Card: いろどり入門の授業 */}
+              <IrodoriA1ClassCard
+                chapters={irodoriChapters}
+                onOpenCurriculum={() => {
+                  setActiveTab('irodori');
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                }}
+              />
             </section>
 
             {/* Quick Action Strip for Wrong Questions & Class Leaderboard */}
@@ -1582,17 +1613,20 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
         )}
 
         {activeTab === 'bunpou' && <RangkumanBunpou onBack={() => setActiveTab('overview')} />}
+
+        {activeTab === 'irodori' && <IrodoriA1Menu onBack={() => setActiveTab('overview')} />}
       </main>
 
       {/* Clean Mobile Bottom Navigation Pill Bar */}
       <nav
         aria-label="Navigasi cepat bawah"
-        className="md:hidden fixed bottom-3 inset-x-3 z-40 bento-bottom-nav rounded-[22px] px-2 py-1.5"
+        className="md:hidden fixed bottom-3 inset-x-3 z-40 bento-bottom-nav rounded-[22px] px-1.5 py-1.5"
       >
-        <div className="grid grid-cols-5 gap-1">
+        <div className="grid grid-cols-6 gap-0.5">
           {(
             [
               { id: 'overview', label: 'Home', icon: Home },
+              { id: 'irodori', label: 'Irodori', icon: GraduationCap },
               { id: 'bunpou', label: 'Bunpou', icon: BookMarked },
               { id: 'cbt', label: 'CBT', icon: MonitorCheck },
               { id: 'practice', label: 'Latihan', icon: Zap },
