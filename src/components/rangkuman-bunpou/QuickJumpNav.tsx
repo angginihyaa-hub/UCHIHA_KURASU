@@ -16,14 +16,16 @@ export const QuickJumpNav: React.FC<QuickJumpNavProps> = ({
 }) => {
   return (
     <div
-      className={`rounded-2xl border p-2.5 sm:p-3 transition-colors ${
-        isLight ? 'bg-white border-zinc-200 shadow-xs' : 'dojo-card'
+      className={`rounded-[20px] border p-3 sm:p-3.5 transition-colors ${
+        isLight
+          ? 'bg-white border-[#E5E5E2] shadow-[0_2px_10px_-4px_rgba(30,34,56,0.06)]'
+          : 'dojo-card'
       }`}
     >
       <div className="flex items-center gap-2 overflow-x-auto no-scrollbar sm:flex-wrap">
         <span
-          className={`text-[11px] font-bold uppercase tracking-wider px-2 shrink-0 ${
-            isLight ? 'text-zinc-500' : 'text-zinc-400'
+          className={`text-[11px] font-bold uppercase tracking-wider px-2 shrink-0 font-mono-tabular ${
+            isLight ? 'text-[#64748B]' : 'text-zinc-400'
           }`}
         >
           Lompat Cepat:
@@ -39,11 +41,13 @@ export const QuickJumpNav: React.FC<QuickJumpNavProps> = ({
               onClick={() => onJumpToGroup(g.id)}
               title={g.title}
               aria-label={`Lompat ke ${label}`}
-              className={`min-h-[36px] px-3 py-1 rounded-xl text-xs font-bold border transition-all whitespace-nowrap shrink-0 ${
+              className={`min-h-[34px] px-3 py-1 rounded-xl text-xs font-bold font-mono-tabular border transition-all whitespace-nowrap shrink-0 ${
                 active
-                  ? 'dojo-btn-primary border-red-500 text-white'
+                  ? isLight
+                    ? 'bg-[#1E2238] border-[#1E2238] text-white'
+                    : 'dojo-btn-primary border-red-500 text-white'
                   : isLight
-                    ? 'bg-zinc-50 hover:bg-red-50 border-zinc-200 hover:border-red-300 text-zinc-700'
+                    ? 'bg-[#FAFAF9] hover:bg-[#EEF2FF] border-[#E5E5E2] hover:border-[#6366F1]/40 text-[#1E2238]'
                     : 'bg-white/[0.04] hover:bg-white/[0.1] border-white/[0.09] text-zinc-300'
               }`}
             >

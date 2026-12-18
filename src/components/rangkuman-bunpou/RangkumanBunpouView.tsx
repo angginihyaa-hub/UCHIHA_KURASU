@@ -15,10 +15,10 @@ import {
 import { GroupSection } from './GroupSection';
 import { QuickJumpNav } from './QuickJumpNav';
 import { VerbConjugationTab } from './VerbConjugationTab';
+import { useAppTheme } from '../../utils/theme';
 
 const STORAGE_MASTERED_KEY = 'to_uchiha_bunpou_mastered_v1';
 const STORAGE_BOOKMARKS_KEY = 'to_uchiha_bunpou_bookmarks_v1';
-const STORAGE_THEME_KEY = 'to_uchiha_bunpou_light_mode_v1';
 
 function readNumberSet(key: string): Set<number> {
   try {
@@ -40,7 +40,11 @@ function writeNumberSet(key: string, set: Set<number>): void {
   }
 }
 
-export const RangkumanBunpouView: React.FC = () => {
+export interface RangkumanBunpouViewProps {
+  onBack?: () => void;
+}
+
+export const RangkumanBunpouView: React.FC<RangkumanBunpouViewProps> = ({ onBack }) => {
   const [subView, setSubView] = useState<BunpouSubView>('patterns');
   const [searchQuery, setSearchQuery] = useState('');
   const [filterCategory, setFilterCategory] = useState<BunpouFilterCategory>('all');
@@ -48,13 +52,7 @@ export const RangkumanBunpouView: React.FC = () => {
   const [sortMode, setSortMode] = useState<BunpouSortMode>('grouped');
   const [practiceMode, setPracticeMode] = useState(false);
 
-  const [isLight, setIsLight] = useState<boolean>(() => {
-    try {
-      return window.localStorage.getItem(STORAGE_THEME_KEY) === '1';
-    } catch {
-      return false;
-    }
-  });
+  const { isLight, toggleTheme: toggleLight } = useAppTheme();
 
   const [masteredSet, setMasteredSet] = useState<Set<number>>(() =>
     readNumberSet(STORAGE_MASTERED_KEY),
@@ -85,18 +83,6 @@ export const RangkumanBunpouView: React.FC = () => {
     for (const p of BUNPOU_PATTERNS) map.set(p.number, p);
     return map;
   }, []);
-
-  const toggleLight = () => {
-    setIsLight((prev) => {
-      const next = !prev;
-      try {
-        window.localStorage.setItem(STORAGE_THEME_KEY, next ? '1' : '0');
-      } catch {
-        // Ignore storage error
-      }
-      return next;
-    });
-  };
 
   const handleToggleMastered = useCallback((num: number) => {
     setMasteredSet((prev) => {
@@ -266,8 +252,8 @@ export const RangkumanBunpouView: React.FC = () => {
 
   return (
     <div
-      className={`space-y-5 animate-fade-up rounded-3xl transition-colors ${
-        isLight ? 'bg-zinc-100/95 p-3 sm:p-5 text-zinc-900' : ''
+      className={`space-y-5 animate-fade-up rounded-[20px] transition-colors ${
+        isLight ? 'text-[#1E2238]' : 'text-[#F3F4F6]'
       }`}
     >
       <BunpouHeader
@@ -278,6 +264,12 @@ export const RangkumanBunpouView: React.FC = () => {
         onChangeSubView={setSubView}
         isLight={isLight}
         onToggleLight={toggleLight}
+        onBack={onBack}
+        isBookmarkFilterActive={filterCategory === 'bookmarked'}
+        onToggleBookmarkFilter={() => {
+          setSubView('patterns');
+          setFilterCategory((cur) => (cur === 'bookmarked' ? 'all' : 'bookmarked'));
+        }}
       />
 
       {subView === 'conjugation' ? (
@@ -314,23 +306,23 @@ export const RangkumanBunpouView: React.FC = () => {
 
           {filteredNumbers.size === 0 ? (
             <div
-              className={`rounded-3xl border p-10 text-center space-y-3 ${
-                isLight ? 'bg-white border-zinc-200 text-zinc-700' : 'dojo-card text-zinc-300'
+              className={`rounded-[20px] border p-10 text-center space-y-3 ${
+                isLight ? 'bg-white border-[#E5E5E2] text-[#64748B]' : 'dojo-card text-zinc-300'
               }`}
             >
               <BookOpen
-                className={`w-10 h-10 mx-auto ${isLight ? 'text-zinc-400' : 'text-zinc-500'}`}
+                className={`w-10 h-10 mx-auto ${isLight ? 'text-[#94A3B8]' : 'text-zinc-500'}`}
               />
-              <h3 className={`text-base font-bold ${isLight ? 'text-zinc-950' : 'text-white'}`}>
+              <h3 className={`text-base font-bold ${isLight ? 'text-[#1E2238]' : 'text-white'}`}>
                 Tidak ada pola bunpou yang cocok
               </h3>
-              <p className={`text-xs sm:text-sm max-w-md mx-auto ${isLight ? 'text-zinc-500' : 'text-zinc-400'}`}>
+              <p className={`text-xs sm:text-sm max-w-md mx-auto ${isLight ? 'text-[#64748B]' : 'text-zinc-400'}`}>
                 Coba ubah kata kunci pencarian atau reset filter kategori untuk menampilkan seluruh 64 pola kalimat.
               </p>
               <button
                 type="button"
                 onClick={handleResetFilters}
-                className="min-h-[42px] px-5 py-2 rounded-xl dojo-btn-primary text-white text-xs font-semibold inline-flex items-center gap-2"
+                className="min-h-[42px] px-5 py-2 rounded-xl bento-cta text-xs font-semibold inline-flex items-center gap-2"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
                 <span>Reset Filter</span>
@@ -387,13 +379,13 @@ export const RangkumanBunpouView: React.FC = () => {
                 }
               }}
               aria-label="Kembali ke pencarian dan filter"
-              className={`fixed bottom-4 right-4 z-30 min-h-[40px] px-3.5 py-2 rounded-full border text-xs font-bold inline-flex items-center gap-1.5 shadow-lg backdrop-blur-md transition-all ${
+              className={`fixed bottom-20 md:bottom-5 right-4 z-30 min-h-[40px] px-3.5 py-2 rounded-full border text-xs font-bold inline-flex items-center gap-1.5 shadow-lg backdrop-blur-md transition-all ${
                 isLight
-                  ? 'bg-white/95 hover:bg-zinc-100 border-zinc-300 text-zinc-900'
+                  ? 'bg-white/95 hover:bg-[#FAFAF9] border-[#E5E5E2] text-[#1E2238]'
                   : 'bg-[#141824]/95 hover:bg-[#1C2233] border-white/20 text-white'
               }`}
             >
-              <ArrowUp className="w-3.5 h-3.5 text-red-400" />
+              <ArrowUp className={`w-3.5 h-3.5 ${isLight ? 'text-[#FF4F38]' : 'text-red-400'}`} />
               <span>Cari / Filter</span>
             </button>
           )}

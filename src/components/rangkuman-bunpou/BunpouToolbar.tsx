@@ -60,9 +60,9 @@ export const BunpouToolbar: React.FC<BunpouToolbarProps> = ({
   return (
     <section
       id="bunpou-toolbar-anchor"
-      className={`scroll-mt-4 md:scroll-mt-20 rounded-2xl border p-3.5 sm:p-5 space-y-3 transition-colors ${
+      className={`scroll-mt-4 md:scroll-mt-20 rounded-[20px] border p-4 sm:p-5 space-y-3 transition-colors ${
         isLight
-          ? 'bg-white border-zinc-200 shadow-xs'
+          ? 'bg-white border-[#E5E5E2] shadow-[0_2px_10px_-4px_rgba(30,34,56,0.06)]'
           : 'dojo-card border-white/10'
       }`}
     >
@@ -71,7 +71,7 @@ export const BunpouToolbar: React.FC<BunpouToolbarProps> = ({
         <div className="relative flex-1">
           <Search
             className={`w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none ${
-              isLight ? 'text-zinc-400' : 'text-zinc-500'
+              isLight ? 'text-[#64748B]' : 'text-zinc-500'
             }`}
           />
           <input
@@ -80,9 +80,9 @@ export const BunpouToolbar: React.FC<BunpouToolbarProps> = ({
             onChange={(e) => onSearchChange(e.target.value)}
             placeholder="Cari nomor (01, 47), pola (〜ばかり, ために), arti, rumus, atau kata di contoh..."
             aria-label="Cari pola bunpou"
-            className={`w-full min-h-[44px] pl-10 pr-10 rounded-xl border text-sm focus:outline-none focus:ring-2 transition-all ${
+            className={`w-full min-h-[42px] pl-10 pr-10 rounded-xl border text-sm focus:outline-none focus:ring-2 transition-all ${
               isLight
-                ? 'bg-zinc-50 border-zinc-300 text-zinc-900 placeholder:text-zinc-400 focus:border-red-500 focus:ring-red-500/20'
+                ? 'bg-[#FAFAF9] border-[#E5E5E2] text-[#1E2238] placeholder:text-[#94A3B8] focus:border-[#6366F1] focus:ring-[#6366F1]/15'
                 : 'bg-[#0B0D13]/90 border-white/15 text-white placeholder:text-zinc-500 focus:border-red-500 focus:ring-red-500/25'
             }`}
           />
@@ -92,7 +92,7 @@ export const BunpouToolbar: React.FC<BunpouToolbarProps> = ({
               onClick={() => onSearchChange('')}
               aria-label="Hapus pencarian"
               className={`absolute right-2 top-1/2 -translate-y-1/2 min-h-[34px] min-w-[34px] flex items-center justify-center rounded-lg ${
-                isLight ? 'text-zinc-500 hover:bg-zinc-200' : 'text-zinc-400 hover:text-white'
+                isLight ? 'text-[#64748B] hover:bg-[#F5F5F4]' : 'text-zinc-400 hover:text-white'
               }`}
             >
               <X className="w-4 h-4" />
@@ -105,9 +105,9 @@ export const BunpouToolbar: React.FC<BunpouToolbarProps> = ({
             value={selectedGroupFilter}
             onChange={(e) => onSelectedGroupFilterChange(e.target.value as BunpouGroupId | 'ALL')}
             aria-label="Pilih kelompok spesifik"
-            className={`min-h-[44px] px-3 py-2 rounded-xl border text-xs font-semibold ${
+            className={`min-h-[42px] px-3 py-2 rounded-xl border text-xs font-semibold ${
               isLight
-                ? 'bg-zinc-50 border-zinc-300 text-zinc-800'
+                ? 'bg-[#FAFAF9] border-[#E5E5E2] text-[#1E2238]'
                 : 'bg-[#0B0D13]/90 border-white/15 text-zinc-200'
             }`}
           >
@@ -122,18 +122,18 @@ export const BunpouToolbar: React.FC<BunpouToolbarProps> = ({
           <button
             type="button"
             onClick={onTogglePracticeMode}
-            className={`min-h-[44px] px-3.5 py-2 rounded-xl border text-xs font-bold inline-flex items-center gap-2 transition-all ${
+            className={`min-h-[42px] px-3.5 py-2 rounded-xl border text-xs font-bold inline-flex items-center gap-2 transition-all ${
               practiceMode
-                ? 'bg-amber-500 hover:bg-amber-600 border-amber-400 text-black shadow-sm'
+                ? 'bg-[#F59E0B] hover:bg-[#D97706] border-[#F59E0B] text-white shadow-xs'
                 : isLight
-                  ? 'bg-zinc-100 hover:bg-zinc-200 border-zinc-300 text-zinc-800'
+                  ? 'bg-[#FAFAF9] hover:bg-[#FFFBEB] border-[#E5E5E2] text-[#1E2238]'
                   : 'bg-white/[0.05] hover:bg-white/[0.1] border-white/15 text-zinc-200'
             }`}
           >
             {practiceMode ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
             <span>
               {practiceMode
-                ? 'Mode Latihan: Aktif (Arti Disembunyikan)'
+                ? 'Mode Latihan: Aktif'
                 : 'Mode Latihan (Sembunyikan Arti)'}
             </span>
           </button>
@@ -158,13 +158,13 @@ export const BunpouToolbar: React.FC<BunpouToolbarProps> = ({
                 key={chip.id}
                 type="button"
                 onClick={() => onFilterCategoryChange(chip.id)}
-                className={`min-h-[38px] px-3.5 py-1.5 rounded-full text-xs font-semibold border inline-flex items-center gap-1.5 transition-all whitespace-nowrap shrink-0 ${
+                className={`min-h-[36px] px-3.5 py-1.5 rounded-full text-xs font-semibold border inline-flex items-center gap-1.5 transition-all whitespace-nowrap shrink-0 ${
                   active
                     ? isLight
-                      ? 'bg-red-600 border-red-600 text-white'
+                      ? 'bg-[#1E2238] border-[#1E2238] text-white'
                       : 'bg-red-500/25 border-red-400/60 text-red-200'
                     : isLight
-                      ? 'bg-zinc-50 hover:bg-zinc-100 border-zinc-200 text-zinc-700'
+                      ? 'bg-[#FAFAF9] hover:bg-[#F5F5F4] border-[#E5E5E2] text-[#64748B] hover:text-[#1E2238]'
                       : 'bg-white/[0.03] hover:bg-white/[0.07] border-white/[0.08] text-zinc-400 hover:text-zinc-200'
                 }`}
               >
@@ -179,36 +179,40 @@ export const BunpouToolbar: React.FC<BunpouToolbarProps> = ({
           {/* View Order Toggle */}
           <div
             className={`inline-flex items-center p-1 rounded-xl border ${
-              isLight ? 'bg-zinc-100 border-zinc-200' : 'bg-[#0B0D13]/90 border-white/10'
+              isLight ? 'bg-[#FAFAF9] border-[#E5E5E2]' : 'bg-[#0B0D13]/90 border-white/10'
             }`}
           >
             <button
               type="button"
               onClick={() => onSortModeChange('grouped')}
-              className={`min-h-[36px] px-3 py-1 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 transition-all ${
+              className={`min-h-[34px] px-3 py-1 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 transition-all ${
                 sortMode === 'grouped'
-                  ? 'dojo-btn-primary text-white'
+                  ? isLight
+                    ? 'bg-[#1E2238] text-white'
+                    : 'dojo-btn-primary text-white'
                   : isLight
-                    ? 'text-zinc-700 hover:text-zinc-950'
+                    ? 'text-[#64748B] hover:text-[#1E2238]'
                     : 'text-zinc-400 hover:text-white'
               }`}
             >
               <Layers className="w-3.5 h-3.5" />
-              <span>Per Kelompok Mirip (A–O)</span>
+              <span>Per Kelompok (A–O)</span>
             </button>
             <button
               type="button"
               onClick={() => onSortModeChange('numeric')}
-              className={`min-h-[36px] px-3 py-1 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 transition-all ${
+              className={`min-h-[34px] px-3 py-1 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 transition-all ${
                 sortMode === 'numeric'
-                  ? 'dojo-btn-primary text-white'
+                  ? isLight
+                    ? 'bg-[#1E2238] text-white'
+                    : 'dojo-btn-primary text-white'
                   : isLight
-                    ? 'text-zinc-700 hover:text-zinc-950'
+                    ? 'text-[#64748B] hover:text-[#1E2238]'
                     : 'text-zinc-400 hover:text-white'
               }`}
             >
               <ListOrdered className="w-3.5 h-3.5" />
-              <span>Urutan Nomor Asli (01–64)</span>
+              <span>Urutan 01–64</span>
             </button>
           </div>
 
@@ -217,9 +221,9 @@ export const BunpouToolbar: React.FC<BunpouToolbarProps> = ({
               <button
                 type="button"
                 onClick={onExpandAll}
-                className={`min-h-[38px] px-3 py-1.5 rounded-xl border text-xs font-semibold inline-flex items-center gap-1.5 transition-all ${
+                className={`min-h-[36px] px-3 py-1.5 rounded-xl border text-xs font-semibold inline-flex items-center gap-1.5 transition-all ${
                   isLight
-                    ? 'bg-zinc-50 hover:bg-zinc-100 border-zinc-300 text-zinc-700'
+                    ? 'bg-[#FAFAF9] hover:bg-[#F5F5F4] border-[#E5E5E2] text-[#1E2238]'
                     : 'bg-white/[0.04] hover:bg-white/[0.08] border-white/15 text-zinc-300'
                 }`}
               >
@@ -229,9 +233,9 @@ export const BunpouToolbar: React.FC<BunpouToolbarProps> = ({
               <button
                 type="button"
                 onClick={onCollapseAll}
-                className={`min-h-[38px] px-3 py-1.5 rounded-xl border text-xs font-semibold inline-flex items-center gap-1.5 transition-all ${
+                className={`min-h-[36px] px-3 py-1.5 rounded-xl border text-xs font-semibold inline-flex items-center gap-1.5 transition-all ${
                   isLight
-                    ? 'bg-zinc-50 hover:bg-zinc-100 border-zinc-300 text-zinc-700'
+                    ? 'bg-[#FAFAF9] hover:bg-[#F5F5F4] border-[#E5E5E2] text-[#1E2238]'
                     : 'bg-white/[0.04] hover:bg-white/[0.08] border-white/15 text-zinc-300'
                 }`}
               >
@@ -242,16 +246,16 @@ export const BunpouToolbar: React.FC<BunpouToolbarProps> = ({
           )}
 
           <div className="flex items-center gap-2 text-xs">
-            <span className={`font-mono-tabular ${isLight ? 'text-zinc-600' : 'text-zinc-400'}`}>
-              Menampilkan <strong>{visibleCount}</strong>/{totalCount}
+            <span className={`font-mono-tabular ${isLight ? 'text-[#64748B]' : 'text-zinc-400'}`}>
+              Menampilkan <strong className={isLight ? 'text-[#1E2238]' : 'text-white'}>{visibleCount}</strong>/{totalCount}
             </span>
             {hasActiveFilter && (
               <button
                 type="button"
                 onClick={onResetFilters}
-                className={`min-h-[36px] px-2.5 py-1 rounded-lg text-xs font-semibold inline-flex items-center gap-1 ${
+                className={`min-h-[34px] px-2.5 py-1 rounded-lg text-xs font-semibold inline-flex items-center gap-1 ${
                   isLight
-                    ? 'bg-red-50 text-red-700 hover:bg-red-100'
+                    ? 'bg-[#FEF2F2] text-[#FF4F38] hover:bg-[#FEE2E2]'
                     : 'bg-red-500/15 text-red-300 hover:bg-red-500/25'
                 }`}
               >

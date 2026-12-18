@@ -11,8 +11,10 @@ import {
   KeyRound,
   Lock,
   MessageSquare,
+  Moon,
   ShieldCheck,
   Sparkles,
+  Sun,
   User,
   UserCheck,
   UserPlus,
@@ -20,6 +22,7 @@ import {
 import { api, ApiError, setAuthToken } from '../lib/api';
 import { clearSavedStudentCredential } from '../lib/savedCredentials';
 import type { AuthUser, PendingMemberItem } from '../types/jft';
+import { useAppTheme } from '../utils/theme';
 import { DojoBrandLockup } from './DojoBrand';
 
 interface LoginViewProps {
@@ -67,6 +70,7 @@ export const LoginView: React.FC<LoginViewProps> = ({
   const [slideIndex, setSlideIndex] = useState(0);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const { isDark, toggleTheme } = useAppTheme();
 
   const loadPendingMembers = () => {
     api
@@ -213,26 +217,41 @@ export const LoginView: React.FC<LoginViewProps> = ({
             </span>
           </nav>
 
-          <button
-            type="button"
-            onClick={() => {
-              setError(null);
-              setTab(tab === 'admin-login' ? 'student-login' : 'admin-login');
-            }}
-            className="min-h-[40px] px-4 py-2 text-xs font-semibold rounded-xl bg-white/[0.05] hover:bg-white/[0.1] border border-white/[0.12] text-zinc-100 inline-flex items-center gap-2 transition-all whitespace-nowrap shrink-0"
-          >
-            {tab === 'admin-login' ? (
-              <>
-                <UserCheck className="w-3.5 h-3.5 text-red-400" />
-                <span>Portal Siswa</span>
-              </>
-            ) : (
-              <>
-                <ShieldCheck className="w-3.5 h-3.5 text-amber-400" />
-                <span>Host Admin</span>
-              </>
-            )}
-          </button>
+          <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={toggleTheme}
+              aria-label={isDark ? 'Ganti ke Mode Terang' : 'Ganti ke Mode Gelap'}
+              title={isDark ? 'Ganti ke Mode Terang' : 'Ganti ke Mode Gelap'}
+              className="min-h-[40px] px-3 py-2 text-xs font-semibold rounded-xl bg-white/[0.05] hover:bg-white/[0.1] border border-white/[0.12] text-amber-300 inline-flex items-center gap-1.5 transition-all"
+            >
+              {isDark ? <Sun className="w-3.5 h-3.5" /> : <Moon className="w-3.5 h-3.5" />}
+              <span className="hidden sm:inline text-zinc-200">
+                {isDark ? 'Terang' : 'Gelap'}
+              </span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                setError(null);
+                setTab(tab === 'admin-login' ? 'student-login' : 'admin-login');
+              }}
+              className="min-h-[40px] px-4 py-2 text-xs font-semibold rounded-xl bg-white/[0.05] hover:bg-white/[0.1] border border-white/[0.12] text-zinc-100 inline-flex items-center gap-2 transition-all whitespace-nowrap shrink-0"
+            >
+              {tab === 'admin-login' ? (
+                <>
+                  <UserCheck className="w-3.5 h-3.5 text-red-400" />
+                  <span>Portal Siswa</span>
+                </>
+              ) : (
+                <>
+                  <ShieldCheck className="w-3.5 h-3.5 text-amber-400" />
+                  <span>Host Admin</span>
+                </>
+              )}
+            </button>
+          </div>
         </div>
       </header>
 

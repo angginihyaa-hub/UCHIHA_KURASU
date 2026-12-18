@@ -14,10 +14,12 @@ import {
   type StudentDashboardResponse,
 } from './lib/api';
 import type { AuthUser, ExamAttempt } from './types/jft';
+import { useAppTheme } from './utils/theme';
 
 type AppScreen = 'login' | 'student-dashboard' | 'cbt-exam' | 'evaluation' | 'admin-dashboard';
 
 export default function App() {
+  useAppTheme();
   const [user, setUser] = useState<AuthUser | null>(null);
   const [screen, setScreen] = useState<AppScreen>('login');
   const [kickNotice, setKickNotice] = useState<string | null>(null);
@@ -218,18 +220,18 @@ export default function App() {
 
   if (restoringSession) {
     return (
-      <div className="min-h-dvh text-[#F3F4F6] flex items-center justify-center p-6 dojo-grid-bg">
-        <div className="dojo-card rounded-3xl px-8 py-9 text-center space-y-4 max-w-xs w-full animate-fade-up">
+      <div className="bento-shell flex items-center justify-center p-6">
+        <div className="bento-card px-8 py-9 text-center space-y-4 max-w-xs w-full animate-fade-up">
           <div className="relative w-14 h-14 mx-auto flex items-center justify-center">
-            <div className="absolute inset-0 rounded-2xl bg-red-500/25 blur-xl animate-pulse" />
+            <div className="absolute inset-0 rounded-2xl bg-[#FF4F38]/15 blur-lg animate-pulse" />
             <DojoLogoCrest className="relative w-12 h-12" />
           </div>
           <div className="space-y-1">
-            <p className="text-base font-extrabold tracking-tight text-white">TO UCHIHA</p>
-            <p className="text-xs text-zinc-400">Memulihkan sesi simulasi Anda...</p>
+            <p className="text-base font-extrabold tracking-tight text-[#1E2238] dark:text-white">TO UCHIHA</p>
+            <p className="text-xs text-[#64748B] dark:text-zinc-400">Memulihkan sesi simulasi Anda...</p>
           </div>
-          <div className="w-32 h-1 mx-auto rounded-full bg-white/10 overflow-hidden">
-            <div className="h-full w-1/2 rounded-full bg-gradient-to-r from-red-500 to-amber-400 animate-pulse" />
+          <div className="w-32 h-1.5 mx-auto rounded-full bg-[#E5E5E2] dark:bg-white/10 overflow-hidden">
+            <div className="h-full w-1/2 rounded-full bg-[#FF4F38] animate-pulse" />
           </div>
         </div>
       </div>

@@ -18,7 +18,9 @@ function formatTime(sec: number): string {
 
 function playJftChime(): void {
   try {
-    const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+    const AudioCtx =
+      window.AudioContext ||
+      (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
     if (!AudioCtx) return;
     const ctx = new AudioCtx();
     const notes = [659.25, 880];
@@ -213,7 +215,7 @@ export const AudioPlayer: React.FC<AudioPlayerProps> = ({
   };
 
   return (
-    <div className="rounded-xl bg-[#F4F5F7] border border-zinc-200 p-4 space-y-3">
+    <div className="rounded-[18px] bg-[#FAFAF9] dark:bg-[#1A1F2E] border border-[#E5E5E2] dark:border-white/12 p-4 space-y-3 transition-colors">
       {!isDemoTts && (
         <audio
           key={audioUrl}
@@ -242,15 +244,17 @@ export const AudioPlayer: React.FC<AudioPlayerProps> = ({
         />
       )}
 
-      <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-zinc-600">
-        <span className="inline-flex items-center gap-1.5 font-semibold text-zinc-800">
-          <Volume2 className="w-4 h-4 text-[#B91C1C]" />
-          {isDemoTts ? 'Audio Chōkai (Suara Jepang Otomatis)' : 'Audio Chōkai (File Audio Asli)'}
+      <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+        <span className="inline-flex items-center gap-2 font-bold text-[#1E2238] dark:text-white">
+          <span className="w-6 h-6 rounded-lg bg-[#EEF2FF] dark:bg-[#6366F1]/20 text-[#6366F1] dark:text-indigo-300 inline-flex items-center justify-center">
+            <Volume2 className="w-3.5 h-3.5" />
+          </span>
+          {isDemoTts ? 'Chōkai Audio · Suara Jepang' : 'Chōkai Audio · JFT-Basic A2'}
         </span>
-        <span className="font-mono-tabular font-medium text-zinc-600">
+        <span className="px-2.5 py-0.5 rounded-full bg-white dark:bg-[#131722] border border-[#E5E5E2] dark:border-white/12 font-mono-tabular font-semibold text-[#64748B] dark:text-zinc-300">
           {typeof maxPlays === 'number' && maxPlays > 0
-            ? `Diputar ${playCount} / ${maxPlays} kali`
-            : `Diputar ${playCount} kali`}
+            ? `Diputar ${playCount}/${maxPlays}x`
+            : `Diputar ${playCount}x`}
         </span>
       </div>
 
@@ -259,13 +263,13 @@ export const AudioPlayer: React.FC<AudioPlayerProps> = ({
           type="button"
           disabled={reachedLimit && !isPlaying}
           onClick={isDemoTts ? startDemoPlayback : toggleRealAudio}
-          className="min-h-[46px] min-w-[46px] px-4 rounded-xl bg-[#B91C1C] hover:bg-[#991B1B] disabled:bg-zinc-400 text-white font-semibold text-xs flex items-center justify-center gap-2 shrink-0 transition-colors"
+          aria-label={isPlaying ? 'Jeda audio' : 'Putar audio'}
+          className="w-11 h-11 rounded-full bg-[#1E2238] dark:bg-[#6366F1] hover:bg-[#2B3150] dark:hover:bg-indigo-500 disabled:bg-[#CBD5E1] dark:disabled:bg-zinc-700 text-white flex items-center justify-center shrink-0 shadow-xs transition-all active:scale-95"
         >
-          {isPlaying ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4" />}
-          <span>{isPlaying ? 'Jeda' : reachedLimit ? 'Batas Putar' : 'Putar'}</span>
+          {isPlaying ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4 ml-0.5" />}
         </button>
 
-        <div className="flex-1 space-y-1">
+        <div className="flex-1 space-y-1.5 min-w-0">
           <input
             type="range"
             min={0}
@@ -275,9 +279,9 @@ export const AudioPlayer: React.FC<AudioPlayerProps> = ({
             disabled={isDemoTts}
             onChange={handleSeek}
             aria-label="Progres audio soal"
-            className="w-full accent-[#B91C1C] cursor-pointer disabled:cursor-default"
+            className="w-full h-1.5 accent-[#6366F1] cursor-pointer disabled:cursor-default"
           />
-          <div className="flex justify-between text-[11px] font-mono-tabular text-zinc-500">
+          <div className="flex items-center justify-between text-[11px] font-mono-tabular text-[#64748B] dark:text-zinc-400">
             <span>{formatTime(currentTime)}</span>
             <span>{formatTime(duration)}</span>
           </div>
@@ -287,22 +291,23 @@ export const AudioPlayer: React.FC<AudioPlayerProps> = ({
           <button
             type="button"
             title="Ulang dari awal"
+            aria-label="Ulang audio dari awal"
             onClick={handleReplayReset}
-            className="min-h-[44px] min-w-[44px] rounded-xl border border-zinc-300 bg-white hover:bg-zinc-100 text-zinc-700 flex items-center justify-center shrink-0"
+            className="w-10 h-10 rounded-xl border border-[#E5E5E2] dark:border-white/12 bg-white dark:bg-[#131722] hover:bg-[#F5F5F4] dark:hover:bg-white/10 text-[#1E2238] dark:text-zinc-200 flex items-center justify-center shrink-0 transition-colors"
           >
             <RotateCcw className="w-4 h-4" />
           </button>
         )}
       </div>
 
-      {audioError && <p className="text-xs text-red-700 font-medium">{audioError}</p>}
+      {audioError && <p className="text-xs text-[#FF4F38] dark:text-red-400 font-semibold">{audioError}</p>}
 
       {isDemoTts && audioScriptJp && (
         <div className="pt-1">
           <button
             type="button"
             onClick={() => setShowDemoScript((v) => !v)}
-            className="text-xs font-semibold text-zinc-600 hover:text-zinc-900 inline-flex items-center gap-1.5 py-1"
+            className="text-xs font-semibold text-[#64748B] dark:text-zinc-300 hover:text-[#1E2238] dark:hover:text-white inline-flex items-center gap-1.5 py-1"
           >
             <FileText className="w-3.5 h-3.5" />
             <span>
@@ -312,7 +317,7 @@ export const AudioPlayer: React.FC<AudioPlayerProps> = ({
             </span>
           </button>
           {showDemoScript && (
-            <div className="mt-2 p-3 rounded-lg bg-white border border-zinc-200 text-xs text-zinc-800 font-jp whitespace-pre-line leading-relaxed">
+            <div className="mt-2 p-3 rounded-xl bg-white dark:bg-[#131722] border border-[#E5E5E2] dark:border-white/12 text-xs text-[#1E2238] dark:text-zinc-200 font-jp whitespace-pre-line leading-relaxed">
               {audioScriptJp}
             </div>
           )}

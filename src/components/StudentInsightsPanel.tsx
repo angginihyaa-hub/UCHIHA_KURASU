@@ -1,6 +1,7 @@
 import React from 'react';
 import { Lightbulb, TrendingUp } from 'lucide-react';
 import type { ExamAttempt, StudentGamificationData } from '../types/jft';
+import { useAppTheme } from '../utils/theme';
 
 interface StudentInsightsPanelProps {
   attempts: ExamAttempt[];
@@ -11,6 +12,7 @@ export const StudentInsightsPanel: React.FC<StudentInsightsPanelProps> = ({
   attempts,
   gamification,
 }) => {
+  const { isDark } = useAppTheme();
   // Take up to 12 latest attempts in chronological order for trend chart
   const chartAttempts = [...attempts].slice(0, 12).reverse();
   const radarItems = gamification.sectionRadar;
@@ -65,45 +67,45 @@ export const StudentInsightsPanel: React.FC<StudentInsightsPanelProps> = ({
     .join(' ');
 
   return (
-    <section className="rounded-3xl dojo-card p-5 sm:p-6 space-y-5">
+    <section className="bento-card p-5 sm:p-6 space-y-5">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
         <div className="flex items-center gap-2.5">
-          <div className="w-9 h-9 rounded-xl bg-red-500/15 border border-red-400/25 text-red-400 flex items-center justify-center">
+          <div className="w-9 h-9 rounded-xl bg-[#FFF1F2] dark:bg-red-500/15 border border-[#FFE4E6] dark:border-red-400/25 text-[#FF4F38] dark:text-red-400 flex items-center justify-center">
             <TrendingUp className="w-5 h-5" />
           </div>
-          <h2 className="text-lg font-extrabold text-white">Grafik Perkembangan &amp; Radar Kelemahan</h2>
+          <h2 className="text-lg font-extrabold text-[#1E2238] dark:text-white">Grafik Perkembangan &amp; Radar Kelemahan</h2>
         </div>
-        <span className="px-3 py-1 rounded-full bg-white/[0.04] border border-white/[0.08] text-xs text-zinc-300">
-          Target Lulus JFT-Basic: <strong className="text-emerald-400">220 / 250</strong>
+        <span className="px-3 py-1 rounded-full bg-[#F5F5F4] dark:bg-white/[0.04] border border-[#E5E5E2] dark:border-white/[0.08] text-xs text-[#64748B] dark:text-zinc-300">
+          Target Lulus JFT-Basic: <strong className="text-[#10B981]">220 / 250</strong>
         </span>
       </div>
 
       {/* Personalized recommendation */}
-      <div className="rounded-2xl dojo-subcard border-amber-500/30 p-4 flex items-start gap-3 text-xs sm:text-sm text-amber-100">
-        <Lightbulb className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
+      <div className="rounded-2xl bg-[#FFFBEB] dark:bg-amber-500/10 border border-[#FDE68A] dark:border-amber-500/30 p-4 flex items-start gap-3 text-xs sm:text-sm text-[#92400E] dark:text-amber-100">
+        <Lightbulb className="w-4 h-4 text-[#F59E0B] shrink-0 mt-0.5" />
         <p className="leading-relaxed">{gamification.recommendationText}</p>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
         {/* Left: Score Progression Line Chart */}
-        <div className="lg:col-span-7 rounded-2xl dojo-subcard p-4 space-y-2">
-          <div className="flex items-center justify-between text-xs text-zinc-400">
-            <span className="font-semibold text-zinc-200">
+        <div className="lg:col-span-7 rounded-2xl bg-[#FAFAF9] dark:bg-[#0B0D13]/75 border border-[#E5E5E2] dark:border-white/10 p-4 space-y-2">
+          <div className="flex items-center justify-between text-xs text-[#64748B] dark:text-zinc-400">
+            <span className="font-semibold text-[#1E2238] dark:text-zinc-200">
               Tren Nilai ({chartAttempts.length} Percobaan Terakhir)
             </span>
-            <span className="text-emerald-400 font-mono-tabular">Garis putus = 220 (Lulus)</span>
+            <span className="text-[#10B981] font-mono-tabular">Garis putus = 220 (Lulus)</span>
           </div>
 
           {chartAttempts.length === 0 ? (
-            <div className="h-[190px] flex items-center justify-center text-xs text-zinc-500">
+            <div className="h-[190px] flex items-center justify-center text-xs text-[#64748B] dark:text-zinc-500">
               Belum ada nilai selesai untuk ditampilkan di grafik.
             </div>
           ) : (
             <svg viewBox={`0 0 ${chartW} ${chartH}`} className="w-full h-auto overflow-visible">
               <defs>
                 <linearGradient id="score-area-grad" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#EF4444" stopOpacity="0.32" />
-                  <stop offset="100%" stopColor="#EF4444" stopOpacity="0.0" />
+                  <stop offset="0%" stopColor="#FF4F38" stopOpacity="0.28" />
+                  <stop offset="100%" stopColor="#FF4F38" stopOpacity="0.0" />
                 </linearGradient>
               </defs>
               {[0, 125, 250].map((val) => {
@@ -115,14 +117,14 @@ export const StudentInsightsPanel: React.FC<StudentInsightsPanelProps> = ({
                       y1={y}
                       x2={chartW - padR}
                       y2={y}
-                      stroke="rgba(255,255,255,0.08)"
+                      stroke={isDark ? 'rgba(255,255,255,0.08)' : '#E5E5E2'}
                       strokeWidth="1"
                     />
                     <text
                       x={padL - 6}
                       y={y + 4}
                       textAnchor="end"
-                      fill="#71717A"
+                      fill={isDark ? '#71717A' : '#64748B'}
                       fontSize="10"
                       fontFamily="monospace"
                     >
@@ -147,7 +149,7 @@ export const StudentInsightsPanel: React.FC<StudentInsightsPanelProps> = ({
                 x={chartW - padR}
                 y={passY - 5}
                 textAnchor="end"
-                fill="#34D399"
+                fill={isDark ? '#34D399' : '#059669'}
                 fontSize="10"
                 fontFamily="monospace"
               >
@@ -159,7 +161,7 @@ export const StudentInsightsPanel: React.FC<StudentInsightsPanelProps> = ({
                   <polygon fill="url(#score-area-grad)" points={areaPolygonStr} />
                   <polyline
                     fill="none"
-                    stroke="#EF4444"
+                    stroke="#FF4F38"
                     strokeWidth="2.5"
                     strokeLinejoin="round"
                     strokeLinecap="round"
@@ -174,15 +176,15 @@ export const StudentInsightsPanel: React.FC<StudentInsightsPanelProps> = ({
                     cx={p.x}
                     cy={p.y}
                     r="5"
-                    fill={p.attempt.passed ? '#10B981' : '#EF4444'}
-                    stroke="#141519"
+                    fill={p.attempt.passed ? '#10B981' : '#FF4F38'}
+                    stroke={isDark ? '#141519' : '#FFFFFF'}
                     strokeWidth="2"
                   />
                   <text
                     x={p.x}
                     y={p.y - 9}
                     textAnchor="middle"
-                    fill="#E4E4E7"
+                    fill={isDark ? '#E4E4E7' : '#1E2238'}
                     fontSize="10"
                     fontWeight="bold"
                     fontFamily="monospace"
@@ -193,7 +195,7 @@ export const StudentInsightsPanel: React.FC<StudentInsightsPanelProps> = ({
                     x={p.x}
                     y={chartH - 8}
                     textAnchor="middle"
-                    fill="#71717A"
+                    fill={isDark ? '#71717A' : '#64748B'}
                     fontSize="10"
                     fontFamily="monospace"
                   >
@@ -206,7 +208,7 @@ export const StudentInsightsPanel: React.FC<StudentInsightsPanelProps> = ({
         </div>
 
         {/* Right: 4-Section Diamond Radar & Accuracy Bars */}
-        <div className="lg:col-span-5 rounded-2xl dojo-subcard p-4 flex flex-col sm:flex-row lg:flex-col xl:flex-row items-center gap-4">
+        <div className="lg:col-span-5 rounded-2xl bg-[#FAFAF9] dark:bg-[#0B0D13]/75 border border-[#E5E5E2] dark:border-white/10 p-4 flex flex-col sm:flex-row lg:flex-col xl:flex-row items-center gap-4">
           <svg viewBox="0 0 230 230" className="w-44 h-44 shrink-0">
             {[0.25, 0.5, 0.75, 1].map((scale) => {
               const r = maxR * scale;
@@ -221,7 +223,7 @@ export const StudentInsightsPanel: React.FC<StudentInsightsPanelProps> = ({
                   key={scale}
                   points={ringPts}
                   fill="none"
-                  stroke="rgba(255,255,255,0.1)"
+                  stroke={isDark ? 'rgba(255,255,255,0.1)' : '#D4D4CE'}
                   strokeWidth="1"
                 />
               );
@@ -239,14 +241,14 @@ export const StudentInsightsPanel: React.FC<StudentInsightsPanelProps> = ({
                     y1={cy}
                     x2={ex}
                     y2={ey}
-                    stroke="rgba(255,255,255,0.12)"
+                    stroke={isDark ? 'rgba(255,255,255,0.12)' : '#D4D4CE'}
                     strokeWidth="1"
                   />
                   <text
                     x={lx}
                     y={ly + 4}
                     textAnchor="middle"
-                    fill="#D4D4D8"
+                    fill={isDark ? '#D4D4D8' : '#1E2238'}
                     fontSize="10"
                     fontWeight="bold"
                   >
@@ -258,8 +260,8 @@ export const StudentInsightsPanel: React.FC<StudentInsightsPanelProps> = ({
 
             <polygon
               points={radarPolygon}
-              fill="rgba(239, 68, 68, 0.28)"
-              stroke="#EF4444"
+              fill="rgba(99, 102, 241, 0.24)"
+              stroke="#6366F1"
               strokeWidth="2"
             />
           </svg>
@@ -268,19 +270,19 @@ export const StudentInsightsPanel: React.FC<StudentInsightsPanelProps> = ({
             {radarItems.map((item) => (
               <div key={item.section} className="space-y-1">
                 <div className="flex items-center justify-between text-xs">
-                  <span className="text-zinc-200 font-semibold">{item.shortLabel}</span>
-                  <span className="font-mono-tabular text-zinc-300">
+                  <span className="text-[#1E2238] dark:text-zinc-200 font-semibold">{item.shortLabel}</span>
+                  <span className="font-mono-tabular text-[#64748B] dark:text-zinc-300">
                     {item.totalCount > 0 ? `${item.accuracyPercent}% (${item.correctCount}/${item.totalCount})` : '—'}
                   </span>
                 </div>
-                <div className="w-full h-1.5 rounded-full bg-white/10 overflow-hidden">
+                <div className="w-full h-1.5 rounded-full bg-[#E5E5E2] dark:bg-white/10 overflow-hidden">
                   <div
                     className={`h-full rounded-full ${
                       item.accuracyPercent >= 85
-                        ? 'bg-emerald-400'
+                        ? 'bg-[#10B981]'
                         : item.accuracyPercent >= 70
-                          ? 'bg-amber-400'
-                          : 'bg-red-400'
+                          ? 'bg-[#F59E0B]'
+                          : 'bg-[#FF4F38]'
                     }`}
                     style={{ width: `${item.totalCount > 0 ? item.accuracyPercent : 0}%` }}
                   />

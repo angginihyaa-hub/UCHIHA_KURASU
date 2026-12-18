@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { api, ApiError } from '../lib/api';
 import { SECTION_LABELS, type PracticeQuestionItem } from '../types/jft';
+import { useAppTheme } from '../utils/theme';
 import { AudioPlayer } from './AudioPlayer';
 import { HighlightedJapaneseText } from './HighlightedJapaneseText';
 
@@ -43,6 +44,7 @@ export const PracticeHubView: React.FC<PracticeHubViewProps> = ({
   // Flashcard specific state
   const [flashSubMode, setFlashSubMode] = useState<'flip' | 'quiz'>('flip');
   const [flipped, setFlipped] = useState(false);
+  const { isDark } = useAppTheme();
   const [knownIds, setKnownIds] = useState<Record<string, boolean>>({});
   const [sprintSecondsLeft, setSprintSecondsLeft] = useState(300);
 
@@ -100,11 +102,11 @@ export const PracticeHubView: React.FC<PracticeHubViewProps> = ({
   return (
     <section className="space-y-5">
       {/* Mode Switcher Header */}
-      <div className="rounded-3xl dojo-card p-5 space-y-4">
+      <div className="bento-card p-5 space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <h2 className="text-lg font-extrabold text-white">Mode Belajar Ringan (Tanpa Beban Timer TO)</h2>
-            <p className="text-xs text-zinc-400 mt-1">
+            <h2 className="text-lg font-extrabold text-[#1E2238] dark:text-white">Mode Belajar Ringan (Tanpa Beban Timer TO)</h2>
+            <p className="text-xs text-[#64748B] dark:text-zinc-400 mt-1">
               Cocok untuk latihan santai dari HP 5–10 menit untuk menaikkan nilai sebelum mengulang TO penuh.
             </p>
           </div>
@@ -116,7 +118,7 @@ export const PracticeHubView: React.FC<PracticeHubViewProps> = ({
                 setStepFilter(e.target.value === 'all' ? 'all' : Number(e.target.value))
               }
               aria-label="Filter Step latihan"
-              className="min-h-[40px] px-3 py-1.5 rounded-xl bg-[#0B0D13] border border-white/15 text-xs text-zinc-200"
+              className="min-h-[40px] px-3 py-1.5 rounded-xl bg-white dark:bg-[#0B0D13] border border-[#E5E5E2] dark:border-white/15 text-xs text-[#1E2238] dark:text-zinc-200"
             >
               <option value="all">Semua Step Terbuka (1–{maxUnlockedStep})</option>
               {Array.from({ length: maxUnlockedStep }, (_, i) => i + 1).map((sn) => (
@@ -130,7 +132,7 @@ export const PracticeHubView: React.FC<PracticeHubViewProps> = ({
               type="button"
               onClick={() => void loadItems(mode, stepFilter)}
               disabled={loading}
-              className="min-h-[40px] px-3.5 py-1.5 rounded-xl border border-white/15 hover:bg-white/10 text-xs font-semibold text-zinc-200 inline-flex items-center gap-1.5"
+              className="min-h-[40px] px-3.5 py-1.5 rounded-xl bg-white dark:bg-white/10 border border-[#E5E5E2] dark:border-white/15 hover:bg-[#FAFAF9] dark:hover:bg-white/15 text-xs font-semibold text-[#1E2238] dark:text-zinc-200 inline-flex items-center gap-1.5"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
               <span>Muat Ulang</span>
@@ -144,14 +146,14 @@ export const PracticeHubView: React.FC<PracticeHubViewProps> = ({
             onClick={() => setMode('wrong')}
             className={`p-4 rounded-2xl border text-left transition-all flex items-start gap-3 ${
               mode === 'wrong'
-                ? 'bg-gradient-to-br from-[#2B151B] to-[#141722] border-red-500/60 text-white shadow-[0_8px_24px_-12px_rgba(220,38,38,0.45)]'
-                : 'dojo-subcard text-zinc-300 hover:bg-white/[0.04]'
+                ? 'bg-[#FFF1F2] dark:bg-red-500/15 border-[#FF4F38]/60 text-[#1E2238] dark:text-white'
+                : 'bg-[#FAFAF9] dark:bg-white/[0.04] border-[#E5E5E2] dark:border-white/10 text-[#64748B] dark:text-zinc-300 hover:bg-white dark:hover:bg-white/[0.08]'
             }`}
           >
-            <RotateCcw className="w-5 h-5 text-red-400 shrink-0 mt-0.5" />
+            <RotateCcw className="w-5 h-5 text-[#FF4F38] shrink-0 mt-0.5" />
             <div>
-              <div className="text-sm font-bold">Latihan Soal yang Pernah Salah</div>
-              <div className="text-xs text-zinc-400 mt-0.5">
+              <div className="text-sm font-bold text-[#1E2238] dark:text-white">Latihan Soal yang Pernah Salah</div>
+              <div className="text-xs text-[#64748B] dark:text-zinc-400 mt-0.5">
                 Fokus mengulang soal yang masih keliru di riwayat TO Anda beserta pembahasannya.
               </div>
             </div>
@@ -162,14 +164,14 @@ export const PracticeHubView: React.FC<PracticeHubViewProps> = ({
             onClick={() => setMode('flashcards')}
             className={`p-4 rounded-2xl border text-left transition-all flex items-start gap-3 ${
               mode === 'flashcards'
-                ? 'bg-gradient-to-br from-[#2B151B] to-[#141722] border-red-500/60 text-white shadow-[0_8px_24px_-12px_rgba(220,38,38,0.45)]'
-                : 'dojo-subcard text-zinc-300 hover:bg-white/[0.04]'
+                ? 'bg-[#EEF2FF] dark:bg-[#6366F1]/20 border-[#6366F1] text-[#1E2238] dark:text-white'
+                : 'bg-[#FAFAF9] dark:bg-white/[0.04] border-[#E5E5E2] dark:border-white/10 text-[#64748B] dark:text-zinc-300 hover:bg-white dark:hover:bg-white/[0.08]'
             }`}
           >
-            <Zap className="w-5 h-5 text-amber-400 shrink-0 mt-0.5" />
+            <Zap className="w-5 h-5 text-[#F59E0B] shrink-0 mt-0.5" />
             <div>
-              <div className="text-sm font-bold">Flashcard &amp; Kuis Kilat 5 Menit</div>
-              <div className="text-xs text-zinc-400 mt-0.5">
+              <div className="text-sm font-bold text-[#1E2238] dark:text-white">Flashcard &amp; Kuis Kilat 5 Menit</div>
+              <div className="text-xs text-[#64748B] dark:text-zinc-400 mt-0.5">
                 12 kartu kosakata, kanji, dan ekspresi acak untuk pemanasan cepat dari HP.
               </div>
             </div>
@@ -177,7 +179,7 @@ export const PracticeHubView: React.FC<PracticeHubViewProps> = ({
         </div>
 
         {mode === 'flashcards' && (
-          <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-white/10">
+          <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-[#E5E5E2] dark:border-white/10">
             <div className="flex items-center gap-2">
               <button
                 type="button"
@@ -187,8 +189,8 @@ export const PracticeHubView: React.FC<PracticeHubViewProps> = ({
                 }}
                 className={`min-h-[38px] px-3.5 py-1.5 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 transition-all ${
                   flashSubMode === 'flip'
-                    ? 'dojo-btn-primary text-white'
-                    : 'dojo-subcard text-zinc-300'
+                    ? 'bg-[#1E2238] dark:bg-[#6366F1] text-white'
+                    : 'bg-[#FAFAF9] dark:bg-white/[0.04] border border-[#E5E5E2] dark:border-white/10 text-[#64748B] dark:text-zinc-300'
                 }`}
               >
                 <Layers className="w-3.5 h-3.5" />
@@ -202,8 +204,8 @@ export const PracticeHubView: React.FC<PracticeHubViewProps> = ({
                 }}
                 className={`min-h-[38px] px-3.5 py-1.5 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 transition-all ${
                   flashSubMode === 'quiz'
-                    ? 'dojo-btn-primary text-white'
-                    : 'dojo-subcard text-zinc-300'
+                    ? 'bg-[#1E2238] dark:bg-[#6366F1] text-white'
+                    : 'bg-[#FAFAF9] dark:bg-white/[0.04] border border-[#E5E5E2] dark:border-white/10 text-[#64748B] dark:text-zinc-300'
                 }`}
               >
                 <Clock className="w-3.5 h-3.5" />
@@ -212,11 +214,11 @@ export const PracticeHubView: React.FC<PracticeHubViewProps> = ({
             </div>
 
             {flashSubMode === 'quiz' ? (
-              <span className="text-xs font-mono-tabular text-amber-300 font-bold">
+              <span className="text-xs font-mono-tabular text-[#B45309] dark:text-amber-300 font-bold">
                 Sisa Sprint: {formatMmSs(sprintSecondsLeft)} · Skor: {correctCount}/{items.length}
               </span>
             ) : (
-              <span className="text-xs font-mono-tabular text-emerald-300 font-semibold">
+              <span className="text-xs font-mono-tabular text-[#059669] dark:text-emerald-300 font-semibold">
                 Sudah Hafal: {knownCount} / {items.length} kartu
               </span>
             )}
@@ -225,24 +227,24 @@ export const PracticeHubView: React.FC<PracticeHubViewProps> = ({
       </div>
 
       {error && (
-        <div className="p-4 rounded-xl bg-red-950/60 border border-red-500/40 text-sm text-red-200">
+        <div className="p-4 rounded-xl bg-[#FEF2F2] dark:bg-red-950/60 border border-[#FECACA] dark:border-red-500/40 text-sm text-[#991B1B] dark:text-red-200">
           {error}
         </div>
       )}
 
       {loading ? (
-        <div className="rounded-3xl dojo-card p-10 text-center text-sm text-zinc-400">
+        <div className="bento-card p-10 text-center text-sm text-[#64748B] dark:text-zinc-400">
           Memuat soal latihan ringan...
         </div>
       ) : items.length === 0 ? (
-        <div className="rounded-3xl dojo-card p-8 text-center space-y-2">
-          <Sparkles className="w-8 h-8 text-emerald-400 mx-auto" />
-          <p className="text-base font-bold text-white">
+        <div className="bento-card p-8 text-center space-y-2">
+          <Sparkles className="w-8 h-8 text-[#10B981] mx-auto" />
+          <p className="text-base font-bold text-[#1E2238] dark:text-white">
             {mode === 'wrong'
               ? 'Belum ada soal salah pada filter ini!'
               : 'Belum ada kartu kosakata tersedia untuk Step ini.'}
           </p>
-          <p className="text-xs text-zinc-400 max-w-md mx-auto">
+          <p className="text-xs text-[#64748B] dark:text-zinc-400 max-w-md mx-auto">
             {mode === 'wrong'
               ? 'Anda belum mengerjakan simulasi atau seluruh soal yang pernah salah sudah dijawab benar pada percobaan terbaru. Coba mode Flashcard & Kuis Kilat 5 Menit!'
               : 'Pilih filter Semua Step Terbuka untuk berlatih acak.'}
@@ -250,16 +252,16 @@ export const PracticeHubView: React.FC<PracticeHubViewProps> = ({
         </div>
       ) : mode === 'flashcards' && flashSubMode === 'flip' && currentItem ? (
         /* Interactive Flip Flashcard UI */
-        <div className="rounded-3xl dojo-card p-5 sm:p-7 space-y-5">
-          <div className="flex items-center justify-between text-xs text-zinc-400">
-            <span className="font-semibold text-zinc-200">
+        <div className="bento-card p-5 sm:p-7 space-y-5">
+          <div className="flex items-center justify-between text-xs text-[#64748B] dark:text-zinc-400">
+            <span className="font-semibold text-[#1E2238] dark:text-zinc-200">
               Kartu {index + 1} / {items.length} · Step {currentItem.stepNumber} (
               {SECTION_LABELS[currentItem.section]?.short})
             </span>
             <button
               type="button"
               onClick={() => setFlipped((f) => !f)}
-              className="text-amber-300 hover:text-amber-200 font-semibold"
+              className="text-[#6366F1] dark:text-amber-300 font-semibold"
             >
               {flipped ? 'Tutup Jawaban' : 'Ketuk Kartu untuk Balik'}
             </button>
@@ -277,8 +279,8 @@ export const PracticeHubView: React.FC<PracticeHubViewProps> = ({
             }}
             className={`cursor-pointer rounded-2xl border p-6 sm:p-8 min-h-[240px] flex flex-col justify-center transition-colors ${
               flipped
-                ? 'bg-[#17221E] border-emerald-500/40'
-                : 'bg-white text-zinc-900 border-zinc-200 hover:border-red-400'
+                ? 'bg-[#ECFDF5] dark:bg-[#17221E] border-[#10B981]/50'
+                : 'bg-[#FAFAF9] dark:bg-[#1A1F2E] text-[#1E2238] dark:text-white border-[#E5E5E2] dark:border-white/12 hover:border-[#6366F1]'
             }`}
           >
             {!flipped ? (
@@ -290,26 +292,27 @@ export const PracticeHubView: React.FC<PracticeHubViewProps> = ({
                     className="max-h-48 mx-auto rounded-lg object-contain"
                   />
                 )}
-                <p className="font-jp text-xl sm:text-2xl font-semibold text-center whitespace-pre-line leading-relaxed">
+                <p className="font-jp text-xl sm:text-2xl font-semibold text-center whitespace-pre-line leading-relaxed text-[#1E2238] dark:text-white">
                   <HighlightedJapaneseText
                     text={currentItem.promptJp}
                     highlightTargets={currentItem.highlightTargets}
+                    darkSurface={isDark}
                   />
                 </p>
-                <p className="text-xs text-center text-zinc-500 pt-2">
+                <p className="text-xs text-center text-[#64748B] dark:text-zinc-400 pt-2">
                   Coba tebak artinya/jawabannya dulu, lalu ketuk kartu ini untuk membalik.
                 </p>
               </div>
             ) : (
               <div className="space-y-4 text-center">
-                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 text-xs font-bold">
+                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#D1FAE5] dark:bg-emerald-500/20 text-[#059669] dark:text-emerald-300 text-xs font-bold">
                   <CheckCircle2 className="w-3.5 h-3.5" />
                   Jawaban Tepat ({OPTION_KEYS[currentItem.correctIndex]})
                 </div>
-                <div className="font-jp text-2xl sm:text-3xl font-bold text-white">
+                <div className="font-jp text-2xl sm:text-3xl font-bold text-[#1E2238] dark:text-white">
                   {currentItem.options[currentItem.correctIndex]}
                 </div>
-                <p className="text-sm text-zinc-200 max-w-xl mx-auto leading-relaxed">
+                <p className="text-sm text-[#334155] dark:text-zinc-200 max-w-xl mx-auto leading-relaxed">
                   {currentItem.explanation}
                 </p>
               </div>
@@ -324,7 +327,7 @@ export const PracticeHubView: React.FC<PracticeHubViewProps> = ({
                 setIndex((i) => Math.max(0, i - 1));
                 setFlipped(false);
               }}
-              className="min-h-[44px] px-4 py-2 rounded-xl border border-white/15 text-xs font-semibold text-zinc-200 disabled:opacity-40 inline-flex items-center gap-1.5"
+              className="min-h-[44px] px-4 py-2 rounded-xl bg-white dark:bg-[#1A1F2E] border border-[#E5E5E2] dark:border-white/15 text-xs font-semibold text-[#1E2238] dark:text-zinc-200 disabled:opacity-40 inline-flex items-center gap-1.5"
             >
               <ArrowLeft className="w-4 h-4" />
               <span>Sebelumnya</span>
@@ -340,7 +343,7 @@ export const PracticeHubView: React.FC<PracticeHubViewProps> = ({
                     setFlipped(false);
                   }
                 }}
-                className="min-h-[44px] px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold inline-flex items-center gap-1.5"
+                className="min-h-[44px] px-4 py-2 rounded-xl bg-[#10B981] hover:bg-[#059669] text-white text-xs font-semibold inline-flex items-center gap-1.5"
               >
                 <CheckCircle2 className="w-4 h-4" />
                 <span>Sudah Hafal</span>
@@ -352,7 +355,7 @@ export const PracticeHubView: React.FC<PracticeHubViewProps> = ({
                   setIndex((i) => Math.min(items.length - 1, i + 1));
                   setFlipped(false);
                 }}
-                className="min-h-[44px] px-4 py-2 rounded-xl dojo-btn-primary text-white text-xs font-semibold disabled:opacity-40 inline-flex items-center gap-1.5"
+                className="min-h-[44px] px-4 py-2 rounded-xl bento-cta text-xs font-semibold disabled:opacity-40 inline-flex items-center gap-1.5"
               >
                 <span>Berikutnya</span>
                 <ArrowRight className="w-4 h-4" />
@@ -362,13 +365,13 @@ export const PracticeHubView: React.FC<PracticeHubViewProps> = ({
         </div>
       ) : currentItem ? (
         /* Interactive Drill / Quick Quiz UI (used for Wrong Question Practice & Flashcard Sprint Quiz) */
-        <div className="rounded-2xl bg-white text-zinc-900 border border-zinc-200 overflow-hidden shadow-lg">
-          <div className="px-5 py-3.5 bg-[#FAF9F7] border-b border-zinc-200 flex flex-wrap items-center justify-between gap-2 text-xs">
-            <span className="font-bold text-[#991B1B] font-mono-tabular">
+        <div className="bento-card overflow-hidden">
+          <div className="px-5 py-3.5 bg-[#FAFAF9] dark:bg-[#1A1F2E] border-b border-[#E5E5E2] dark:border-white/10 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <span className="font-bold text-[#6366F1] dark:text-indigo-300 font-mono-tabular">
               Soal {index + 1} / {items.length} · Step {currentItem.stepNumber} (
               {SECTION_LABELS[currentItem.section]?.jp})
             </span>
-            <span className="font-semibold text-zinc-600 font-mono-tabular">
+            <span className="font-semibold text-[#64748B] dark:text-zinc-300 font-mono-tabular">
               Benar: {correctCount} / {answeredCount} terjawab
             </span>
           </div>
@@ -392,21 +395,22 @@ export const PracticeHubView: React.FC<PracticeHubViewProps> = ({
               <img
                 src={currentItem.imageUrl}
                 alt={`Gambar soal ${index + 1}`}
-                className="w-full max-h-[340px] object-contain rounded-xl border border-zinc-200 bg-zinc-50"
+                className="w-full max-h-[340px] object-contain rounded-xl border border-[#E5E5E2] dark:border-white/12 bg-[#FAFAF9] dark:bg-[#0B0D13]"
               />
             )}
 
-            <p className="font-jp text-lg sm:text-xl font-medium text-zinc-900 whitespace-pre-line leading-relaxed">
+            <p className="font-jp text-lg sm:text-xl font-medium text-[#1E2238] dark:text-white whitespace-pre-line leading-relaxed">
               <HighlightedJapaneseText
                 text={currentItem.promptJp}
                 highlightTargets={currentItem.highlightTargets}
+                darkSurface={isDark}
               />
             </p>
 
             {mode === 'wrong' &&
               typeof currentItem.lastSelectedIndex === 'number' &&
               !hasAnsweredCurrent && (
-                <p className="text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2">
+                <p className="text-xs text-[#B45309] dark:text-amber-200 bg-[#FFFBEB] dark:bg-amber-500/15 border border-[#FCD34D] dark:border-amber-400/35 rounded-xl px-3 py-2">
                   Catatan: Sebelumnya Anda memilih opsi{' '}
                   <strong>{OPTION_KEYS[currentItem.lastSelectedIndex]}</strong>. Coba pilih jawaban yang paling tepat sekarang.
                 </p>
@@ -419,14 +423,18 @@ export const PracticeHubView: React.FC<PracticeHubViewProps> = ({
                 const isSelected = currentSelected === optIdx;
                 const isRightOption = currentItem.correctIndex === optIdx;
 
-                let cardStyle = 'border-zinc-300 bg-white hover:bg-zinc-50';
+                let cardStyle =
+                  'border-[#E5E5E2] dark:border-white/12 bg-white dark:bg-[#1A1F2E] hover:bg-[#FAFAF9] dark:hover:bg-white/[0.08] text-[#1E2238] dark:text-zinc-100';
                 if (hasAnsweredCurrent) {
                   if (isRightOption) {
-                    cardStyle = 'border-emerald-500 bg-emerald-50 text-emerald-950';
+                    cardStyle =
+                      'border-[#10B981] bg-[#ECFDF5] dark:bg-emerald-500/15 text-[#065F46] dark:text-emerald-200';
                   } else if (isSelected) {
-                    cardStyle = 'border-red-500 bg-red-50 text-red-950';
+                    cardStyle =
+                      'border-[#FF4F38] bg-[#FEF2F2] dark:bg-red-500/15 text-[#991B1B] dark:text-red-200';
                   } else {
-                    cardStyle = 'border-zinc-200 bg-zinc-50 opacity-70';
+                    cardStyle =
+                      'border-[#E5E5E2] dark:border-white/10 bg-[#FAFAF9] dark:bg-white/[0.03] opacity-65 text-[#64748B] dark:text-zinc-400';
                   }
                 }
 
@@ -438,9 +446,9 @@ export const PracticeHubView: React.FC<PracticeHubViewProps> = ({
                     onClick={() =>
                       setSelectedAnswers((prev) => ({ ...prev, [currentItem.id]: optIdx }))
                     }
-                    className={`w-full p-3.5 rounded-xl border text-left flex items-center gap-3 transition-colors ${cardStyle}`}
+                    className={`w-full p-3.5 rounded-2xl border text-left flex items-center gap-3 transition-colors ${cardStyle}`}
                   >
-                    <span className="w-8 h-8 rounded-lg bg-zinc-100 border border-zinc-300 font-bold text-xs flex items-center justify-center shrink-0">
+                    <span className="w-8 h-8 rounded-full bg-[#F5F5F4] dark:bg-white/10 border border-[#E5E5E2] dark:border-white/15 font-bold text-xs font-mono-tabular flex items-center justify-center shrink-0">
                       {key}
                     </span>
                     <div className="flex-1 space-y-1">
@@ -448,16 +456,16 @@ export const PracticeHubView: React.FC<PracticeHubViewProps> = ({
                         <img
                           src={optImg}
                           alt={`Opsi ${key}`}
-                          className="max-h-28 rounded-lg object-contain border border-zinc-200 bg-white"
+                          className="max-h-28 rounded-lg object-contain border border-[#E5E5E2] dark:border-white/10 bg-white"
                         />
                       )}
                       {opt && <div className="font-jp text-sm sm:text-base">{opt}</div>}
                     </div>
                     {hasAnsweredCurrent && isRightOption && (
-                      <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0" />
+                      <CheckCircle2 className="w-5 h-5 text-[#10B981] shrink-0" />
                     )}
                     {hasAnsweredCurrent && isSelected && !isRightOption && (
-                      <XCircle className="w-5 h-5 text-red-600 shrink-0" />
+                      <XCircle className="w-5 h-5 text-[#FF4F38] shrink-0" />
                     )}
                   </button>
                 );
@@ -466,10 +474,10 @@ export const PracticeHubView: React.FC<PracticeHubViewProps> = ({
 
             {hasAnsweredCurrent && (
               <div
-                className={`p-4 rounded-xl border text-sm space-y-1.5 ${
+                className={`p-4 rounded-2xl border text-sm space-y-1.5 ${
                   currentSelected === currentItem.correctIndex
-                    ? 'bg-emerald-50 border-emerald-200 text-emerald-950'
-                    : 'bg-amber-50 border-amber-200 text-amber-950'
+                    ? 'bg-[#ECFDF5] dark:bg-emerald-500/15 border-[#A7F3D0] dark:border-emerald-500/35 text-[#065F46] dark:text-emerald-200'
+                    : 'bg-[#FFFBEB] dark:bg-amber-500/15 border-[#FCD34D] dark:border-amber-400/35 text-[#92400E] dark:text-amber-200'
                 }`}
               >
                 <div className="font-bold flex items-center gap-1.5">
@@ -480,12 +488,12 @@ export const PracticeHubView: React.FC<PracticeHubViewProps> = ({
               </div>
             )}
 
-            <div className="pt-3 border-t border-zinc-200 flex items-center justify-between">
+            <div className="pt-3 border-t border-[#E5E5E2] dark:border-white/10 flex items-center justify-between">
               <button
                 type="button"
                 disabled={index === 0}
                 onClick={() => setIndex((i) => Math.max(0, i - 1))}
-                className="min-h-[44px] px-4 py-2 rounded-xl border border-zinc-300 text-xs font-semibold text-zinc-700 disabled:opacity-40 inline-flex items-center gap-1.5"
+                className="min-h-[44px] px-4 py-2 rounded-xl bg-white dark:bg-[#1A1F2E] border border-[#E5E5E2] dark:border-white/15 text-xs font-semibold text-[#1E2238] dark:text-zinc-200 disabled:opacity-40 inline-flex items-center gap-1.5"
               >
                 <ArrowLeft className="w-4 h-4" />
                 <span>Sebelumnya</span>
@@ -495,7 +503,7 @@ export const PracticeHubView: React.FC<PracticeHubViewProps> = ({
                 type="button"
                 disabled={index + 1 >= items.length}
                 onClick={() => setIndex((i) => Math.min(items.length - 1, i + 1))}
-                className="min-h-[44px] px-5 py-2 rounded-xl dojo-btn-primary text-white text-xs font-semibold disabled:opacity-40 inline-flex items-center gap-1.5"
+                className="min-h-[44px] px-5 py-2 rounded-xl bento-cta text-xs font-semibold disabled:opacity-40 inline-flex items-center gap-1.5"
               >
                 <span>Soal Berikutnya</span>
                 <ArrowRight className="w-4 h-4" />

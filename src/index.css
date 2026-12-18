@@ -1,34 +1,101 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --color-canvas: #FAFAF9;
+  --color-surface: #FFFFFF;
+  --color-surface-muted: #F5F5F4;
+  --color-hairline: #E5E5E2;
+  --color-ink: #1E2238;
+  --color-ink-muted: #64748B;
+  --color-accent-coral: #FF4F38;
+  --color-accent-navy: #1E2238;
+  --color-accent-indigo: #6366F1;
+  --color-accent-emerald: #10B981;
+  --color-accent-amber: #F59E0B;
+
+  --radius-bento: 20px;
+
+  --font-sans: "Plus Jakarta Sans", "Noto Sans JP", system-ui, -apple-system, sans-serif;
+  --font-jp: "Noto Sans JP", "Plus Jakarta Sans", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
 
 @layer base {
-  :root {
+  :root,
+  :root[data-theme="light"] {
     --font-sans: "Plus Jakarta Sans", "Noto Sans JP", system-ui, -apple-system, sans-serif;
     --font-jp: "Noto Sans JP", "Plus Jakarta Sans", sans-serif;
     --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+    --bento-bg: #FAFAF9;
+    --bento-card: #FFFFFF;
+    --bento-subtle: #F5F5F4;
+    --bento-border: #E5E5E2;
+    --bento-border-hover: #D4D4CE;
+    --bento-header-bg: rgba(250, 250, 249, 0.9);
+    --bento-nav-bg: rgba(255, 255, 255, 0.96);
+    --bento-radius: 20px;
+    --bento-ink: #1E2238;
+    --bento-muted: #64748B;
+    --bento-cta: #FF4F38;
+    --bento-navy: #1E2238;
+    --bento-indigo: #6366F1;
+    --bento-success: #10B981;
+    --bento-amber: #F59E0B;
+  }
+
+  :root[data-theme="dark"] {
+    --bento-bg: #0B0D13;
+    --bento-card: #131722;
+    --bento-subtle: #1A1F2E;
+    --bento-border: rgba(255, 255, 255, 0.11);
+    --bento-border-hover: rgba(255, 255, 255, 0.22);
+    --bento-header-bg: rgba(11, 13, 19, 0.88);
+    --bento-nav-bg: rgba(19, 23, 34, 0.95);
+    --bento-ink: #F3F4F6;
+    --bento-muted: #94A3B8;
   }
 
   html {
     font-family: var(--font-sans);
     -webkit-tap-highlight-color: transparent;
     scroll-behavior: smooth;
-    color-scheme: dark;
+    color-scheme: light;
   }
 
   body {
-    background-color: #0B0D13;
-    background-image:
-      radial-gradient(ellipse 80% 50% at 15% -10%, rgba(185, 28, 28, 0.16), transparent 65%),
-      radial-gradient(ellipse 65% 45% at 88% 12%, rgba(59, 130, 246, 0.08), transparent 60%),
-      radial-gradient(ellipse 70% 50% at 50% 105%, rgba(245, 158, 11, 0.06), transparent 65%);
-    background-attachment: fixed;
-    color: #F3F4F6;
+    background-color: var(--bento-bg);
+    color: var(--bento-ink);
     min-height: 100dvh;
     overflow-x: hidden;
+  }
+
+  ruby {
+    font-family: var(--font-jp);
+    line-height: 2.15;
+    ruby-align: center;
+  }
+
+  rt {
+    font-family: var(--font-jp);
+    font-size: 0.6em;
+    line-height: 1.2;
+    font-weight: 500;
+    color: var(--bento-muted);
+    user-select: none;
   }
 }
 
 .font-jp {
   font-family: var(--font-jp);
+  line-height: 1.75;
+}
+
+.font-jp:has(ruby),
+.font-jp-ruby {
+  font-family: var(--font-jp);
+  line-height: 2.15;
 }
 
 .font-mono-tabular {
@@ -36,10 +103,99 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Neo-Dojo Glass Surfaces */
+/* Anti-Gravity Clean Bento Grid Surfaces */
+.bento-shell {
+  min-height: 100dvh;
+  position: relative;
+  background-color: var(--bento-bg);
+  color: var(--bento-ink);
+}
+
+.bento-header {
+  background: var(--bento-header-bg);
+  border-bottom: 1px solid var(--bento-border);
+  backdrop-filter: blur(8px);
+}
+
+.bento-sticky-bar {
+  background: var(--bento-nav-bg);
+  border-top: 1px solid var(--bento-border);
+  backdrop-filter: blur(10px);
+}
+
+.bento-card {
+  background-color: var(--bento-card);
+  border: 1px solid var(--bento-border);
+  border-radius: var(--bento-radius);
+  box-shadow: 0 2px 10px -4px rgba(30, 34, 56, 0.06), 0 1px 3px 0 rgba(30, 34, 56, 0.03);
+}
+
+:root[data-theme="dark"] .bento-card {
+  box-shadow: 0 16px 36px -20px rgba(0, 0, 0, 0.75);
+}
+
+.bento-card-interactive {
+  background-color: var(--bento-card);
+  border: 1px solid var(--bento-border);
+  border-radius: var(--bento-radius);
+  box-shadow: 0 2px 10px -4px rgba(30, 34, 56, 0.06), 0 1px 3px 0 rgba(30, 34, 56, 0.03);
+  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+}
+
+.bento-card-interactive:hover {
+  transform: translateY(-2px);
+  border-color: var(--bento-border-hover);
+  box-shadow: 0 12px 24px -12px rgba(30, 34, 56, 0.12), 0 2px 6px -1px rgba(30, 34, 56, 0.04);
+}
+
+:root[data-theme="dark"] .bento-card-interactive:hover {
+  box-shadow: 0 18px 36px -18px rgba(0, 0, 0, 0.8);
+}
+
+.bento-card-navy {
+  background: linear-gradient(155deg, #252A44 0%, #1E2238 65%, #171A2D 100%);
+  border: 1px solid #2D3354;
+  border-radius: var(--bento-radius);
+  color: #FFFFFF;
+  box-shadow: 0 12px 28px -14px rgba(30, 34, 56, 0.45);
+}
+
+.bento-cta {
+  background-color: var(--bento-cta);
+  color: #FFFFFF;
+  box-shadow: 0 8px 18px -6px rgba(255, 79, 56, 0.48);
+  transition: transform 0.16s ease, box-shadow 0.18s ease, background-color 0.18s ease;
+}
+
+.bento-cta:hover:not(:disabled) {
+  background-color: #F0422B;
+  box-shadow: 0 12px 22px -6px rgba(255, 79, 56, 0.56);
+}
+
+.bento-cta:active:not(:disabled) {
+  transform: scale(0.985);
+}
+
+.bento-bottom-nav {
+  background: var(--bento-nav-bg);
+  border: 1px solid var(--bento-border);
+  box-shadow: 0 12px 32px -10px rgba(30, 34, 56, 0.14);
+}
+
+:root[data-theme="dark"] .bento-bottom-nav {
+  box-shadow: 0 16px 36px -12px rgba(0, 0, 0, 0.75);
+}
+
+/* Neo-Dojo Glass Surfaces (kept for Login, CBT Exam, Evaluation & Admin views) */
 .dojo-shell {
   min-height: 100dvh;
   position: relative;
+  background-color: #0B0D13;
+  background-image:
+    radial-gradient(ellipse 80% 50% at 15% -10%, rgba(185, 28, 28, 0.16), transparent 65%),
+    radial-gradient(ellipse 65% 45% at 88% 12%, rgba(59, 130, 246, 0.08), transparent 60%),
+    radial-gradient(ellipse 70% 50% at 50% 105%, rgba(245, 158, 11, 0.06), transparent 65%);
+  color: #F3F4F6;
 }
 
 .dojo-grid-bg {

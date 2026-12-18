@@ -2,18 +2,22 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   AlertTriangle,
   ArrowLeft,
+  Bookmark,
   ChevronLeft,
   ChevronRight,
   Clock,
   Flag,
   Grid,
+  Moon,
   RotateCcw,
   Send,
+  Sun,
   X,
   ZoomIn,
 } from 'lucide-react';
 import { api, ApiError, type ExamStartResponse } from '../lib/api';
 import { SECTION_LABELS, type ExamAttempt } from '../types/jft';
+import { useAppTheme } from '../utils/theme';
 import { AudioPlayer } from './AudioPlayer';
 import { HighlightedJapaneseText } from './HighlightedJapaneseText';
 
@@ -138,6 +142,7 @@ export const CbtExamView: React.FC<CbtExamViewProps> = ({
   const [showMobileNav, setShowMobileNav] = useState(false);
   const [zoomImageUrl, setZoomImageUrl] = useState<string | null>(null);
   const [syncError, setSyncError] = useState<string | null>(null);
+  const { isDark, toggleTheme } = useAppTheme();
 
   const hasAutoSubmittedRef = useRef(false);
   const submittingRef = useRef(false);
@@ -415,15 +420,17 @@ export const CbtExamView: React.FC<CbtExamViewProps> = ({
 
   if (!currentQuestion) {
     return (
-      <div className="min-h-dvh bg-[#141519] text-white flex flex-col items-center justify-center p-6">
-        <p className="text-sm text-zinc-300 mb-4">Soal tidak tersedia.</p>
-        <button
-          type="button"
-          onClick={onExitToDashboard}
-          className="px-4 py-2 rounded-lg bg-[#B91C1C] text-white text-sm font-semibold"
-        >
-          Kembali ke Dashboard
-        </button>
+      <div className="bento-shell flex flex-col items-center justify-center p-6">
+        <div className="bento-card p-6 text-center space-y-4 max-w-xs w-full">
+          <p className="text-sm text-[#64748B] dark:text-zinc-400">Soal tidak tersedia.</p>
+          <button
+            type="button"
+            onClick={onExitToDashboard}
+            className="bento-cta w-full min-h-[42px] px-4 py-2 rounded-xl text-sm font-semibold"
+          >
+            Kembali ke Dashboard
+          </button>
+        </div>
       </div>
     );
   }
@@ -436,111 +443,149 @@ export const CbtExamView: React.FC<CbtExamViewProps> = ({
     questions.length > 0 ? Math.min(100, Math.round((answeredCount / questions.length) * 100)) : 0;
 
   return (
-    <div className="dojo-shell dojo-grid-bg text-[#F3F4F6] flex flex-col">
-      {/* Compact Sticky Top CBT Bar + Live Progress Line */}
-      <header className="sticky top-0 z-30 dojo-header">
-        <div className="max-w-7xl mx-auto px-3 sm:px-6 h-14 flex items-center justify-between gap-2 sm:gap-4">
-          <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+    <div className="bento-shell flex flex-col min-h-dvh">
+      {/* Sticky Distraction-Free CBT Top Bar */}
+      <header className="sticky top-0 z-30 bento-header">
+        <div className="max-w-6xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2 sm:gap-4">
+          {/* Exit Control + Title */}
+          <div className="flex items-center gap-2.5 min-w-0">
             <button
               type="button"
               onClick={handleSaveAndExit}
               disabled={savingExit || submitting}
               title="Simpan progres dan kembali ke Dashboard"
-              className="min-h-[38px] px-2.5 sm:px-3 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] border border-white/15 text-zinc-200 text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap shrink-0 disabled:opacity-50"
+              aria-label="Simpan dan keluar ke Dashboard"
+              className="w-9 h-9 sm:w-auto sm:px-3 rounded-xl bg-white dark:bg-[#1A1F2E] hover:bg-[#F5F5F4] dark:hover:bg-white/10 border border-[#E5E5E2] dark:border-white/12 text-[#1E2238] dark:text-white text-xs font-bold inline-flex items-center justify-center gap-1.5 shrink-0 disabled:opacity-50 transition-colors"
             >
-              <ArrowLeft className="w-3.5 h-3.5" />
+              <ArrowLeft className="w-4 h-4" />
               <span className="hidden sm:inline">{savingExit ? 'Menyimpan...' : 'Simpan & Keluar'}</span>
-              <span className="sm:hidden">{savingExit ? '...' : 'Simpan'}</span>
             </button>
-            <span className="hidden md:inline-flex items-center gap-2 text-xs text-zinc-300 truncate">
-              <span className="px-2 py-0.5 rounded-md bg-red-500/15 border border-red-400/25 text-red-300 font-bold font-mono-tabular">
-                STEP {examSession.step.stepNumber}
-              </span>
-              <span className="truncate">{studentName}</span>
-            </span>
+
+            <div className="min-w-0 leading-tight">
+              <div className="text-xs sm:text-sm font-extrabold text-[#1E2238] dark:text-white tracking-tight truncate">
+                TO UCHIHA · CBT SIMULASI
+              </div>
+              <div className="text-[11px] text-[#64748B] dark:text-zinc-400 truncate font-mono-tabular">
+                STEP {examSession.step.stepNumber} · {studentName}
+              </div>
+            </div>
           </div>
 
-          {/* Prominent Countdown Timer */}
-          <div
-            className={`px-3 sm:px-4 py-1.5 rounded-xl border flex items-center gap-1.5 sm:gap-2 font-mono-tabular text-sm sm:text-base font-extrabold shrink-0 transition-colors ${
-              isLowTime
-                ? 'bg-red-950/90 border-red-500 text-red-200 animate-pulse shadow-[0_0_20px_-4px_rgba(239,68,68,0.65)]'
-                : 'bg-[#0B0D13]/90 border-white/15 text-white'
-            }`}
-          >
-            <Clock className="w-4 h-4 text-red-400" />
-            <span>{formatCountdown(remainingSeconds)}</span>
-          </div>
+          {/* Timer + Question Counter + Flag Toggle + Theme Toggle + Finish */}
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+            {/* JetBrains Mono Countdown Timer */}
+            <div
+              className={`px-2.5 sm:px-3 py-1.5 rounded-full border flex items-center gap-1.5 font-mono-tabular text-xs sm:text-sm font-extrabold transition-colors ${
+                isLowTime
+                  ? 'bg-[#FEF2F2] dark:bg-red-950/80 border-[#FF4F38] text-[#FF4F38] dark:text-red-300 animate-pulse'
+                  : 'bg-[#EEF2FF] dark:bg-[#6366F1]/20 border-[#E0E7FF] dark:border-[#6366F1]/35 text-[#1E2238] dark:text-white'
+              }`}
+            >
+              <Clock className={`w-3.5 h-3.5 ${isLowTime ? 'text-[#FF4F38]' : 'text-[#6366F1] dark:text-indigo-300'}`} />
+              <span>{formatCountdown(remainingSeconds)}</span>
+            </div>
 
-          <div className="flex items-center gap-2 shrink-0">
+            {/* Question Counter & Mobile Grid Drawer Trigger */}
             <button
               type="button"
               onClick={() => setShowMobileNav(true)}
-              className="lg:hidden min-h-[40px] px-2.5 rounded-xl bg-white/[0.05] border border-white/15 text-xs font-semibold text-zinc-200 flex items-center gap-1.5"
+              aria-label="Lihat daftar nomor soal"
+              className="lg:hidden min-h-[36px] px-2.5 rounded-xl bg-white dark:bg-[#1A1F2E] border border-[#E5E5E2] dark:border-white/12 text-xs font-bold text-[#1E2238] dark:text-white inline-flex items-center gap-1 font-mono-tabular"
             >
-              <Grid className="w-4 h-4" />
-              <span className="font-mono-tabular">
+              <Grid className="w-3.5 h-3.5 text-[#6366F1] dark:text-indigo-300" />
+              <span>
                 {currentIndex + 1}/{questions.length}
               </span>
             </button>
+
+            <span className="hidden lg:inline-flex items-center px-3 py-1.5 rounded-full bg-white dark:bg-[#1A1F2E] border border-[#E5E5E2] dark:border-white/12 text-xs font-bold text-[#1E2238] dark:text-white font-mono-tabular">
+              Soal {currentIndex + 1} / {questions.length}
+            </span>
+
+            {/* Sticky Flag / Bookmark Toggle */}
+            <button
+              type="button"
+              onClick={toggleFlag}
+              aria-pressed={isFlagged}
+              aria-label={isFlagged ? 'Hapus tanda soal' : 'Tandai soal'}
+              title={isFlagged ? 'Soal ditandai ragu-ragu' : 'Tandai soal ini'}
+              className={`w-9 h-9 rounded-xl border inline-flex items-center justify-center transition-colors ${
+                isFlagged
+                  ? 'bg-[#FEF3C7] dark:bg-amber-500/20 border-[#F59E0B] text-[#B45309] dark:text-amber-300'
+                  : 'bg-white dark:bg-[#1A1F2E] hover:bg-[#FAFAF9] dark:hover:bg-white/10 border-[#E5E5E2] dark:border-white/12 text-[#64748B] dark:text-zinc-300'
+              }`}
+            >
+              <Bookmark className={`w-4 h-4 ${isFlagged ? 'fill-[#F59E0B] text-[#F59E0B]' : ''}`} />
+            </button>
+
+            {/* Theme Toggle (Mode Gelap / Mode Terang) */}
+            <button
+              type="button"
+              onClick={toggleTheme}
+              aria-label={isDark ? 'Aktifkan Mode Terang' : 'Aktifkan Mode Gelap'}
+              title={isDark ? 'Ganti ke Mode Terang' : 'Ganti ke Mode Gelap'}
+              className="w-9 h-9 rounded-xl border bg-white dark:bg-[#1A1F2E] hover:bg-[#FAFAF9] dark:hover:bg-white/10 border-[#E5E5E2] dark:border-white/12 text-[#64748B] dark:text-amber-300 inline-flex items-center justify-center transition-colors"
+            >
+              {isDark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+            </button>
+
+            {/* Submit Trigger */}
             <button
               type="button"
               onClick={() => setShowConfirmModal(true)}
               disabled={submitting}
-              className="min-h-[40px] px-3 sm:px-4 rounded-xl dojo-btn-primary text-white text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap"
+              className="min-h-[36px] px-3 sm:px-3.5 rounded-xl bg-[#1E2238] dark:bg-[#FF4F38] hover:bg-[#2B3150] dark:hover:bg-[#F0422B] text-white text-xs font-bold inline-flex items-center gap-1.5 whitespace-nowrap disabled:opacity-50 transition-colors"
             >
               <Send className="w-3.5 h-3.5" />
-              <span>Selesai</span>
+              <span className="hidden sm:inline">Selesai</span>
             </button>
           </div>
         </div>
+
         {/* Thin Live Completion Progress Bar */}
-        <div className="w-full h-0.5 bg-white/[0.06]">
+        <div className="w-full h-1 bg-[#E5E5E2]/70 dark:bg-white/10">
           <div
-            className="h-full bg-gradient-to-r from-red-500 via-amber-400 to-emerald-400 transition-all duration-300"
+            className="h-full bg-[#6366F1] transition-all duration-300"
             style={{ width: `${answeredPct}%` }}
           />
         </div>
       </header>
 
       {syncError && (
-        <div className="bg-amber-950/70 border-b border-amber-500/40 px-4 py-2 text-xs text-amber-200 text-center">
+        <div className="bg-[#FFFBEB] dark:bg-amber-950/60 border-b border-[#FCD34D] dark:border-amber-500/40 px-4 py-2 text-xs font-medium text-[#B45309] dark:text-amber-200 text-center">
           {syncError}
         </div>
       )}
 
       {/* Main CBT Workspace */}
-      <main className="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        {/* Left/Center Bright High-Contrast Question Card */}
+      <main className="flex-1 max-w-6xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        {/* Main Editorial Question Card */}
         <section className="lg:col-span-8 xl:col-span-9 space-y-4">
-          <div className="rounded-2xl bg-white text-zinc-900 border border-zinc-200 shadow-lg overflow-hidden">
-            {/* Question Header Strip */}
-            <div className="px-5 sm:px-7 py-4 bg-[#FAF9F7] border-b border-zinc-200 flex flex-wrap items-center justify-between gap-3">
-              <div className="flex items-center gap-2 text-xs sm:text-sm text-zinc-700">
-                <span className="font-bold text-[#991B1B] font-mono-tabular">
-                  Soal {currentIndex + 1} / {questions.length}
-                </span>
+          <div className="bento-card overflow-hidden">
+            {/* Section & Question Meta Strip */}
+            <div className="px-5 sm:px-7 py-3.5 bg-[#FAFAF9] dark:bg-[#1A1F2E] border-b border-[#E5E5E2] dark:border-white/10 flex flex-wrap items-center justify-between gap-3">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#FEF3C7] dark:bg-amber-500/15 border border-[#FDE68A] dark:border-amber-400/30 text-[11px] sm:text-xs font-bold text-[#B45309] dark:text-amber-300">
+                <span className="font-jp">{sectionMeta.jp}</span>
                 <span aria-hidden="true">·</span>
-                <span className="font-semibold font-jp text-zinc-900">{sectionMeta.jp}</span>
+                <span>JFT-Basic A2</span>
               </div>
 
-              <button
-                type="button"
-                onClick={toggleFlag}
-                className={`min-h-[40px] px-3.5 py-1.5 rounded-lg border text-xs font-semibold flex items-center gap-1.5 transition-colors ${
-                  isFlagged
-                    ? 'bg-amber-100 border-amber-400 text-amber-900'
-                    : 'bg-white border-zinc-300 text-zinc-700 hover:bg-zinc-100'
-                }`}
-              >
-                <Flag className="w-3.5 h-3.5" />
-                <span>{isFlagged ? 'Ditandai Ragu' : 'Tandai Ragu-ragu'}</span>
-              </button>
+              <div className="flex items-center gap-2.5 text-xs font-mono-tabular text-[#64748B] dark:text-zinc-400">
+                <span>
+                  Soal <strong className="text-[#1E2238] dark:text-white">{currentIndex + 1}</strong> / {questions.length}
+                </span>
+                {isFlagged && (
+                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#FEF3C7] dark:bg-amber-500/20 text-[#B45309] dark:text-amber-300 font-sans font-bold text-[11px]">
+                    <Flag className="w-3 h-3" />
+                    Ditandai
+                  </span>
+                )}
+              </div>
             </div>
 
             {/* Question Body */}
             <div className="p-5 sm:p-7 space-y-6">
-              {/* Audio Player for Chokai */}
+              {/* Chokai Audio Card (MP3 URL / tts-demo) */}
               {currentQuestion.audioUrl && (
                 <AudioPlayer
                   audioUrl={currentQuestion.audioUrl}
@@ -551,41 +596,43 @@ export const CbtExamView: React.FC<CbtExamViewProps> = ({
                 />
               )}
 
-              {/* High-Sharpness Original Photo / Image */}
+              {/* High-Sharpness Photo / Image */}
               {currentQuestion.imageUrl && (
-                <div className="space-y-2">
-                  <div className="relative rounded-xl overflow-hidden border border-zinc-200 bg-zinc-100">
-                    <img
-                      src={currentQuestion.imageUrl}
-                      alt={`Gambar soal nomor ${currentIndex + 1}`}
-                      referrerPolicy="no-referrer"
-                      className="w-full max-h-[440px] object-contain mx-auto bg-zinc-50"
-                    />
-                    <button
-                      type="button"
-                      onClick={() => setZoomImageUrl(currentQuestion.imageUrl || null)}
-                      className="absolute bottom-3 right-3 min-h-[40px] px-3 py-1.5 rounded-lg bg-black/75 hover:bg-black text-white text-xs font-semibold flex items-center gap-1.5 backdrop-blur-sm"
-                    >
-                      <ZoomIn className="w-4 h-4" />
-                      <span>Perbesar Foto</span>
-                    </button>
-                  </div>
+                <div className="relative rounded-2xl overflow-hidden border border-[#E5E5E2] dark:border-white/12 bg-[#FAFAF9] dark:bg-[#0B0D13]">
+                  <img
+                    src={currentQuestion.imageUrl}
+                    alt={`Gambar soal nomor ${currentIndex + 1}`}
+                    referrerPolicy="no-referrer"
+                    className="w-full max-h-[440px] object-contain mx-auto bg-[#FAFAF9] dark:bg-[#0B0D13]"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setZoomImageUrl(currentQuestion.imageUrl || null)}
+                    className="absolute bottom-3 right-3 min-h-[38px] px-3 py-1.5 rounded-xl bg-[#1E2238]/85 hover:bg-[#1E2238] text-white text-xs font-semibold flex items-center gap-1.5 backdrop-blur-xs transition-colors"
+                  >
+                    <ZoomIn className="w-4 h-4" />
+                    <span>Perbesar Foto</span>
+                  </button>
                 </div>
               )}
 
-              {/* Prompt Text (Bahasa Jepang + Penanda Merah Target Kanji/Kotoba) */}
-              <div className="space-y-2.5">
-                <p className="font-jp text-lg sm:text-xl font-medium text-zinc-900 whitespace-pre-line leading-[1.8]">
+              {/* Japanese Question Prompt */}
+              <div className="space-y-1.5">
+                <div className="text-xs font-bold uppercase tracking-wider text-[#64748B] dark:text-zinc-400 font-mono-tabular">
+                  Pertanyaan {currentIndex + 1}
+                </div>
+                <p className="font-jp text-lg sm:text-xl font-medium text-[#1E2238] dark:text-white whitespace-pre-line leading-[1.9]">
                   <HighlightedJapaneseText
                     text={currentQuestion.promptJp}
                     highlightTargets={currentQuestion.highlightTargets}
+                    darkSurface={isDark}
                   />
                 </p>
               </div>
 
-              {/* Answer Options (supports 2-4 options & image-based choices) */}
+              {/* Multi-choice A–D Cards (hairline borders, circular badges, #6366F1 selected state) */}
               {currentQuestion.optionImages?.some(Boolean) ? (
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3 gap-3 pt-1">
                   {currentQuestion.options.map((opt, idx) => {
                     const letter = ['A', 'B', 'C', 'D'][idx];
                     const optImg = currentQuestion.optionImages?.[idx];
@@ -602,18 +649,18 @@ export const CbtExamView: React.FC<CbtExamViewProps> = ({
                             selectOption(idx);
                           }
                         }}
-                        className={`relative rounded-xl border p-3 flex flex-col gap-2.5 cursor-pointer transition-all active:scale-[0.995] ${
+                        className={`relative rounded-2xl border p-3.5 flex flex-col gap-3 cursor-pointer transition-all active:scale-[0.995] ${
                           isSelected
-                            ? 'bg-red-50 border-[#B91C1C] ring-2 ring-[#B91C1C]/20 text-zinc-950'
-                            : 'bg-white border-zinc-200 hover:border-zinc-400 hover:bg-zinc-50 text-zinc-800'
+                            ? 'bg-[#EEF2FF]/70 dark:bg-[#6366F1]/20 border-[#6366F1] ring-2 ring-[#6366F1]/20 text-[#1E2238] dark:text-white'
+                            : 'bg-white dark:bg-[#1A1F2E] border-[#E5E5E2] dark:border-white/12 hover:border-[#C7C7C0] dark:hover:border-white/25 hover:bg-[#FAFAF9] dark:hover:bg-white/[0.06] text-[#1E2238] dark:text-zinc-100'
                         }`}
                       >
                         <div className="flex items-center justify-between gap-2">
                           <span
-                            className={`w-7 h-7 rounded-lg text-xs font-bold flex items-center justify-center shrink-0 ${
+                            className={`w-8 h-8 rounded-full text-xs font-extrabold font-mono-tabular flex items-center justify-center shrink-0 border transition-colors ${
                               isSelected
-                                ? 'bg-[#B91C1C] text-white'
-                                : 'bg-zinc-100 text-zinc-700 border border-zinc-200'
+                                ? 'bg-[#6366F1] border-[#6366F1] text-white'
+                                : 'bg-[#F5F5F4] dark:bg-white/10 border-[#E5E5E2] dark:border-white/15 text-[#1E2238] dark:text-zinc-200'
                             }`}
                           >
                             {letter}
@@ -626,7 +673,7 @@ export const CbtExamView: React.FC<CbtExamViewProps> = ({
                                 e.stopPropagation();
                                 setZoomImageUrl(optImg);
                               }}
-                              className="min-h-[32px] min-w-[32px] px-2 rounded-lg bg-zinc-100 hover:bg-zinc-200 text-zinc-700 text-[11px] font-semibold inline-flex items-center gap-1"
+                              className="min-h-[32px] min-w-[32px] px-2 rounded-lg bg-[#FAFAF9] dark:bg-white/10 hover:bg-[#F5F5F4] dark:hover:bg-white/20 border border-[#E5E5E2] dark:border-white/12 text-[#64748B] dark:text-zinc-300 text-[11px] font-semibold inline-flex items-center gap-1"
                             >
                               <ZoomIn className="w-3.5 h-3.5" />
                             </button>
@@ -634,7 +681,7 @@ export const CbtExamView: React.FC<CbtExamViewProps> = ({
                         </div>
                         {optImg ? (
                           <>
-                            <div className="w-full h-36 rounded-lg overflow-hidden border border-zinc-200 bg-white flex items-center justify-center p-1">
+                            <div className="w-full h-36 rounded-xl overflow-hidden border border-[#E5E5E2] dark:border-white/10 bg-white flex items-center justify-center p-1">
                               <img
                                 src={optImg}
                                 alt={opt || `Pilihan ${letter}`}
@@ -643,15 +690,15 @@ export const CbtExamView: React.FC<CbtExamViewProps> = ({
                               />
                             </div>
                             {opt && (
-                              <span className="font-jp text-sm leading-snug font-medium text-center">
+                              <span className="font-jp text-sm leading-snug font-medium text-center text-[#1E2238] dark:text-zinc-100">
                                 {opt}
                               </span>
                             )}
                           </>
                         ) : (
                           opt && (
-                            <div className="w-full min-h-[144px] flex-1 rounded-lg border border-zinc-200/80 bg-zinc-50/70 px-3 py-4 flex items-center justify-center">
-                              <span className="font-jp text-base leading-relaxed font-medium text-center">
+                            <div className="w-full min-h-[144px] flex-1 rounded-xl border border-[#E5E5E2] dark:border-white/10 bg-[#FAFAF9] dark:bg-[#131722] px-3 py-4 flex items-center justify-center">
+                              <span className="font-jp text-base leading-relaxed font-medium text-center text-[#1E2238] dark:text-zinc-100">
                                 {opt}
                               </span>
                             </div>
@@ -671,22 +718,22 @@ export const CbtExamView: React.FC<CbtExamViewProps> = ({
                         key={idx}
                         type="button"
                         onClick={() => selectOption(idx)}
-                        className={`w-full min-h-[54px] px-4 py-3.5 rounded-xl border text-left flex items-start gap-3.5 transition-all active:scale-[0.995] ${
+                        className={`w-full min-h-[58px] px-4 py-3.5 rounded-2xl border text-left flex items-center gap-3.5 transition-all active:scale-[0.995] ${
                           isSelected
-                            ? 'bg-red-50 border-[#B91C1C] ring-2 ring-[#B91C1C]/20 text-zinc-950'
-                            : 'bg-white border-zinc-200 hover:border-zinc-400 hover:bg-zinc-50 text-zinc-800'
+                            ? 'bg-[#EEF2FF]/70 dark:bg-[#6366F1]/20 border-[#6366F1] ring-2 ring-[#6366F1]/20 text-[#1E2238] dark:text-white'
+                            : 'bg-white dark:bg-[#1A1F2E] border-[#E5E5E2] dark:border-white/12 hover:border-[#C7C7C0] dark:hover:border-white/25 hover:bg-[#FAFAF9] dark:hover:bg-white/[0.06] text-[#1E2238] dark:text-zinc-100'
                         }`}
                       >
                         <span
-                          className={`w-7 h-7 rounded-lg text-xs font-bold flex items-center justify-center shrink-0 mt-0.5 ${
+                          className={`w-8 h-8 rounded-full text-xs font-extrabold font-mono-tabular flex items-center justify-center shrink-0 border transition-colors ${
                             isSelected
-                              ? 'bg-[#B91C1C] text-white'
-                              : 'bg-zinc-100 text-zinc-700 border border-zinc-200'
+                              ? 'bg-[#6366F1] border-[#6366F1] text-white'
+                              : 'bg-[#F5F5F4] dark:bg-white/10 border-[#E5E5E2] dark:border-white/15 text-[#1E2238] dark:text-zinc-200'
                           }`}
                         >
                           {letter}
                         </span>
-                        <span className="font-jp text-base sm:text-[17px] leading-relaxed font-medium">
+                        <span className="font-jp text-base sm:text-[17px] leading-relaxed font-medium text-[#1E2238] dark:text-zinc-100">
                           {opt}
                         </span>
                       </button>
@@ -695,47 +742,14 @@ export const CbtExamView: React.FC<CbtExamViewProps> = ({
                 </div>
               )}
             </div>
-
-            {/* Bottom Prev / Next Bar inside card */}
-            <div className="px-5 sm:px-7 py-4 bg-[#FAF9F7] border-t border-zinc-200 flex items-center justify-between gap-3">
-              <button
-                type="button"
-                disabled={currentIndex === 0}
-                onClick={() => setCurrentIndex((i) => Math.max(0, i - 1))}
-                className="min-h-[44px] px-4 py-2 rounded-xl border border-zinc-300 bg-white hover:bg-zinc-100 disabled:opacity-40 text-zinc-800 text-sm font-semibold flex items-center gap-1.5"
-              >
-                <ChevronLeft className="w-4 h-4" />
-                <span>Sebelumnya</span>
-              </button>
-
-              {currentIndex < questions.length - 1 ? (
-                <button
-                  type="button"
-                  onClick={() => setCurrentIndex((i) => Math.min(questions.length - 1, i + 1))}
-                  className="min-h-[44px] px-5 py-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-white text-sm font-semibold flex items-center gap-1.5"
-                >
-                  <span>Berikutnya</span>
-                  <ChevronRight className="w-4 h-4" />
-                </button>
-              ) : (
-                <button
-                  type="button"
-                  onClick={() => setShowConfirmModal(true)}
-                  className="min-h-[44px] px-5 py-2 rounded-xl bg-[#B91C1C] hover:bg-[#991B1B] text-white text-sm font-semibold flex items-center gap-1.5"
-                >
-                  <Send className="w-4 h-4" />
-                  <span>Kumpulkan Ujian</span>
-                </button>
-              )}
-            </div>
           </div>
         </section>
 
         {/* Desktop Sidebar Question Navigator */}
-        <aside className="hidden lg:block lg:col-span-4 xl:col-span-3 rounded-3xl dojo-card p-5 space-y-5 sticky top-20">
+        <aside className="hidden lg:block lg:col-span-4 xl:col-span-3 bento-card p-5 space-y-5 sticky top-20">
           <div className="space-y-1">
-            <h2 className="text-sm font-extrabold text-white">Navigasi Nomor Soal</h2>
-            <p className="text-xs text-zinc-400 font-mono-tabular">
+            <h2 className="text-sm font-extrabold text-[#1E2238] dark:text-white">Navigasi Nomor Soal</h2>
+            <p className="text-xs text-[#64748B] dark:text-zinc-400 font-mono-tabular">
               Terjawab {answeredCount} dari {questions.length} soal ({answeredPct}%)
             </p>
           </div>
@@ -746,14 +760,17 @@ export const CbtExamView: React.FC<CbtExamViewProps> = ({
               const isAnswered = typeof answers[q.id] === 'number';
               const isQFlagged = flagged.includes(q.id);
 
-              let cls = 'bg-[#141519] border-white/15 text-zinc-300 hover:border-white/40';
+              let cls =
+                'bg-[#FAFAF9] dark:bg-[#1A1F2E] border-[#E5E5E2] dark:border-white/12 text-[#64748B] dark:text-zinc-300 hover:border-[#1E2238] dark:hover:border-white/35';
               if (isQFlagged) {
-                cls = 'bg-amber-500/20 border-amber-400 text-amber-200';
+                cls =
+                  'bg-[#FEF3C7] dark:bg-amber-500/20 border-[#F59E0B] text-[#B45309] dark:text-amber-200';
               } else if (isAnswered) {
-                cls = 'bg-emerald-600/25 border-emerald-500/60 text-emerald-200';
+                cls =
+                  'bg-[#ECFDF5] dark:bg-emerald-500/20 border-[#10B981]/60 text-[#059669] dark:text-emerald-200';
               }
               if (isCurrent) {
-                cls += ' ring-2 ring-[#DC2626]';
+                cls += ' ring-2 ring-[#6366F1] border-[#6366F1]';
               }
 
               return (
@@ -761,7 +778,7 @@ export const CbtExamView: React.FC<CbtExamViewProps> = ({
                   key={q.id}
                   type="button"
                   onClick={() => setCurrentIndex(idx)}
-                  className={`min-h-[42px] rounded-lg border text-xs font-bold font-mono-tabular transition-all ${cls}`}
+                  className={`min-h-[40px] rounded-xl border text-xs font-bold font-mono-tabular transition-all ${cls}`}
                 >
                   {idx + 1}
                 </button>
@@ -769,18 +786,18 @@ export const CbtExamView: React.FC<CbtExamViewProps> = ({
             })}
           </div>
 
-          <div className="pt-3 border-t border-white/10 space-y-2 text-xs text-zinc-400">
+          <div className="pt-3 border-t border-[#E5E5E2] dark:border-white/10 space-y-2 text-xs text-[#64748B] dark:text-zinc-400">
             <div className="flex items-center justify-between">
               <span>Sudah dijawab</span>
-              <span className="font-mono-tabular text-emerald-400 font-semibold">{answeredCount}</span>
+              <span className="font-mono-tabular text-[#10B981] font-bold">{answeredCount}</span>
             </div>
             <div className="flex items-center justify-between">
-              <span>Ragu-ragu</span>
-              <span className="font-mono-tabular text-amber-400 font-semibold">{flagged.length}</span>
+              <span>Ditandai ragu</span>
+              <span className="font-mono-tabular text-[#F59E0B] font-bold">{flagged.length}</span>
             </div>
             <div className="flex items-center justify-between">
               <span>Belum dijawab</span>
-              <span className="font-mono-tabular text-zinc-300 font-semibold">
+              <span className="font-mono-tabular text-[#1E2238] dark:text-white font-bold">
                 {questions.length - answeredCount}
               </span>
             </div>
@@ -791,7 +808,7 @@ export const CbtExamView: React.FC<CbtExamViewProps> = ({
               type="button"
               onClick={() => setShowConfirmModal(true)}
               disabled={submitting}
-              className="w-full min-h-[46px] px-4 py-2.5 rounded-xl dojo-btn-primary text-white text-sm font-semibold flex items-center justify-center gap-2"
+              className="w-full min-h-[46px] px-4 py-2.5 rounded-xl bento-cta text-sm font-bold flex items-center justify-center gap-2 disabled:opacity-60"
             >
               <Send className="w-4 h-4" />
               <span>Submit Jawaban</span>
@@ -801,7 +818,7 @@ export const CbtExamView: React.FC<CbtExamViewProps> = ({
               type="button"
               onClick={() => setShowRestartModal(true)}
               disabled={submitting || restarting}
-              className="w-full min-h-[42px] px-4 py-2 rounded-xl border border-white/15 hover:bg-white/5 text-zinc-300 text-xs font-semibold flex items-center justify-center gap-2"
+              className="w-full min-h-[42px] px-4 py-2 rounded-xl bg-white dark:bg-[#1A1F2E] border border-[#E5E5E2] dark:border-white/12 hover:bg-[#FAFAF9] dark:hover:bg-white/10 text-[#64748B] dark:text-zinc-300 hover:text-[#1E2238] dark:hover:text-white text-xs font-semibold flex items-center justify-center gap-2 transition-colors"
             >
               <RotateCcw className="w-3.5 h-3.5" />
               <span>Ulangi dari Awal</span>
@@ -810,21 +827,71 @@ export const CbtExamView: React.FC<CbtExamViewProps> = ({
         </aside>
       </main>
 
+      {/* Sticky Bottom Control Bar */}
+      <footer className="sticky bottom-0 z-30 bento-sticky-bar pb-safe">
+        <div className="max-w-6xl mx-auto px-3 sm:px-6 py-3 flex items-center justify-between gap-2">
+          <button
+            type="button"
+            disabled={currentIndex === 0}
+            onClick={() => setCurrentIndex((i) => Math.max(0, i - 1))}
+            className="min-h-[44px] px-3 sm:px-4 py-2 rounded-xl border border-[#E5E5E2] dark:border-white/12 bg-white dark:bg-[#1A1F2E] hover:bg-[#FAFAF9] dark:hover:bg-white/10 disabled:opacity-40 text-[#1E2238] dark:text-white text-xs sm:text-sm font-bold inline-flex items-center gap-1 transition-colors"
+          >
+            <ChevronLeft className="w-4 h-4" />
+            <span>Sebelumnya</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={toggleFlag}
+            aria-pressed={isFlagged}
+            className={`min-h-[44px] px-3 sm:px-4 py-2 rounded-xl border text-xs sm:text-sm font-bold inline-flex items-center gap-1.5 transition-colors ${
+              isFlagged
+                ? 'bg-[#FEF3C7] dark:bg-amber-500/20 border-[#F59E0B] text-[#B45309] dark:text-amber-200'
+                : 'bg-[#FAFAF9] dark:bg-[#1A1F2E] border-[#E5E5E2] dark:border-white/12 hover:bg-[#F5F5F4] dark:hover:bg-white/10 text-[#64748B] dark:text-zinc-300'
+            }`}
+          >
+            <Bookmark className={`w-4 h-4 ${isFlagged ? 'fill-[#F59E0B] text-[#F59E0B]' : ''}`} />
+            <span>{isFlagged ? 'Ditandai' : 'Tandai Soal'}</span>
+          </button>
+
+          {currentIndex < questions.length - 1 ? (
+            <button
+              type="button"
+              onClick={() => setCurrentIndex((i) => Math.min(questions.length - 1, i + 1))}
+              className="min-h-[44px] px-4 sm:px-5 py-2 rounded-xl bg-[#6366F1] hover:bg-[#4F46E5] text-white text-xs sm:text-sm font-bold inline-flex items-center gap-1 shadow-xs transition-colors"
+            >
+              <span>Berikutnya</span>
+              <ChevronRight className="w-4 h-4" />
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={() => setShowConfirmModal(true)}
+              disabled={submitting}
+              className="min-h-[44px] px-4 sm:px-5 py-2 rounded-xl bento-cta text-xs sm:text-sm font-bold inline-flex items-center gap-1.5"
+            >
+              <Send className="w-4 h-4" />
+              <span>Kumpulkan</span>
+            </button>
+          )}
+        </div>
+      </footer>
+
       {/* Mobile Question Navigator Bottom Sheet */}
       {showMobileNav && (
-        <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-end lg:hidden">
-          <div className="w-full rounded-t-3xl dojo-card border-t border-white/15 p-5 pb-safe max-h-[80dvh] overflow-y-auto space-y-4">
+        <div className="fixed inset-0 z-50 bg-[#1E2238]/55 backdrop-blur-xs flex items-end lg:hidden">
+          <div className="w-full rounded-t-[24px] bg-white dark:bg-[#131722] border-t border-[#E5E5E2] dark:border-white/12 p-5 pb-safe max-h-[80dvh] overflow-y-auto space-y-4">
             <div className="flex items-center justify-between">
               <div>
-                <h3 className="text-base font-bold text-white">Pilih Nomor Soal</h3>
-                <p className="text-xs text-zinc-400 font-mono-tabular">
-                  Terjawab {answeredCount}/{questions.length} · Ragu {flagged.length}
+                <h3 className="text-base font-extrabold text-[#1E2238] dark:text-white">Pilih Nomor Soal</h3>
+                <p className="text-xs text-[#64748B] dark:text-zinc-400 font-mono-tabular">
+                  Terjawab {answeredCount}/{questions.length} · Ditandai {flagged.length}
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => setShowMobileNav(false)}
-                className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl bg-white/10 text-white"
+                className="min-h-[42px] min-w-[42px] flex items-center justify-center rounded-xl bg-[#FAFAF9] dark:bg-white/10 border border-[#E5E5E2] dark:border-white/12 text-[#1E2238] dark:text-white"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -835,10 +902,10 @@ export const CbtExamView: React.FC<CbtExamViewProps> = ({
                 const isCurrent = idx === currentIndex;
                 const isAnswered = typeof answers[q.id] === 'number';
                 const isQFlagged = flagged.includes(q.id);
-                let cls = 'bg-[#141519] border-white/15 text-zinc-300';
-                if (isQFlagged) cls = 'bg-amber-500/20 border-amber-400 text-amber-200';
-                else if (isAnswered) cls = 'bg-emerald-600/25 border-emerald-500/60 text-emerald-200';
-                if (isCurrent) cls += ' ring-2 ring-[#DC2626]';
+                let cls = 'bg-[#FAFAF9] dark:bg-[#1A1F2E] border-[#E5E5E2] dark:border-white/12 text-[#64748B] dark:text-zinc-300';
+                if (isQFlagged) cls = 'bg-[#FEF3C7] dark:bg-amber-500/20 border-[#F59E0B] text-[#B45309] dark:text-amber-200';
+                else if (isAnswered) cls = 'bg-[#ECFDF5] dark:bg-emerald-500/20 border-[#10B981]/60 text-[#059669] dark:text-emerald-200';
+                if (isCurrent) cls += ' ring-2 ring-[#6366F1] border-[#6366F1]';
                 return (
                   <button
                     key={q.id}
@@ -855,14 +922,14 @@ export const CbtExamView: React.FC<CbtExamViewProps> = ({
               })}
             </div>
 
-            <div className="pt-2 border-t border-white/10 grid grid-cols-2 gap-2.5">
+            <div className="pt-2 border-t border-[#E5E5E2] dark:border-white/10 grid grid-cols-2 gap-2.5">
               <button
                 type="button"
                 onClick={() => {
                   setShowMobileNav(false);
                   handleSaveAndExit();
                 }}
-                className="min-h-[44px] px-3 py-2 rounded-xl border border-white/15 text-xs font-semibold text-zinc-200 flex items-center justify-center gap-1.5"
+                className="min-h-[44px] px-3 py-2 rounded-xl bg-white dark:bg-[#1A1F2E] border border-[#E5E5E2] dark:border-white/12 text-xs font-bold text-[#1E2238] dark:text-white flex items-center justify-center gap-1.5"
               >
                 <ArrowLeft className="w-3.5 h-3.5" />
                 <span>Simpan & Keluar</span>
@@ -873,7 +940,7 @@ export const CbtExamView: React.FC<CbtExamViewProps> = ({
                   setShowMobileNav(false);
                   setShowRestartModal(true);
                 }}
-                className="min-h-[44px] px-3 py-2 rounded-xl border border-amber-500/40 text-xs font-semibold text-amber-300 flex items-center justify-center gap-1.5"
+                className="min-h-[44px] px-3 py-2 rounded-xl bg-[#FFFBEB] dark:bg-amber-500/15 border border-[#FCD34D] dark:border-amber-400/35 text-xs font-bold text-[#B45309] dark:text-amber-300 flex items-center justify-center gap-1.5"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
                 <span>Ulangi dari Awal</span>
@@ -908,15 +975,15 @@ export const CbtExamView: React.FC<CbtExamViewProps> = ({
 
       {/* Submit Confirmation Dialog */}
       {showConfirmModal && (
-        <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm p-4 flex items-center justify-center">
-          <div className="w-full max-w-md rounded-3xl dojo-card p-6 space-y-4">
+        <div className="fixed inset-0 z-50 bg-black/55 backdrop-blur-xs p-4 flex items-center justify-center">
+          <div className="w-full max-w-md bento-card p-6 space-y-4">
             <div className="flex items-start gap-3">
-              <AlertTriangle className="w-6 h-6 text-amber-400 shrink-0 mt-0.5" />
+              <AlertTriangle className="w-6 h-6 text-[#F59E0B] shrink-0 mt-0.5" />
               <div className="space-y-1">
-                <h3 className="text-lg font-bold text-white">Kumpulkan Simulasi Sekarang?</h3>
-                <p className="text-sm text-zinc-300 leading-relaxed">
-                  Anda telah menjawab <strong className="text-white">{answeredCount}</strong> dari{' '}
-                  <strong className="text-white">{questions.length}</strong> soal.
+                <h3 className="text-lg font-extrabold text-[#1E2238] dark:text-white">Kumpulkan Simulasi Sekarang?</h3>
+                <p className="text-sm text-[#64748B] dark:text-zinc-300 leading-relaxed">
+                  Anda telah menjawab <strong className="text-[#1E2238] dark:text-white">{answeredCount}</strong> dari{' '}
+                  <strong className="text-[#1E2238] dark:text-white">{questions.length}</strong> soal.
                   {flagged.length > 0 && ` Masih ada ${flagged.length} soal ditandai ragu-ragu.`}
                 </p>
               </div>
@@ -926,7 +993,7 @@ export const CbtExamView: React.FC<CbtExamViewProps> = ({
               <button
                 type="button"
                 onClick={() => setShowConfirmModal(false)}
-                className="min-h-[44px] px-4 py-2 rounded-xl border border-white/15 text-sm font-semibold text-zinc-200 hover:bg-white/5"
+                className="min-h-[44px] px-4 py-2 rounded-xl bg-white dark:bg-[#1A1F2E] border border-[#E5E5E2] dark:border-white/12 text-sm font-semibold text-[#1E2238] dark:text-zinc-200 hover:bg-[#FAFAF9] dark:hover:bg-white/10"
               >
                 Periksa Lagi
               </button>
@@ -934,7 +1001,7 @@ export const CbtExamView: React.FC<CbtExamViewProps> = ({
                 type="button"
                 disabled={submitting}
                 onClick={() => performSubmit(false)}
-                className="min-h-[44px] px-5 py-2 rounded-xl bg-[#B91C1C] hover:bg-[#991B1B] text-white text-sm font-semibold"
+                className="min-h-[44px] px-5 py-2 rounded-xl bento-cta text-sm font-bold"
               >
                 {submitting ? 'Memproses...' : 'Ya, Kumpulkan'}
               </button>
@@ -945,15 +1012,15 @@ export const CbtExamView: React.FC<CbtExamViewProps> = ({
 
       {/* Restart From Question 1 Confirmation Dialog */}
       {showRestartModal && (
-        <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm p-4 flex items-center justify-center">
-          <div className="w-full max-w-md rounded-3xl dojo-card p-6 space-y-4">
+        <div className="fixed inset-0 z-50 bg-black/55 backdrop-blur-xs p-4 flex items-center justify-center">
+          <div className="w-full max-w-md bento-card p-6 space-y-4">
             <div className="flex items-start gap-3">
-              <RotateCcw className="w-6 h-6 text-amber-400 shrink-0 mt-0.5" />
+              <RotateCcw className="w-6 h-6 text-[#F59E0B] shrink-0 mt-0.5" />
               <div className="space-y-1">
-                <h3 className="text-lg font-bold text-white">
+                <h3 className="text-lg font-extrabold text-[#1E2238] dark:text-white">
                   Ulangi Step {examSession.step.stepNumber} dari Awal?
                 </h3>
-                <p className="text-sm text-zinc-300 leading-relaxed">
+                <p className="text-sm text-[#64748B] dark:text-zinc-300 leading-relaxed">
                   Jawaban pada percobaan yang sedang berjalan akan direset ke Soal #1 dengan waktu penuh
                   60 menit. Riwayat hasil ujian sebelumnya tetap tersimpan aman.
                 </p>
@@ -964,7 +1031,7 @@ export const CbtExamView: React.FC<CbtExamViewProps> = ({
               <button
                 type="button"
                 onClick={() => setShowRestartModal(false)}
-                className="min-h-[44px] px-4 py-2 rounded-xl border border-white/15 text-sm font-semibold text-zinc-200 hover:bg-white/5"
+                className="min-h-[44px] px-4 py-2 rounded-xl bg-white dark:bg-[#1A1F2E] border border-[#E5E5E2] dark:border-white/12 text-sm font-semibold text-[#1E2238] dark:text-zinc-200 hover:bg-[#FAFAF9] dark:hover:bg-white/10"
               >
                 Batal
               </button>
@@ -972,7 +1039,7 @@ export const CbtExamView: React.FC<CbtExamViewProps> = ({
                 type="button"
                 disabled={restarting}
                 onClick={handleConfirmRestart}
-                className="min-h-[44px] px-5 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-sm font-semibold"
+                className="min-h-[44px] px-5 py-2 rounded-xl bg-[#F59E0B] hover:bg-[#D97706] text-white text-sm font-bold"
               >
                 {restarting ? 'Memulai Ulang...' : 'Ya, Ulangi dari Awal'}
               </button>
