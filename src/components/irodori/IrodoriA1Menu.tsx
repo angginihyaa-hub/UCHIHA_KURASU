@@ -50,6 +50,7 @@ import {
 import { api, ApiError } from '../../lib/api';
 import type { AppRole } from '../../types/curriculum';
 import { PdfOriginalViewer } from '../PdfOriginalViewer';
+import { IrodoriL01InteractiveBook } from './IrodoriL01InteractiveBook';
 
 function readFileAsDataUrl(file: File): Promise<string> {
   return new Promise((resolve, reject) => {
@@ -253,10 +254,17 @@ export const IrodoriA1Menu: React.FC<IrodoriA1MenuProps> = ({
     setPlayingTrackId(null);
   };
 
-  const openChapter = (kai: number, initialSubMenu: ChapterSubMenu = 'presentation') => {
+  const openChapter = (kai: number, initialSubMenu?: ChapterSubMenu) => {
     stopAnyAudio();
+    const targetCh = chapters.find((c) => c.kai === kai);
+    const comp = targetCh ? getChapterCompleteness(targetCh) : null;
+    const defaultSub: ChapterSubMenu =
+      initialSubMenu ??
+      (kai === 1 || (comp && comp.hasLesson && !comp.hasPresentation)
+        ? 'lesson'
+        : 'presentation');
     setSelectedKai(kai);
-    setChapterSubMenu(initialSubMenu);
+    setChapterSubMenu(defaultSub);
     setEditingMeta(false);
     setShowPresEditor(false);
     setShowLessonEditor(false);
@@ -843,7 +851,10 @@ export const IrodoriA1Menu: React.FC<IrodoriA1MenuProps> = ({
                       MATERI PELAJARAN
                     </div>
                     <p className="text-xs text-[#64748B] dark:text-zinc-400 mt-0.5 font-mono-tabular">
-                      {selectedChapter.lesson.audioCount ?? 0} Audio · {selectedChapter.lesson.imageCount ?? 0} Gambar
+                      {selectedChapter.lesson.audioCount ?? 0} Audio ·{' '}
+                      {selectedChapter.kai === 1
+                        ? '18 Hal. PDF (L1-1〜L1-18)'
+                        : `${selectedChapter.lesson.imageCount ?? 0} Gambar`}
                       {selectedChapter.lesson.pdfSource ? ` · ${selectedChapter.lesson.pdfSource}` : ''}
                     </p>
                   </div>
@@ -1413,6 +1424,16 @@ export const IrodoriA1Menu: React.FC<IrodoriA1MenuProps> = ({
                   </div>
                 )}
 
+                {selectedChapter.kai === 1 ? (
+                  <IrodoriL01InteractiveBook
+                    isCompleted={completedIds.has(getA1MateriId(1))}
+                    onToggleCompleted={() =>
+                      setCompletedIds(toggleCurriculumItemCompleted(getA1MateriId(1)))
+                    }
+                    customPdfUrl={selectedChapter.lesson.pdfUrl}
+                  />
+                ) : (
+                  <>
                 {/* Original PDF Viewer (Direct Native Embed — Never Rewritten) */}
                 {resolvePdfViewerUrl(
                   selectedChapter.lesson.pdfUrl,
@@ -1667,6 +1688,8 @@ export const IrodoriA1Menu: React.FC<IrodoriA1MenuProps> = ({
                     </div>
                   )}
                 </div>
+                  </>
+                )}
               </div>
             )}
           </div>
@@ -1698,7 +1721,7 @@ export const IrodoriA1Menu: React.FC<IrodoriA1MenuProps> = ({
                 <button
                   key={ch.kai}
                   type="button"
-                  onClick={() => openChapter(ch.kai, 'presentation')}
+                  onClick={() => openChapter(ch.kai)}
                   className="bento-card-interactive p-4 sm:p-5 text-left flex flex-col justify-between gap-3.5"
                 >
                   <div className="space-y-2">
@@ -1738,7 +1761,9 @@ export const IrodoriA1Menu: React.FC<IrodoriA1MenuProps> = ({
                     <div className="text-[11px] font-mono-tabular text-[#64748B] dark:text-zinc-400">
                       {ch.lesson.lessonRefId}
                       {(ch.lesson.audioCount ?? 0) > 0 && ` · ${ch.lesson.audioCount} audio`}
-                      {(ch.lesson.imageCount ?? 0) > 0 && ` · ${ch.lesson.imageCount} img`}
+                      {ch.kai === 1
+                        ? ' · 18 hal. PDF'
+                        : (ch.lesson.imageCount ?? 0) > 0 && ` · ${ch.lesson.imageCount} img`}
                     </div>
                   </div>
 

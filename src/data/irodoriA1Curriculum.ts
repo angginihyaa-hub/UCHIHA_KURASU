@@ -1,3 +1,9 @@
+import {
+  IRODORI_A1_L01_PDF_FILE_NAME,
+  IRODORI_A1_L01_PDF_URL,
+  IRODORI_A1_L01_TRACKS,
+} from './irodoriA1L01';
+
 export interface PresentationSlot {
   title: string;
   slideUrl?: string;       // mis. link Canva / PDF / Google Slides / R2
@@ -86,66 +92,16 @@ export const IRODORI_A2_2_COVER = '/images/irodori-a2-2-cover.jpg';
 export const IRODORI_A1_COVER_URL = IRODORI_A1_COVER;
 export const IRODORI_A1_STORAGE_KEY = 'to_uchiha_irodori_a1_curriculum_v1';
 
-const L01_TRACK_TITLES: string[] = [
-  'Track 01 · おはようございます (Salam Pagi)',
-  'Track 02 · こんにちは (Salam Siang)',
-  'Track 03 · こんばんは (Salam Malam)',
-  'Track 04 · おやすみなさい (Selamat Tidur)',
-  'Track 05 · さようなら / またあした',
-  'Track 06 · ありがとうございます',
-  'Track 07 · すみません (Permisi / Maaf)',
-  'Track 08 · ごめんなさい',
-  'Track 09 · いってきます / いってらっしゃい',
-  'Track 10 · ただいま / おかえりなさい',
-  'Track 11 · いただきます / ごちそうさまでした',
-  'Track 12 · おつかれさまです',
-  'Track 13 · おさきに しつれいします',
-  'Track 14 · だいじょうぶですか',
-  'Track 15 · はい、だいじょうぶです',
-  'Track 16 · もういちど おねがいします',
-  'Track 17 · ゆっくり おねがいします',
-  'Track 18 · わかりました / わかりません',
-  'Track 19 · きいてください (Dengarkan)',
-  'Track 20 · いってください (Ucapkan)',
-  'Track 21 · よんでください (Bacalah)',
-  'Track 22 · かいてください (Tulislah)',
-  'Track 23 · みてください (Lihatlah)',
-  'Track 24 · あけてください / しめてください',
-  'Track 25 · Chōkai Situasi 1 — Pagi di Tempat Kerja',
-  'Track 26 · Chōkai Situasi 2 — Berterima Kasih',
-  'Track 27 · Chōkai Situasi 3 — Meminta Tolong Ulangi',
-  'Track 28 · Chōkai Situasi 4 — Pulang Kerja',
-  'Track 29 · Kosakata Salam & Respon A',
-  'Track 30 · Kosakata Salam & Respon B',
-  'Track 31 · Latihan Pengucapan Vokal Panjang',
-  'Track 32 · Latihan Intonasi Pertanyaan',
-  'Track 33 · Percakapan Mini 1 (Kantor/Pabrik)',
-  'Track 34 · Percakapan Mini 2 (Asrama)',
-  'Track 35 · Review Bab 1 Lengkap (a1-kai-01)',
-];
-
 function createL01SeedTracks(): LessonAudioTrack[] {
-  return L01_TRACK_TITLES.map((title, idx) => {
-    const trackNum = idx + 1;
-    const padded = String(trackNum).padStart(2, '0');
-    return {
-      id: `a1-kai-01-track-${padded}`,
-      trackNumber: trackNum,
-      fileName: `X_L01_${padded}.mp3`,
-      title,
-      audioUrl: '',
-      durationLabel: 'Placeholder (X_audio_L01.zip)',
-      scriptJp:
-        trackNum === 1
-          ? 'A: おはようございます。\nB: おはようございます。きょうも よろしくおねがいします。'
-          : undefined,
-      scriptId:
-        trackNum === 1
-          ? 'A: Selamat pagi. / B: Selamat pagi. Mohon bantuannya hari ini juga.'
-          : undefined,
-      isPlaceholder: true,
-    };
-  });
+  return IRODORI_A1_L01_TRACKS.map((t) => ({
+    id: `a1-kai-01-track-${t.code}`,
+    trackNumber: t.trackNumber,
+    fileName: t.fileName,
+    title: `${t.code} · ${t.label}`,
+    audioUrl: t.audioUrl,
+    durationLabel: 'Audio Asli (X_audio_L01.zip)',
+    isPlaceholder: false,
+  }));
 }
 
 export const IRODORI_A1_CHAPTERS: IrodoriChapter[] = Array.from(
@@ -158,20 +114,24 @@ export const IRODORI_A1_CHAPTERS: IrodoriChapter[] = Array.from(
       labelJp: `第${kai}課`,
       slug: `kai-${padded}`,
       titleJp: kai === 1 ? 'おはようございます' : undefined,
-      titleId: kai === 1 ? 'Salam di sekitar kita' : undefined,
+      titleId:
+        kai === 1
+          ? 'Salam di sekitar kita (こんにちは・お先に失礼します・ありがとうございます)'
+          : undefined,
       presentation: {
         title: `Materi Presentasi — 第${kai}課`,
       },
       lesson: {
         lessonRefId: `a1-kai-${padded}`,
-        storagePrefix: `irodori/a1/kai-${padded}`,
-        pdfSource: kai === 1 ? 'Bab 1.pdf' : undefined,
+        storagePrefix: kai === 1 ? 'materials/irodori/A1/L01' : `irodori/a1/kai-${padded}`,
+        pdfUrl: kai === 1 ? IRODORI_A1_L01_PDF_URL : undefined,
+        pdfSource: kai === 1 ? IRODORI_A1_L01_PDF_FILE_NAME : undefined,
         audioZipSource: kai === 1 ? 'X_audio_L01.zip' : undefined,
         audioCount: kai === 1 ? 35 : 0,
-        imageCount: kai === 1 ? 11 : 0,
+        imageCount: kai === 1 ? 18 : 0,
         summary:
           kai === 1
-            ? 'Seed awal Bab 1 (a1-kai-01 · 35 audio tracks dari X_audio_L01.zip & 11 gambar dari Bab 1.pdf). Ganti ringkasan, tautkan URL MP3, atau lengkapi skrip chōkai sesuai materi kelas.'
+            ? 'Materi resmi Bab 1 (第１課：おはようございます) — PDF asli 18 halaman (L1-1 s/d L1-18) dan 35 file audio asli dari X_audio_L01.zip (01-01 s/d 01-35).'
             : undefined,
         audioTracks: kai === 1 ? createL01SeedTracks() : [],
         illustrations: [],
@@ -180,18 +140,17 @@ export const IRODORI_A1_CHAPTERS: IrodoriChapter[] = Array.from(
             ? [
                 {
                   id: 'a1-kai-01-script-01',
-                  trackNumber: 1,
-                  title: 'Dialog Pembuka 第1課 (a1-kai-01)',
-                  jp: 'A：おはようございます。\nB：おはようございます。\nA：しごとは どうですか。\nB：はい、だいじょうぶです。ありがとうございます。',
-                  idText:
-                    'A: Selamat pagi. / B: Selamat pagi. / A: Bagaimana pekerjaannya? / B: Ya, baik-baik saja. Terima kasih.',
+                  trackNumber: 2,
+                  title: '聴解スクリプト L1-11 (Trek 01-02〜01-05, 01-10〜01-13)',
+                  jp: '1. こんにちは（01-02〜01-05）／ 2. お先に失礼します（01-10〜01-13）',
+                  idText: 'Lihat teks skrip asli pada PDF Bab 1 halaman L1-11 (Hal. 11).',
                 },
                 {
                   id: 'a1-kai-01-script-02',
-                  trackNumber: 25,
-                  title: 'Chōkai Situasi — Salam Pulang & Istirahat',
-                  jp: 'A：おさきに しつれいします。\nB：おつかれさまでした。また あした。',
-                  idText: 'A: Saya permisi pulang duluan. / B: Terima kasih atas kerja kerasnya. Sampai besok.',
+                  trackNumber: 18,
+                  title: '聴解スクリプト L1-12〜L1-13 (Trek 01-18〜01-25)',
+                  jp: '3. ありがとうございます（01-18〜01-25）',
+                  idText: 'Lihat teks skrip asli pada PDF Bab 1 halaman L1-12 s/d L1-13 (Hal. 12–13).',
                 },
               ]
             : [],
@@ -273,6 +232,15 @@ export function loadIrodoriA1Chapters(): IrodoriChapter[] {
     return base.map((def) => {
       const saved = byKai.get(def.kai);
       if (!saved) return def;
+
+      const savedTracks = Array.isArray(saved.lesson?.audioTracks)
+        ? saved.lesson!.audioTracks
+        : [];
+      const hasStaleL01Placeholders =
+        def.kai === 1 &&
+        (savedTracks.length === 0 ||
+          savedTracks.every((t) => !t.audioUrl?.trim() || t.fileName?.startsWith('X_L01_')));
+
       return {
         ...def,
         titleJp: saved.titleJp !== undefined ? saved.titleJp : def.titleJp,
@@ -287,13 +255,25 @@ export function loadIrodoriA1Chapters(): IrodoriChapter[] {
         lesson: {
           ...def.lesson,
           ...(saved.lesson || {}),
-          audioTracks: Array.isArray(saved.lesson?.audioTracks)
-            ? saved.lesson!.audioTracks
-            : def.lesson.audioTracks || [],
+          pdfUrl: saved.lesson?.pdfUrl?.trim() ? saved.lesson.pdfUrl : def.lesson.pdfUrl,
+          pdfSource: saved.lesson?.pdfSource?.trim() ? saved.lesson.pdfSource : def.lesson.pdfSource,
+          storagePrefix:
+            def.kai === 1 && saved.lesson?.storagePrefix === 'irodori/a1/kai-01'
+              ? def.lesson.storagePrefix
+              : saved.lesson?.storagePrefix || def.lesson.storagePrefix,
+          imageCount:
+            def.kai === 1 && (saved.lesson?.imageCount ?? 0) <= 11
+              ? def.lesson.imageCount
+              : saved.lesson?.imageCount ?? def.lesson.imageCount,
+          audioTracks: hasStaleL01Placeholders
+            ? def.lesson.audioTracks || []
+            : savedTracks.length > 0
+              ? savedTracks
+              : def.lesson.audioTracks || [],
           illustrations: Array.isArray(saved.lesson?.illustrations)
             ? saved.lesson!.illustrations
             : def.lesson.illustrations || [],
-          chokaiScripts: Array.isArray(saved.lesson?.chokaiScripts)
+          chokaiScripts: Array.isArray(saved.lesson?.chokaiScripts) && saved.lesson!.chokaiScripts.length > 0
             ? saved.lesson!.chokaiScripts
             : def.lesson.chokaiScripts || [],
         },

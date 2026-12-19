@@ -523,15 +523,7 @@ function buildScaffoldIrodoriLevelMateri(levelId: 'A2-1' | 'A2-2'): CurriculumIt
   });
 }
 
-function buildLegacyA1KotobaItems(a1Chapters: IrodoriChapter[]): CurriculumItem[] {
-  const ch1 = a1Chapters.find((c) => c.kai === 1);
-  const trackByNum = new Map<number, string>();
-  for (const t of ch1?.lesson.audioTracks || []) {
-    if (t.audioUrl?.trim()) {
-      trackByNum.set(t.trackNumber, t.audioUrl.trim());
-    }
-  }
-
+function buildLegacyA1KotobaItems(_a1Chapters: IrodoriChapter[]): CurriculumItem[] {
   return A1_KAI01_KOTOBA_SEED.map((seed) => {
     const padded = String(seed.trackNum).padStart(2, '0');
     const exFuri = deriveFuriganaFromJapanese(seed.exampleJp);
@@ -547,7 +539,7 @@ function buildLegacyA1KotobaItems(a1Chapters: IrodoriChapter[]): CurriculumItem[
       romaji: seed.romaji,
       meaningId: seed.meaningId,
       pdfUrl: '',
-      audioUrl: trackByNum.get(seed.trackNum) || '',
+      audioUrl: '',
       examples: [
         {
           jp: seed.exampleJp,
@@ -558,7 +550,7 @@ function buildLegacyA1KotobaItems(a1Chapters: IrodoriChapter[]): CurriculumItem[
       ],
       explanation: seed.explanation,
       sortOrder: seed.trackNum,
-      tags: ['aisatsu', 'kai-01', `X_L01_${padded}.mp3`],
+      tags: ['aisatsu', 'kai-01'],
       source: 'legacy-seed',
     };
   });
