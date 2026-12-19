@@ -12,6 +12,8 @@ import {
   Clock,
   Crown,
   Download,
+  Edit3,
+  Eye,
   FileUp,
   Flame,
   GraduationCap,
@@ -31,14 +33,14 @@ import {
   Star,
   Sun,
   Target,
-  Trophy,
   Unlock,
   User,
   Zap,
 } from 'lucide-react';
-import type { StudentDashboardResponse } from '../lib/api';
+import type { AdminOverviewResponse, StudentDashboardResponse } from '../lib/api';
 import { downloadCertificatePng, shareCertificateCard } from '../lib/certificate';
 import { buildWhatsappUrl, formatDurationIndo } from '../lib/whatsapp';
+import { toAppRole, type AppRole } from '../types/curriculum';
 import type { ExamAttempt, StudentBadge } from '../types/jft';
 import {
   CURRICULUM_STORAGE_KEY,
@@ -49,7 +51,9 @@ import {
 } from '../data/curriculumBuckets';
 import { IRODORI_A1_STORAGE_KEY } from '../data/irodoriA1Curriculum';
 import { useAppTheme } from '../utils/theme';
+import { AdminStepPreview } from './AdminStepPreview';
 import { CurriculumImportPanel } from './CurriculumImportPanel';
+import { HostClassControlPanel } from './HostClassControlPanel';
 import { IrodoriHubMenu } from './irodori/IrodoriHubMenu';
 import { PracticeHubView } from './PracticeHubView';
 import { RangkumanBunpou } from './RangkumanBunpou';
@@ -57,6 +61,11 @@ import { StudentInsightsPanel } from './StudentInsightsPanel';
 
 interface StudentDashboardProps {
   data: StudentDashboardResponse;
+  role?: AppRole;
+  hostOverview?: AdminOverviewResponse | null;
+  hostLoading?: boolean;
+  onRefreshHostOverview?: () => Promise<void> | void;
+  onOpenHostStudio?: (initialTab?: 'questions' | 'steps') => void;
   startingStep: number | null;
   error: string | null;
   onStartStep: (stepNumber: number) => void;
@@ -124,6 +133,11 @@ type StepFilterMode = 'all' | 'open' | 'crucial' | 'passed' | 'locked';
 
 export const StudentDashboard: React.FC<StudentDashboardProps> = ({
   data,
+  role,
+  hostOverview = null,
+  hostLoading = false,
+  onRefreshHostOverview,
+  onOpenHostStudio,
   startingStep,
   error,
   onStartStep,
@@ -132,18 +146,20 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
   onLogout,
 }) => {
   const { user, activeExam, gamification } = data;
+  const appRole: AppRole = role ?? toAppRole(user.role);
+  const isHost = appRole === 'host';
   const steps = Array.isArray(data.steps) ? data.steps : [];
   const attempts = Array.isArray(data.attempts) ? data.attempts : [];
 
   const [confirmRestartStep, setConfirmRestartStep] = useState<number | null>(null);
+  const [hostPreviewStep, setHostPreviewStep] = useState<number | null>(null);
   const [showIrodoriLockedModal, setShowIrodoriLockedModal] = useState(false);
   const [activeTab, setActiveTab] = useState<DashboardTab>('beranda');
   const [homeSubView, setHomeSubView] = useState<HomeSubView>('root');
   const [irodoriInitialLevel, setIrodoriInitialLevel] = useState<IrodoriTrackLevelId | null>(null);
   const [toMateriTab, setToMateriTab] = useState<'cbt' | 'error-review' | 'flashcards'>('cbt');
-  const [practiceInitMode, setPracticeInitMode] = useState<'wrong' | 'flashcards'>('wrong');
+  const [_practiceInitMode, setPracticeInitMode] = useState<'wrong' | 'flashcards'>('wrong');
   const [practiceInitStep, setPracticeInitStep] = useState<number | undefined>(undefined);
-  const [leaderboardStep, setLeaderboardStep] = useState<number>(() => Math.max(1, user.unlockedStep));
   const [certBusyId, setCertBusyId] = useState<string | null>(null);
   const [stepFilter, setStepFilter] = useState<StepFilterMode>('all');
   const [stepSearch, setStepSearch] = useState('');
@@ -187,7 +203,7 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
     };
   }, [activeTab, homeSubView]);
 
-  const isIrodoriApproved = Boolean(user.irodoriApproved || user.role === 'admin');
+  const isIrodoriApproved = Boolean(isHost || user.irodoriApproved || user.role === 'admin');
 
   useEffect(() => {
     if (!isIrodoriApproved && homeSubView === 'irodori') {
@@ -304,26 +320,46 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
   const overallCompletionPct =
     steps.length > 0 ? Math.min(100, Math.round((passedStepsCount / steps.length) * 100)) : 0;
 
-  const firstName = user.fullName.trim().split(/\s+/)[0] || user.fullName;
-  const greetingName =
-    firstName.toLowerCase() === 'anggi' ? 'Anggi Sensei' : user.fullName;
+  const greetingName = isHost ? 'Anggi Sensei' : user.fullName;
   const streakDays = gamification ? gamification.currentStreakDays : 0;
-  const unreadNotifCount = (activeExam ? 1 : 0) + (openReadyCount > 0 ? 1 : 0);
+  const hostInExamCount = useMemo(
+    () => (hostOverview?.students || []).filter((s) => s.status === 'IN_EXAM').length,
+    [hostOverview?.students],
+  );
+  const unreadNotifCount = isHost
+    ? hostInExamCount + Math.min(3, (hostOverview?.activityLog || []).length)
+    : (activeExam ? 1 : 0) + (openReadyCount > 0 ? 1 : 0);
 
   // Weekly progress ring geometry (SVG r=18, C=113.1)
   const ringCircumference = 2 * Math.PI * 18;
   const ringOffset = ringCircumference * (1 - weeklySummary.ringPct / 100);
 
+  if (isHost && hostPreviewStep !== null) {
+    return (
+      <AdminStepPreview
+        steps={hostOverview?.steps || steps}
+        questions={hostOverview?.questions || []}
+        initialStepNumber={hostPreviewStep}
+        onChangeStep={(next) => setHostPreviewStep(next)}
+        onEditQuestion={() => {
+          setHostPreviewStep(null);
+          onOpenHostStudio?.('questions');
+        }}
+        onClose={() => setHostPreviewStep(null)}
+      />
+    );
+  }
+
   return (
     <div className="bento-shell flex flex-col pb-24 md:pb-10">
-      {/* Global Header: Avatar, Halo + Selamat Belajar, Notifikasi */}
+      {/* Global Header: Role-Based (`host` vs `member`) */}
       <header className="sticky top-0 z-30 bento-header">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 h-[72px] flex items-center justify-between gap-3">
-          {/* Left: Avatar + Halo, Anggi Sensei! + Selamat Belajar, アンギ先生 */}
+          {/* Left: Avatar + Role-Based Greeting + Subtitle */}
           <div className="flex items-center gap-3 min-w-0">
             <div className="relative shrink-0">
               <div className="w-11 h-11 rounded-full bg-[#1E2238] dark:bg-[#6366F1] text-white font-bold text-xs flex items-center justify-center shadow-xs">
-                {getInitials(user.fullName)}
+                {getInitials(isHost ? 'Anggi Sensei' : user.fullName)}
               </div>
               <span
                 className="absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 rounded-full bg-[#10B981] border-2 border-[#F6F7F9] dark:border-[#0B0D13]"
@@ -331,9 +367,16 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
               />
             </div>
             <div className="min-w-0 leading-tight space-y-0.5">
-              <h1 className="text-sm sm:text-base font-extrabold text-[#1E2238] dark:text-white truncate">
-                Halo, {greetingName}!
-              </h1>
+              <div className="flex items-center gap-2 min-w-0">
+                <h1 className="text-sm sm:text-base font-extrabold text-[#1E2238] dark:text-white truncate">
+                  Halo, {greetingName}!
+                </h1>
+                {isHost && (
+                  <span className="px-2 py-0.5 rounded-full bg-[#1E2238] dark:bg-[#6366F1] text-white text-[10px] font-extrabold uppercase tracking-wider shrink-0">
+                    Host
+                  </span>
+                )}
+              </div>
               <p className="text-[11px] sm:text-xs font-medium text-[#64748B] dark:text-zinc-400 truncate font-jp">
                 Selamat Belajar, アンギ先生
               </p>
@@ -426,7 +469,16 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
           </div>
 
           <div className="px-3 text-xs font-mono-tabular text-[#64748B] dark:text-zinc-400 whitespace-nowrap">
-            Step {user.unlockedStep} · <span className="font-bold text-[#1E2238] dark:text-white">{passedStepsCount}</span>/{steps.length || 34} Lulus
+            {isHost ? (
+              <>
+                Host · <span className="font-bold text-[#1E2238] dark:text-white">{hostOverview?.students?.length ?? 0}</span> Peserta ·{' '}
+                <span className="font-bold text-[#1E2238] dark:text-white">{hostOverview?.questions?.length ?? 0}</span> Soal
+              </>
+            ) : (
+              <>
+                Step {user.unlockedStep} · <span className="font-bold text-[#1E2238] dark:text-white">{passedStepsCount}</span>/{steps.length || 34} Lulus
+              </>
+            )}
           </div>
         </nav>
 
@@ -551,9 +603,10 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
               </section>
             )}
 
-            {/* Submenu いろどり: Cover アンギ先生 + 3 Level Pastel (Only accessible when approved by Admin) */}
+            {/* Submenu いろどり: 3 Level Pastel + Cover Masing-masing */}
             {homeSubView === 'irodori' && isIrodoriApproved && (
               <IrodoriHubMenu
+                role={appRole}
                 initialLevel={irodoriInitialLevel}
                 onBack={() => {
                   setIrodoriInitialLevel(null);
@@ -588,7 +641,7 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
                 {/* Satu kontainer putih dengan Grid 2x2 */}
                 <div className="bento-card rounded-3xl p-4 sm:p-6">
                   <div className="grid grid-cols-2 gap-3.5 sm:gap-4">
-                    {/* 1. Materi & Soal (Connected directly to TO UCHIHA CBT Mode) */}
+                    {/* 1. Materi & Soal — Latihan & Kuis */}
                     <button
                       type="button"
                       onClick={() => {
@@ -610,31 +663,39 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
                           Materi &amp; Soal
                         </div>
                         <p className="text-[11px] sm:text-xs text-[#64748B] dark:text-zinc-400">
-                          CBT TO UCHIHA · KKM 220/250 &amp; Pembahasan
+                          Latihan &amp; Kuis (CBT TO UCHIHA)
                         </p>
                       </div>
                     </button>
 
-                    {/* 2. Impor JSON / CSV */}
+                    {/* 2. Impor JSON / CSV — Unggah data */}
                     <button
                       type="button"
                       onClick={() => setHomeSubView('to-import')}
                       className="group rounded-2xl p-4 sm:p-5 text-left bg-[#F6F7F9] dark:bg-white/[0.04] hover:bg-white dark:hover:bg-white/[0.08] border border-[#E5E7EB] dark:border-white/10 hover:border-[#CBD5E1] transition-all flex flex-col justify-between gap-4 min-h-[152px]"
                     >
-                      <div className="w-10 h-10 rounded-xl bg-[#FFF7ED] dark:bg-amber-500/20 border border-[#FED7AA] dark:border-amber-400/30 text-[#D97706] dark:text-amber-300 flex items-center justify-center">
-                        <FileUp className="w-5 h-5" />
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="w-10 h-10 rounded-xl bg-[#FFF7ED] dark:bg-amber-500/20 border border-[#FED7AA] dark:border-amber-400/30 text-[#D97706] dark:text-amber-300 flex items-center justify-center">
+                          <FileUp className="w-5 h-5" />
+                        </div>
+                        {!isHost && (
+                          <span className="px-2 py-0.5 rounded-full bg-white dark:bg-white/10 border border-[#E5E7EB] dark:border-white/12 text-[10px] font-bold text-[#64748B] dark:text-zinc-400 inline-flex items-center gap-1">
+                            <Lock className="w-2.5 h-2.5" />
+                            <span>Baca Saja</span>
+                          </span>
+                        )}
                       </div>
                       <div className="space-y-1">
                         <div className="text-sm sm:text-base font-extrabold text-[#1E2238] dark:text-white">
                           Impor JSON / CSV
                         </div>
                         <p className="text-[11px] sm:text-xs text-[#64748B] dark:text-zinc-400">
-                          Validasi &amp; Upload Materi Kurikulum
+                          {isHost ? 'Unggah data' : 'Unggah data (Khusus Host)'}
                         </p>
                       </div>
                     </button>
 
-                    {/* 3. Paket Step */}
+                    {/* 3. Paket Step — Langkah belajar */}
                     <button
                       type="button"
                       onClick={() => setHomeSubView('to-steps')}
@@ -653,12 +714,12 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
                           Paket Step
                         </div>
                         <p className="text-[11px] sm:text-xs text-[#64748B] dark:text-zinc-400">
-                          Simulasi CBT 60 Menit · KKM 220
+                          Langkah belajar
                         </p>
                       </div>
                     </button>
 
-                    {/* 4. Rangkuman Bunpou */}
+                    {/* 4. Rangkuman Bunpou — Tata bahasa */}
                     <button
                       type="button"
                       onClick={() => setHomeSubView('to-bunpou')}
@@ -677,7 +738,7 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
                           Rangkuman Bunpou
                         </div>
                         <p className="text-[11px] sm:text-xs text-[#64748B] dark:text-zinc-400">
-                          64 Pola Kalimat JFT-Basic A2
+                          Tata bahasa
                         </p>
                       </div>
                     </button>
@@ -769,6 +830,10 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
                             type="button"
                             disabled={startingStep !== null || (!activeExam && !heroTargetStep)}
                             onClick={() => {
+                              if (isHost) {
+                                setHostPreviewStep(heroTargetStep?.stepNumber || 1);
+                                return;
+                              }
                               if (activeExam) {
                                 onStartStep(activeExam.stepNumber);
                               } else if (heroTargetStep) {
@@ -777,19 +842,39 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
                             }}
                             className="bento-cta min-h-[46px] px-5 py-2.5 rounded-xl text-sm font-bold inline-flex items-center justify-center gap-2 disabled:opacity-60 whitespace-nowrap"
                           >
-                            <Play className="w-4 h-4 fill-current" />
-                            <span>
-                              {startingStep !== null
-                                ? 'Memuat CBT...'
-                                : activeExam
-                                  ? `Lanjutkan Step ${activeExam.stepNumber}`
-                                  : heroTargetStep
-                                    ? `Mulai CBT Step ${heroTargetStep.stepNumber}`
-                                    : 'Pilih Paket Step'}
-                            </span>
+                            {isHost ? (
+                              <>
+                                <Eye className="w-4 h-4" />
+                                <span>
+                                  Pratinjau CBT Step {heroTargetStep?.stepNumber || 1}
+                                </span>
+                              </>
+                            ) : (
+                              <>
+                                <Play className="w-4 h-4 fill-current" />
+                                <span>
+                                  {startingStep !== null
+                                    ? 'Memuat CBT...'
+                                    : activeExam
+                                      ? `Lanjutkan Step ${activeExam.stepNumber}`
+                                      : heroTargetStep
+                                        ? `Mulai CBT Step ${heroTargetStep.stepNumber}`
+                                        : 'Pilih Paket Step'}
+                                </span>
+                              </>
+                            )}
                           </button>
 
-                          {activeExam ? (
+                          {isHost && onOpenHostStudio ? (
+                            <button
+                              type="button"
+                              onClick={() => onOpenHostStudio('questions')}
+                              className="min-h-[38px] px-4 py-1.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-xs font-semibold text-white inline-flex items-center justify-center gap-1.5"
+                            >
+                              <Edit3 className="w-3.5 h-3.5" />
+                              <span>Tambah / Edit Bank Soal</span>
+                            </button>
+                          ) : activeExam ? (
                             <button
                               type="button"
                               onClick={() => setConfirmRestartStep(activeExam.stepNumber)}
@@ -867,25 +952,40 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
                                   <button
                                     type="button"
                                     disabled={startingStep !== null}
-                                    onClick={() =>
-                                      st.inProgress
-                                        ? onStartStep(st.stepNumber)
-                                        : st.attemptCount > 0
-                                          ? onRestartStep(st.stepNumber)
-                                          : onStartStep(st.stepNumber)
-                                    }
+                                    onClick={() => {
+                                      if (isHost) {
+                                        setHostPreviewStep(st.stepNumber);
+                                        return;
+                                      }
+                                      if (st.inProgress) {
+                                        onStartStep(st.stepNumber);
+                                      } else if (st.attemptCount > 0) {
+                                        onRestartStep(st.stepNumber);
+                                      } else {
+                                        onStartStep(st.stepNumber);
+                                      }
+                                    }}
                                     className="flex-1 min-h-[38px] px-3 py-1.5 rounded-xl bg-[#1E2238] dark:bg-[#FF4F38] text-white text-xs font-bold inline-flex items-center justify-center gap-1.5 disabled:opacity-60"
                                   >
-                                    <Play className="w-3.5 h-3.5" />
-                                    <span>
-                                      {startingStep === st.stepNumber
-                                        ? 'Memuat...'
-                                        : st.inProgress
-                                          ? 'Lanjutkan CBT'
-                                          : st.attemptCount > 0
-                                            ? 'Ulangi CBT'
-                                            : 'Mulai CBT'}
-                                    </span>
+                                    {isHost ? (
+                                      <>
+                                        <Eye className="w-3.5 h-3.5" />
+                                        <span>Pratinjau &amp; Kunci</span>
+                                      </>
+                                    ) : (
+                                      <>
+                                        <Play className="w-3.5 h-3.5" />
+                                        <span>
+                                          {startingStep === st.stepNumber
+                                            ? 'Memuat...'
+                                            : st.inProgress
+                                              ? 'Lanjutkan CBT'
+                                              : st.attemptCount > 0
+                                                ? 'Ulangi CBT'
+                                                : 'Mulai CBT'}
+                                        </span>
+                                      </>
+                                    )}
                                   </button>
 
                                   {lastAttemptForStep && (
@@ -964,9 +1064,16 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
               </div>
             )}
 
-            {/* Submenu TO 準備 -> Impor JSON / CSV */}
+            {/* Submenu TO 準備 -> Impor JSON / CSV (RBAC: Host Full Access vs Member Read-Only) */}
             {homeSubView === 'to-import' && (
-              <CurriculumImportPanel onBack={() => setHomeSubView('to-junbi')} />
+              <CurriculumImportPanel
+                role={appRole}
+                onBack={() => setHomeSubView('to-junbi')}
+                onSyncedCloud={onRefreshHostOverview}
+                onOpenManageSteps={
+                  isHost && onOpenHostStudio ? () => onOpenHostStudio('steps') : undefined
+                }
+              />
             )}
 
             {/* Submenu TO 準備 -> Rangkuman Bunpou */}
@@ -986,9 +1093,21 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
                     <ArrowLeft className="w-4 h-4" />
                     <span>Kembali ke TO 準備</span>
                   </button>
-                  <span className="text-xs font-mono-tabular text-[#64748B] dark:text-zinc-400">
-                    {passedStepsCount}/{steps.length || 34} Step Lulus
-                  </span>
+                  <div className="flex items-center gap-2">
+                    {isHost && onOpenHostStudio && (
+                      <button
+                        type="button"
+                        onClick={() => onOpenHostStudio('steps')}
+                        className="min-h-[38px] px-3.5 py-1.5 rounded-xl bg-[#1E2238] dark:bg-[#6366F1] text-white text-xs font-bold inline-flex items-center gap-1.5"
+                      >
+                        <Edit3 className="w-3.5 h-3.5" />
+                        <span>Kelola Paket Step</span>
+                      </button>
+                    )}
+                    <span className="text-xs font-mono-tabular text-[#64748B] dark:text-zinc-400">
+                      {isHost ? `${steps.length} Paket Step` : `${passedStepsCount}/${steps.length || 34} Step Lulus`}
+                    </span>
+                  </div>
                 </div>
 
             {/* Active Exam Resume Notice with Saved Progress */}
@@ -1256,7 +1375,21 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
                         </div>
 
                         <div className="space-y-2 pt-1">
-                          {isLocked ? (
+                          {isHost ? (
+                            <button
+                              type="button"
+                              disabled={step.questionCount === 0}
+                              onClick={() => setHostPreviewStep(step.stepNumber)}
+                              className="w-full min-h-[44px] px-4 py-2.5 rounded-xl bg-[#1E2238] dark:bg-[#6366F1] hover:opacity-95 text-white font-semibold text-sm flex items-center justify-center gap-2 disabled:opacity-50"
+                            >
+                              <Eye className="w-4 h-4" />
+                              <span>
+                                {step.questionCount > 0
+                                  ? `Pratinjau Step ${step.stepNumber} (${step.questionCount} Soal)`
+                                  : 'Belum Ada Soal'}
+                              </span>
+                            </button>
+                          ) : isLocked ? (
                             <div className="w-full min-h-[44px] px-4 py-2.5 rounded-xl bg-[#F5F5F4] dark:bg-white/[0.04] border border-[#E5E5E2] dark:border-white/10 text-xs text-[#64748B] dark:text-zinc-400 flex items-center justify-center gap-2 text-center">
                               <Lock className="w-3.5 h-3.5 shrink-0" />
                               <span>Lulus Step {step.stepNumber - 1} (≥ 220) untuk membuka</span>
@@ -1338,10 +1471,67 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
           </>
         )}
 
-        {/* TAB 2: PROGRES (Progres Irodori A1/A2-1/A2-2 + Ringkasan Step TO, Radar, Riwayat & Leaderboard) */}
+        {/* TAB 2: PROGRES (RBAC: Host Rekap Kelas & Kontrol Admin vs Member Progres Pribadi) */}
         {activeTab === 'progres' && (
           <section className="space-y-6 animate-fade-up">
-            {/* A. Progres Per Level Irodori (Akumulasi kotoba, bunpou, materi, renshuu) */}
+            {isHost ? (
+              <>
+                <HostClassControlPanel
+                  overview={hostOverview}
+                  loading={hostLoading}
+                  onRefresh={() => onRefreshHostOverview?.()}
+                  onViewAttempt={onViewAttempt}
+                />
+
+                {/* Ringkasan Ketersediaan Materi Irodori (A1 / A2-1 / A2-2) untuk Host */}
+                <div className="bento-card rounded-3xl p-5 sm:p-6 space-y-4">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <h2 className="text-base sm:text-lg font-extrabold text-[#1E2238] dark:text-white">
+                        Ketersediaan Materi Kurikulum いろどり (A1 · A2-1 · A2-2)
+                      </h2>
+                      <p className="text-xs text-[#64748B] dark:text-zinc-400 mt-0.5">
+                        Jumlah item aktif pada bucket 言葉 (Kotoba), 文法 (Bunpou), MATERI, dan 練習 (Renshuu).
+                      </p>
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5">
+                    {(['A1', 'A2-1', 'A2-2'] as const).map((lvlId) => {
+                      const summary = irodoriLevelsProgress[lvlId];
+                      return (
+                        <button
+                          key={lvlId}
+                          type="button"
+                          onClick={() => {
+                            setIrodoriInitialLevel(lvlId);
+                            setActiveTab('beranda');
+                            setHomeSubView('irodori');
+                          }}
+                          className="rounded-2xl p-4 bg-[#F6F7F9] dark:bg-white/[0.04] border border-[#E5E7EB] dark:border-white/10 text-left space-y-2 hover:border-[#6366F1] transition-colors"
+                        >
+                          <div className="flex items-center justify-between">
+                            <span className="text-xs font-extrabold font-mono-tabular text-[#1E2238] dark:text-white">
+                              Level {lvlId}
+                            </span>
+                            <span className="text-xs font-mono-tabular font-bold text-[#4F46E5] dark:text-indigo-300">
+                              {summary.totalItems} item
+                            </span>
+                          </div>
+                          <div className="grid grid-cols-2 gap-1.5 text-[11px] font-mono-tabular text-[#64748B] dark:text-zinc-400">
+                            <span>Kotoba: {summary.kotoba.total}</span>
+                            <span>Bunpou: {summary.bunpou.total}</span>
+                            <span>Materi: {summary.materi.total}</span>
+                            <span>Renshuu: {summary.renshuu.total}</span>
+                          </div>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              </>
+            ) : (
+              <>
+            {/* A. Progres Per Level Irodori Milik Member Sendiri */}
             <div className="bento-card rounded-3xl p-5 sm:p-6 space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
@@ -1722,209 +1912,24 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
                 </div>
               )}
             </div>
-
-            {gamification && (
-              <div className="space-y-6">
-            {/* Overall Class Leaderboard */}
-            <div className="bento-card p-5 sm:p-6 space-y-5">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="flex items-center gap-2.5">
-                  <div className="w-9 h-9 rounded-xl bg-[#FEF3C7] dark:bg-amber-500/20 border border-[#FDE68A] dark:border-amber-400/30 text-[#F59E0B] dark:text-amber-300 flex items-center justify-center">
-                    <Trophy className="w-5 h-5" />
-                  </div>
-                  <div>
-                    <h2 className="text-lg font-extrabold text-[#1E2238] dark:text-white">
-                      Papan Peringkat Kelas
-                    </h2>
-                    <p className="text-xs text-[#64748B] dark:text-zinc-400">Urutan berdasarkan Step terbuka &amp; rata-rata skor</p>
-                  </div>
-                </div>
-                <span className="px-3 py-1.5 rounded-full bg-[#F5F5F4] dark:bg-white/10 border border-[#E5E5E2] dark:border-white/10 text-xs text-[#1E2238] dark:text-zinc-200">
-                  Posisi Anda:{' '}
-                  <strong className="text-[#10B981] font-mono-tabular">
-                    {gamification.currentUserRank
-                      ? `#${gamification.currentUserRank} dari ${gamification.totalActiveClassMembers} siswa`
-                      : 'Belum ada'}
-                  </strong>
-                </span>
-              </div>
-
-              {/* Top 3 Podium Cards */}
-              {gamification.classLeaderboard.length >= 3 && (
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                  {gamification.classLeaderboard.slice(0, 3).map((entry) => {
-                    const podiumStyle =
-                      entry.rank === 1
-                        ? 'bg-[#FFFBEB] dark:bg-amber-500/15 border-[#FCD34D] dark:border-amber-400/45'
-                        : entry.rank === 2
-                          ? 'bg-[#F8FAFC] dark:bg-white/[0.06] border-[#CBD5E1] dark:border-white/20'
-                          : 'bg-[#FFF7ED] dark:bg-orange-500/15 border-[#FDBA74] dark:border-orange-400/40';
-                    const rankBadge =
-                      entry.rank === 1
-                        ? 'bg-[#F59E0B] text-white'
-                        : entry.rank === 2
-                          ? 'bg-[#64748B] text-white'
-                          : 'bg-[#EA580C] text-white';
-                    return (
-                      <div key={entry.username} className={`rounded-2xl border p-4 space-y-2 ${podiumStyle}`}>
-                        <div className="flex items-center justify-between">
-                          <span className={`px-2.5 py-0.5 rounded-full text-xs font-extrabold font-mono-tabular ${rankBadge}`}>
-                            #{entry.rank}
-                          </span>
-                          <span className="text-xs font-mono-tabular font-bold text-[#059669] dark:text-emerald-300">
-                            Step {entry.unlockedStep}
-                          </span>
-                        </div>
-                        <div className="font-bold text-[#1E2238] dark:text-white truncate">
-                          {entry.fullName}{' '}
-                          {entry.isCurrentUser && <span className="text-xs text-[#FF4F38] dark:text-red-400">(Anda)</span>}
-                        </div>
-                        <div className="flex items-center justify-between text-xs text-[#64748B] dark:text-zinc-400 font-mono-tabular">
-                          <span>{entry.passedStepsCount} Lulus</span>
-                          <span className="text-[#1E2238] dark:text-white font-bold">Avg {entry.averageScore}/250</span>
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              )}
-
-              <div className="divide-y divide-[#E5E5E2] dark:divide-white/10 rounded-2xl border border-[#E5E5E2] dark:border-white/10 overflow-hidden bg-white dark:bg-[#0B0D13]/70">
-                {gamification.classLeaderboard.length === 0 ? (
-                  <div className="p-6 text-sm text-[#64748B] dark:text-zinc-400 text-center">
-                    Belum ada data peringkat kelas.
-                  </div>
-                ) : (
-                  gamification.classLeaderboard.map((entry) => (
-                    <div
-                      key={entry.username}
-                      className={`px-4 py-3.5 flex flex-wrap items-center justify-between gap-3 ${
-                        entry.isCurrentUser ? 'bg-[#FFF1F2] dark:bg-red-950/35 border-l-4 border-l-[#FF4F38]' : ''
-                      }`}
-                    >
-                      <div className="flex items-center gap-3 min-w-0">
-                        <span
-                          className={`w-8 h-8 rounded-full font-bold text-xs font-mono-tabular flex items-center justify-center shrink-0 ${
-                            entry.rank === 1
-                              ? 'bg-[#F59E0B] text-white'
-                              : entry.rank === 2
-                                ? 'bg-[#64748B] text-white'
-                                : entry.rank === 3
-                                  ? 'bg-[#EA580C] text-white'
-                                  : 'bg-[#F5F5F4] dark:bg-white/10 text-[#1E2238] dark:text-zinc-300'
-                          }`}
-                        >
-                          #{entry.rank}
-                        </span>
-                        <div className="min-w-0">
-                          <div className="text-sm font-bold text-[#1E2238] dark:text-white truncate">
-                            {entry.fullName}{' '}
-                            {entry.isCurrentUser && (
-                              <span className="text-xs text-[#FF4F38] dark:text-red-400 font-semibold">(Anda)</span>
-                            )}
-                          </div>
-                          <div className="text-xs text-[#64748B] dark:text-zinc-400">
-                            @{entry.username} · {entry.passedStepsCount} Step Lulus ·{' '}
-                            {entry.totalAttempts}x percobaan
-                          </div>
-                        </div>
-                      </div>
-
-                      <div className="flex items-center gap-4 text-xs font-mono-tabular shrink-0">
-                        <div className="text-right">
-                          <div className="text-[#64748B] dark:text-zinc-400">Terbuka</div>
-                          <div className="font-bold text-[#059669] dark:text-emerald-400">Step {entry.unlockedStep}</div>
-                        </div>
-                        <div className="text-right">
-                          <div className="text-[#64748B] dark:text-zinc-400">Rata-rata</div>
-                          <div className="font-bold text-[#1E2238] dark:text-white">{entry.averageScore}/250</div>
-                        </div>
-                      </div>
-                    </div>
-                  ))
-                )}
-              </div>
-            </div>
-
-            {/* Per-Step Top 10 Leaderboard */}
-            <div className="bento-card p-5 sm:p-6 space-y-4">
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <h3 className="text-base font-extrabold text-[#1E2238] dark:text-white">
-                  Top 10 Nilai Tertinggi Per Step
-                </h3>
-                <select
-                  value={leaderboardStep}
-                  onChange={(e) => setLeaderboardStep(Number(e.target.value))}
-                  aria-label="Pilih Step papan peringkat"
-                  className="min-h-[40px] px-3 py-1.5 rounded-xl bg-white dark:bg-[#0B0D13] border border-[#E5E5E2] dark:border-white/15 text-xs text-[#1E2238] dark:text-zinc-200"
-                >
-                  {steps.map((s) => (
-                    <option key={s.stepNumber} value={s.stepNumber}>
-                      {s.title}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              {(() => {
-                const list = gamification.stepLeaderboards[leaderboardStep] || [];
-                if (list.length === 0) {
-                  return (
-                    <div className="rounded-2xl border border-[#E5E5E2] dark:border-white/10 bg-[#FAFAF9] dark:bg-[#0B0D13]/70 p-6 text-sm text-[#64748B] dark:text-zinc-400 text-center">
-                      Belum ada nilai masuk untuk Step {leaderboardStep}.
-                    </div>
-                  );
-                }
-                return (
-                  <div className="divide-y divide-[#E5E5E2] dark:divide-white/10 rounded-2xl border border-[#E5E5E2] dark:border-white/10 overflow-hidden bg-white dark:bg-[#0B0D13]/70">
-                    {list.map((row) => (
-                      <div
-                        key={`${leaderboardStep}-${row.username}`}
-                        className={`px-4 py-3 flex items-center justify-between gap-3 ${
-                          row.isCurrentUser ? 'bg-[#FFF1F2] dark:bg-red-950/35 border-l-4 border-l-[#FF4F38]' : ''
-                        }`}
-                      >
-                        <div className="flex items-center gap-3 min-w-0">
-                          <span className="w-7 text-center font-mono-tabular font-bold text-xs text-[#64748B] dark:text-zinc-300">
-                            #{row.rank}
-                          </span>
-                          <div className="min-w-0">
-                            <div className="text-sm font-semibold text-[#1E2238] dark:text-white truncate">
-                              {row.fullName}{' '}
-                              {row.isCurrentUser && (
-                                <span className="text-xs text-[#FF4F38] dark:text-red-400">(Anda)</span>
-                              )}
-                            </div>
-                            <div className="text-xs text-[#64748B] dark:text-zinc-400">
-                              Waktu: {formatDurationIndo(row.durationSecondsUsed)}
-                            </div>
-                          </div>
-                        </div>
-                        <span className="font-mono-tabular font-bold text-sm text-[#059669] dark:text-emerald-400 shrink-0">
-                          {row.score} / {row.maxScore}
-                        </span>
-                      </div>
-                    ))}
-                  </div>
-                );
-              })()}
-            </div>
-              </div>
+              </>
             )}
           </section>
         )}
 
-        {/* TAB 3: NOTIFIKASI */}
+        {/* TAB 3: NOTIFIKASI (RBAC: Host Aktivitas Kelas vs Member Pengingat Pribadi) */}
         {activeTab === 'notifikasi' && (
           <section className="space-y-4 animate-fade-up">
             <div className="bento-card rounded-3xl p-5 sm:p-6 space-y-4">
               <div className="flex items-center justify-between">
                 <div>
                   <h2 className="text-lg font-extrabold text-[#1E2238] dark:text-white">
-                    Notifikasi &amp; Pengingat Belajar
+                    {isHost ? 'Notifikasi & Aktivitas Kelas (Host)' : 'Notifikasi & Pengingat Belajar'}
                   </h2>
                   <p className="text-xs text-[#64748B] dark:text-zinc-400 mt-0.5">
-                    Status ujian aktif, Step baru yang terbuka, dan aktivitas terbaru.
+                    {isHost
+                      ? 'Aktivitas masuk, pengerjaan simulasi CBT, dan pengumpulan skor peserta kelas.'
+                      : 'Status ujian aktif, Step baru yang terbuka, dan riwayat hasil simulasi Anda.'}
                   </p>
                 </div>
                 <span className="px-2.5 py-1 rounded-full bg-[#F6F7F9] dark:bg-white/10 border border-[#E5E7EB] dark:border-white/12 text-xs font-bold font-mono-tabular text-[#1E2238] dark:text-zinc-200">
@@ -1932,6 +1937,42 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
                 </span>
               </div>
 
+              {isHost ? (
+                <div className="space-y-2.5">
+                  {(hostOverview?.activityLog || []).length === 0 ? (
+                    <div className="p-6 rounded-2xl bg-[#F6F7F9] dark:bg-white/[0.04] border border-[#E5E7EB] dark:border-white/10 text-center text-xs text-[#64748B] dark:text-zinc-400">
+                      Belum ada log aktivitas kelas terbaru.
+                    </div>
+                  ) : (
+                    (hostOverview?.activityLog || []).slice(0, 20).map((ev) => (
+                      <div
+                        key={ev.id}
+                        className="p-3.5 rounded-2xl bg-[#F6F7F9] dark:bg-white/[0.04] border border-[#E5E7EB] dark:border-white/10 flex items-center justify-between gap-3"
+                      >
+                        <div className="space-y-0.5 min-w-0">
+                          <div className="text-xs font-extrabold text-[#1E2238] dark:text-white truncate">
+                            {ev.fullName}{' '}
+                            <span className="font-mono-tabular font-normal text-[#64748B]">
+                              (@{ev.username})
+                            </span>
+                          </div>
+                          <div className="text-xs text-[#64748B] dark:text-zinc-300">
+                            {ev.detail || ev.type}
+                          </div>
+                        </div>
+                        <span className="text-[11px] font-mono-tabular text-[#64748B] dark:text-zinc-400 shrink-0">
+                          {new Date(ev.timestamp).toLocaleString('id-ID', {
+                            day: '2-digit',
+                            month: 'short',
+                            hour: '2-digit',
+                            minute: '2-digit',
+                          })}
+                        </span>
+                      </div>
+                    ))
+                  )}
+                </div>
+              ) : (
               <div className="space-y-3">
                 {activeExam && (
                   <div className="p-4 rounded-2xl bg-[#FFFBEB] dark:bg-amber-950/25 border border-[#FCD34D] dark:border-amber-400/35 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -1996,29 +2037,39 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
                   </div>
                 ))}
               </div>
+              )}
             </div>
           </section>
         )}
 
-        {/* TAB 4: PROFIL */}
+        {/* TAB 4: PROFIL (RBAC: Host Kontrol Admin vs Member Profil Pribadi) */}
         {activeTab === 'profil' && (
           <section className="space-y-6 animate-fade-up">
             <div className="bento-card rounded-3xl p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div className="flex items-center gap-4">
                 <div className="w-14 h-14 rounded-full bg-[#1E2238] dark:bg-[#6366F1] text-white font-extrabold text-base flex items-center justify-center shrink-0">
-                  {getInitials(user.fullName)}
+                  {getInitials(isHost ? 'Anggi Sensei' : user.fullName)}
                 </div>
                 <div className="space-y-0.5">
-                  <h2 className="text-lg font-extrabold text-[#1E2238] dark:text-white">
-                    {user.fullName}
-                  </h2>
-                  <p className="text-xs text-[#64748B] dark:text-zinc-400 font-mono-tabular">
-                    @{user.username} · Step Terbuka: {user.unlockedStep}
-                  </p>
-                  <div className="inline-flex items-center gap-1.5 pt-1 text-xs font-bold text-[#D97706] dark:text-amber-300 font-mono-tabular">
-                    <Flame className="w-3.5 h-3.5 fill-[#F59E0B] text-[#F59E0B]" />
-                    <span>{streakDays} Hari Streak</span>
+                  <div className="flex items-center gap-2">
+                    <h2 className="text-lg font-extrabold text-[#1E2238] dark:text-white">
+                      {isHost ? 'Anggi Sensei' : user.fullName}
+                    </h2>
+                    {isHost && (
+                      <span className="px-2 py-0.5 rounded-full bg-[#1E2238] dark:bg-[#6366F1] text-white text-[10px] font-extrabold uppercase tracking-wider">
+                        Host
+                      </span>
+                    )}
                   </div>
+                  <p className="text-xs text-[#64748B] dark:text-zinc-400 font-mono-tabular">
+                    @{user.username} · {isHost ? 'Pengajar & Administrator Kelas' : `Step Terbuka: ${user.unlockedStep}`}
+                  </p>
+                  {!isHost && (
+                    <div className="inline-flex items-center gap-1.5 pt-1 text-xs font-bold text-[#D97706] dark:text-amber-300 font-mono-tabular">
+                      <Flame className="w-3.5 h-3.5 fill-[#F59E0B] text-[#F59E0B]" />
+                      <span>{streakDays} Hari Streak</span>
+                    </div>
+                  )}
                 </div>
               </div>
 
@@ -2042,7 +2093,75 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
               </div>
             </div>
 
-            {gamification && (
+            {isHost ? (
+              <div className="bento-card rounded-3xl p-5 sm:p-6 space-y-4">
+                <div>
+                  <h3 className="text-base sm:text-lg font-extrabold text-[#1E2238] dark:text-white">
+                    Panel Kontrol Admin &amp; Studio Bank Soal (Host)
+                  </h3>
+                  <p className="text-xs text-[#64748B] dark:text-zinc-400 mt-0.5">
+                    Kelola peserta kelas di tab Progres, unggah dataset di Impor JSON / CSV, atau buka Studio Bank Soal untuk mengedit butir soal &amp; Paket Step secara rinci.
+                  </p>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  <div className="p-4 rounded-2xl bg-[#F6F7F9] dark:bg-white/[0.04] border border-[#E5E7EB] dark:border-white/10">
+                    <div className="text-[11px] font-bold text-[#64748B] dark:text-zinc-400">
+                      Total Peserta Terdaftar
+                    </div>
+                    <div className="text-xl font-extrabold font-mono-tabular text-[#1E2238] dark:text-white mt-0.5">
+                      {hostOverview?.students?.length ?? 0} Siswa
+                    </div>
+                  </div>
+                  <div className="p-4 rounded-2xl bg-[#F6F7F9] dark:bg-white/[0.04] border border-[#E5E7EB] dark:border-white/10">
+                    <div className="text-[11px] font-bold text-[#64748B] dark:text-zinc-400">
+                      Total Paket Step CBT
+                    </div>
+                    <div className="text-xl font-extrabold font-mono-tabular text-[#1E2238] dark:text-white mt-0.5">
+                      {hostOverview?.steps?.length ?? steps.length} Step
+                    </div>
+                  </div>
+                  <div className="p-4 rounded-2xl bg-[#F6F7F9] dark:bg-white/[0.04] border border-[#E5E7EB] dark:border-white/10">
+                    <div className="text-[11px] font-bold text-[#64748B] dark:text-zinc-400">
+                      Total Bank Soal CBT
+                    </div>
+                    <div className="text-xl font-extrabold font-mono-tabular text-[#1E2238] dark:text-white mt-0.5">
+                      {hostOverview?.questions?.length ?? 0} Soal
+                    </div>
+                  </div>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2.5 pt-1">
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab('progres')}
+                    className="min-h-[42px] px-4 py-2 rounded-2xl bg-[#1E2238] dark:bg-[#6366F1] text-white text-xs font-bold"
+                  >
+                    Kelola Peserta &amp; Rekap Skor Kelas
+                  </button>
+                  {onOpenHostStudio && (
+                    <>
+                      <button
+                        type="button"
+                        onClick={() => onOpenHostStudio('questions')}
+                        className="min-h-[42px] px-4 py-2 rounded-2xl bento-cta text-xs font-bold inline-flex items-center gap-1.5"
+                      >
+                        <Edit3 className="w-4 h-4" />
+                        <span>Studio Editor Bank Soal</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => onOpenHostStudio('steps')}
+                        className="min-h-[42px] px-4 py-2 rounded-2xl bg-[#F6F7F9] dark:bg-white/10 border border-[#E5E7EB] dark:border-white/15 text-xs font-bold text-[#1E2238] dark:text-white"
+                      >
+                        Kelola Konfigurasi Paket Step
+                      </button>
+                    </>
+                  )}
+                </div>
+              </div>
+            ) : (
+              gamification && (
               <>
             {/* Streak & Achievement Badges */}
             <div className="bento-card p-5 sm:p-6 space-y-5">
@@ -2189,6 +2308,7 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
               )}
             </div>
               </>
+              )
             )}
           </section>
         )}

@@ -1,31 +1,38 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { AdminDashboard } from './components/AdminDashboard';
 import { CbtExamView } from './components/CbtExamView';
 import { DojoLogoCrest } from './components/DojoBrand';
 import { EvaluationView } from './components/EvaluationView';
 import { LoginView } from './components/LoginView';
 import { StudentDashboard } from './components/StudentDashboard';
+import { hydrateToJunbiBuckets } from './data/curriculumBuckets';
 import {
   api,
   ApiError,
   setAuthToken,
   setOnKickedHandler,
+  type AdminOverviewResponse,
   type ExamStartResponse,
   type StudentDashboardResponse,
+  type StudentStepItem,
 } from './lib/api';
+import { toAppRole } from './types/curriculum';
 import type { AuthUser, ExamAttempt } from './types/jft';
 import { useAppTheme } from './utils/theme';
 
-type AppScreen = 'login' | 'student-dashboard' | 'cbt-exam' | 'evaluation' | 'admin-dashboard';
+type AppScreen = 'login' | 'unified-dashboard' | 'cbt-exam' | 'evaluation' | 'host-studio';
 
 export default function App() {
   useAppTheme();
   const [user, setUser] = useState<AuthUser | null>(null);
   const [screen, setScreen] = useState<AppScreen>('login');
+  const [hostStudioTab, setHostStudioTab] = useState<'questions' | 'steps'>('questions');
   const [kickNotice, setKickNotice] = useState<string | null>(null);
   const [restoringSession, setRestoringSession] = useState(true);
 
   const [dashboardData, setDashboardData] = useState<StudentDashboardResponse | null>(null);
+  const [hostOverview, setHostOverview] = useState<AdminOverviewResponse | null>(null);
+  const [hostLoading, setHostLoading] = useState(false);
   const [dashboardError, setDashboardError] = useState<string | null>(null);
   const [startingStep, setStartingStep] = useState<number | null>(null);
 
@@ -33,13 +40,14 @@ export default function App() {
   const [evaluationAttempt, setEvaluationAttempt] = useState<ExamAttempt | null>(null);
   const [autoSendAttemptId, setAutoSendAttemptId] = useState<string | null>(null);
 
-  // Register global kick listener so Admin Kick immediately boots active student on any device
+  // Register global kick listener so Host Kick immediately boots active member on any device
   useEffect(() => {
     setOnKickedHandler((reason) => {
       setAuthToken(null);
       setUser(null);
       setActiveExamSession(null);
       setDashboardData(null);
+      setHostOverview(null);
       setEvaluationAttempt(null);
       setAutoSendAttemptId(null);
       setKickNotice(reason);
@@ -48,9 +56,9 @@ export default function App() {
     return () => setOnKickedHandler(null);
   }, []);
 
-  // Maintain live student presence heartbeat on dashboard (every 45s while tab visible)
+  // Maintain live member presence heartbeat on dashboard (every 45s while tab visible)
   useEffect(() => {
-    if (!user || user.role !== 'student' || screen !== 'student-dashboard') return;
+    if (!user || user.role !== 'student' || screen !== 'unified-dashboard') return;
     const hb = window.setInterval(() => {
       if (document.visibilityState === 'hidden') return;
       api
@@ -66,7 +74,32 @@ export default function App() {
     return () => window.clearInterval(hb);
   }, [user, screen]);
 
-  const loadStudentDashboard = useCallback(async () => {
+  // Maintain live host sync on unified dashboard (every 30s while tab visible)
+  useEffect(() => {
+    if (!user || user.role !== 'admin' || screen !== 'unified-dashboard') return;
+    const poll = window.setInterval(() => {
+      if (document.visibilityState === 'hidden') return;
+      api
+        .getAdminLiveSync()
+        .then((live) => {
+          setHostOverview((prev) =>
+            prev
+              ? {
+                  ...prev,
+                  students: live.students,
+                  activityLog: live.activityLog,
+                }
+              : prev,
+          );
+        })
+        .catch(() => {
+          // Ignore transient polling errors
+        });
+    }, 30000);
+    return () => window.clearInterval(poll);
+  }, [user, screen]);
+
+  const loadMemberDashboard = useCallback(async () => {
     try {
       setDashboardError(null);
       const data = await api.getStudentDashboard();
@@ -78,7 +111,7 @@ export default function App() {
         setScreen('evaluation');
       } else {
         setAutoSendAttemptId(null);
-        setScreen('student-dashboard');
+        setScreen('unified-dashboard');
       }
     } catch (err) {
       if (err instanceof ApiError && !err.kicked) {
@@ -87,20 +120,49 @@ export default function App() {
     }
   }, []);
 
+  const loadHostUnifiedShell = useCallback(async (authUser?: AuthUser) => {
+    setHostLoading(true);
+    setDashboardError(null);
+    try {
+      const overview = await api.getAdminOverview();
+      hydrateToJunbiBuckets(overview.steps || [], overview.questions || []);
+      setHostOverview(overview);
+      if (authUser) {
+        setUser(authUser);
+      }
+      setScreen('unified-dashboard');
+    } catch (err) {
+      setDashboardError(
+        err instanceof ApiError ? err.message : 'Gagal memuat data kelas Host.',
+      );
+      setScreen('unified-dashboard');
+    } finally {
+      setHostLoading(false);
+    }
+  }, []);
+
+  const loadActiveRoleDashboard = useCallback(async () => {
+    if (user?.role === 'admin') {
+      await loadHostUnifiedShell(user);
+      return;
+    }
+    await loadMemberDashboard();
+  }, [user, loadHostUnifiedShell, loadMemberDashboard]);
+
   const handleAuthenticated = useCallback(
     async (authUser: AuthUser) => {
       setKickNotice(null);
       setUser(authUser);
       if (authUser.role === 'admin') {
-        setScreen('admin-dashboard');
+        await loadHostUnifiedShell(authUser);
         return;
       }
-      await loadStudentDashboard();
+      await loadMemberDashboard();
     },
-    [loadStudentDashboard],
+    [loadHostUnifiedShell, loadMemberDashboard],
   );
 
-  // Restore permanent active session on reload/reopen until user logs out or Admin kicks
+  // Restore permanent active session on reload/reopen until user logs out or Host kicks
   useEffect(() => {
     let active = true;
     api
@@ -121,7 +183,39 @@ export default function App() {
     };
   }, [handleAuthenticated]);
 
+  const hostSynthesizedDashboard = useMemo<StudentDashboardResponse | null>(() => {
+    if (!user || user.role !== 'admin') return null;
+    const countByStep = new Map<number, number>();
+    for (const q of hostOverview?.questions || []) {
+      countByStep.set(q.stepNumber, (countByStep.get(q.stepNumber) ?? 0) + 1);
+    }
+    const hostSteps: StudentStepItem[] = (hostOverview?.steps || []).map((s) => ({
+      ...s,
+      questionCount: countByStep.get(s.stepNumber) ?? 0,
+      unlocked: true,
+      bestScore: null,
+      latestScore: null,
+      latestPassed: null,
+      latestAttemptAt: null,
+      attemptCount: 0,
+      passed: false,
+      inProgress: null,
+    }));
+    return {
+      user: {
+        ...user,
+        unlockedStep: 99,
+        irodoriApproved: true,
+      },
+      steps: hostSteps,
+      attempts: hostOverview?.recentAttempts || [],
+      activeExam: null,
+      autoSubmittedAttempt: null,
+    };
+  }, [user, hostOverview]);
+
   const handleStartStep = async (stepNumber: number, restart = false) => {
+    if (user?.role === 'admin') return;
     setDashboardError(null);
     setStartingStep(stepNumber);
     try {
@@ -152,6 +246,7 @@ export default function App() {
     setAuthToken(null);
     setUser(null);
     setDashboardData(null);
+    setHostOverview(null);
     setActiveExamSession(null);
     setEvaluationAttempt(null);
     setAutoSendAttemptId(null);
@@ -176,8 +271,17 @@ export default function App() {
     }
   }, []);
 
-  if (screen === 'admin-dashboard' && user?.role === 'admin') {
-    return <AdminDashboard adminName={user.fullName} onLogout={handleLogout} />;
+  if (screen === 'host-studio' && user?.role === 'admin') {
+    return (
+      <AdminDashboard
+        adminName={user.fullName}
+        initialTab={hostStudioTab}
+        onBackToHome={() => {
+          void loadHostUnifiedShell(user);
+        }}
+        onLogout={handleLogout}
+      />
+    );
   }
 
   if (screen === 'cbt-exam' && activeExamSession && user) {
@@ -186,34 +290,48 @@ export default function App() {
         examSession={activeExamSession}
         studentName={user.fullName}
         onFinished={handleExamFinished}
-        onExitToDashboard={loadStudentDashboard}
+        onExitToDashboard={loadMemberDashboard}
         onRestartStep={(stepNum) => handleStartStep(stepNum, true)}
       />
     );
   }
 
   if (screen === 'evaluation' && evaluationAttempt) {
+    const isMember = user?.role === 'student';
     const nextStepNum = evaluationAttempt.stepNumber + 1;
     const hasNextStep = Boolean(
-      evaluationAttempt.passed &&
+      isMember &&
+        evaluationAttempt.passed &&
         dashboardData?.steps.some((s) => s.stepNumber === nextStepNum && s.questionCount > 0),
     );
     return (
       <EvaluationView
         attempt={evaluationAttempt}
-        autoSendWhatsapp={evaluationAttempt.id === autoSendAttemptId}
+        autoSendWhatsapp={isMember && evaluationAttempt.id === autoSendAttemptId}
         nextStepNumber={hasNextStep ? nextStepNum : null}
-        onBackToDashboard={loadStudentDashboard}
+        onBackToDashboard={loadActiveRoleDashboard}
         onRetakeStep={(stepNum) => handleStartStep(stepNum, true)}
         onStartNextStep={(stepNum) => handleStartStep(stepNum, false)}
       />
     );
   }
 
-  if (screen === 'student-dashboard' && dashboardData) {
+  const effectiveDashboardData =
+    user?.role === 'admin' ? hostSynthesizedDashboard : dashboardData;
+
+  if (screen === 'unified-dashboard' && user && effectiveDashboardData) {
+    const appRole = toAppRole(user.role);
     return (
       <StudentDashboard
-        data={dashboardData}
+        data={effectiveDashboardData}
+        role={appRole}
+        hostOverview={hostOverview}
+        hostLoading={hostLoading}
+        onRefreshHostOverview={() => loadHostUnifiedShell(user)}
+        onOpenHostStudio={(tab) => {
+          setHostStudioTab(tab || 'questions');
+          setScreen('host-studio');
+        }}
         startingStep={startingStep}
         error={dashboardError}
         onStartStep={(stepNum) => handleStartStep(stepNum, false)}
@@ -234,7 +352,7 @@ export default function App() {
           </div>
           <div className="space-y-1">
             <p className="text-base font-extrabold tracking-tight text-[#1E2238] dark:text-white">TO UCHIHA</p>
-            <p className="text-xs text-[#64748B] dark:text-zinc-400">Memulihkan sesi simulasi Anda...</p>
+            <p className="text-xs text-[#64748B] dark:text-zinc-400">Memulihkan sesi belajar Anda...</p>
           </div>
           <div className="w-32 h-1.5 mx-auto rounded-full bg-[#E5E5E2] dark:bg-white/10 overflow-hidden">
             <div className="h-full w-1/2 rounded-full bg-[#FF4F38] animate-pulse" />

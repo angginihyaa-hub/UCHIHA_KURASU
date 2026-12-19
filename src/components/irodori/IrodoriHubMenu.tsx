@@ -1,17 +1,18 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   ArrowLeft,
-  BookOpen,
   BookText,
   CheckCircle2,
   ChevronRight,
+  FileText,
   Headphones,
   Languages,
   Pause,
   PencilRuler,
   Search,
-  Sparkles,
+  Upload,
   Volume2,
+  VolumeX,
   XCircle,
 } from 'lucide-react';
 import {
@@ -22,20 +23,25 @@ import {
   getCurriculumItems,
   loadCompletedCurriculumIds,
   toggleCurriculumItemCompleted,
+  upsertCurriculumItems,
 } from '../../data/curriculumBuckets';
 import {
   getChapterCompleteness,
-  IRODORI_A1_COVER,
-  IRODORI_A1_TITLE,
   loadIrodoriA1Chapters,
 } from '../../data/irodoriA1Curriculum';
-import type { CurriculumItem } from '../../types/curriculum';
-import { speakJapaneseSentence, stopJapaneseSpeech } from '../../utils/bunpouReading';
+import { api, ApiError } from '../../lib/api';
+import {
+  IRODORI_LEVEL_COVERS,
+  type AppRole,
+  type CurriculumItem,
+} from '../../types/curriculum';
+import { PdfOriginalViewer } from '../PdfOriginalViewer';
 import { IrodoriA1Menu } from './IrodoriA1Menu';
 
 export interface IrodoriHubMenuProps {
   onBack: () => void;
   initialLevel?: 'A1' | 'A2-1' | 'A2-2' | null;
+  role?: AppRole;
 }
 
 type IrodoriLevelView = 'A1' | 'A2-1' | 'A2-2';
@@ -45,41 +51,78 @@ const LEVEL_META: Record<
   IrodoriLevelView,
   {
     titleJp: string;
+    coverTitle: string;
+    levelTag: string;
     badge: string;
     subtitle: string;
+    coverUrl: string;
     materiRangeNote: string;
     accentPill: string;
     accentBorder: string;
+    cardGradient: string;
+    coverFrameBg: string;
   }
 > = {
   A1: {
     titleJp: 'いろどり 入門 (A1)',
+    coverTitle: 'いろどり入門 (IRODORI A1)',
+    levelTag: 'Starter • Pemula',
     badge: 'A1 · 入門',
-    subtitle: 'Tingkat Pemula · 第1課–第18課',
+    subtitle: 'Starter • Pemula · 第1課–第18課 · アンギ先生',
+    coverUrl: IRODORI_LEVEL_COVERS.A1,
     materiRangeNote: '第１課–第１８課 (Bacaan & Audio)',
     accentPill:
       'bg-[#FCE7F3] dark:bg-pink-500/25 text-[#BE185D] dark:text-pink-200 border border-[#FBCFE8] dark:border-pink-400/30',
     accentBorder: 'border-[#FBCFE8] dark:border-pink-400/25',
+    cardGradient:
+      'from-[#FFF1F5] via-[#FFF7FA] to-[#FFFFFF] dark:from-[#261420] dark:via-[#1E1420] dark:to-[#131722]',
+    coverFrameBg: 'bg-[#FCE7F3] dark:bg-[#1F1624]',
   },
   'A2-1': {
     titleJp: 'いろどり 初級１ (A2-1)',
+    coverTitle: 'いろどり初級１',
+    levelTag: 'Elementary 1',
     badge: 'A2-1 · 初級１',
-    subtitle: 'Tingkat Dasar Lanjutan 1 · 第1課–第18課',
+    subtitle: 'Elementary 1 · 第1課–第18課 · アンギ先生',
+    coverUrl: IRODORI_LEVEL_COVERS['A2-1'],
     materiRangeNote: '第１課–第１８課 初級１ (Bacaan & Audio)',
     accentPill:
       'bg-[#D1FAE5] dark:bg-emerald-500/25 text-[#047857] dark:text-emerald-200 border border-[#A7F3D0] dark:border-emerald-400/30',
     accentBorder: 'border-[#A7F3D0] dark:border-emerald-400/25',
+    cardGradient:
+      'from-[#ECFDF5] via-[#F4FDF9] to-[#FFFFFF] dark:from-[#10241D] dark:via-[#12201C] dark:to-[#131722]',
+    coverFrameBg: 'bg-[#D1FAE5] dark:bg-[#10221C]',
   },
   'A2-2': {
     titleJp: 'いろどり 初級２ (A2-2)',
+    coverTitle: 'いろどり初級２',
+    levelTag: 'Elementary 2',
     badge: 'A2-2 · 初級２',
-    subtitle: 'Tingkat Dasar Lanjutan 2 · 第1課–第18課',
+    subtitle: 'Elementary 2 · 第1課–第18課 · アンギ先生',
+    coverUrl: IRODORI_LEVEL_COVERS['A2-2'],
     materiRangeNote: '第１課–第１８課 初級２ (Bacaan & Audio)',
     accentPill:
       'bg-[#DBEAFE] dark:bg-sky-500/25 text-[#1D4ED8] dark:text-sky-200 border border-[#BFDBFE] dark:border-sky-400/30',
     accentBorder: 'border-[#BFDBFE] dark:border-sky-400/25',
+    cardGradient:
+      'from-[#EFF6FF] via-[#F6FAFF] to-[#FFFFFF] dark:from-[#121D2D] dark:via-[#121B28] dark:to-[#131722]',
+    coverFrameBg: 'bg-[#DBEAFE] dark:bg-[#121B2B]',
   },
 };
+
+function readFileAsDataUrl(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result || ''));
+    reader.onerror = () => reject(new Error('Gagal membaca file.'));
+    reader.readAsDataURL(file);
+  });
+}
+
+function isRealOriginalAudioUrl(url?: string): boolean {
+  const clean = url?.trim() || '';
+  return Boolean(clean && clean !== 'tts-demo' && clean !== 'tts-ja');
+}
 
 /** Helper strict filter: menjamin tidak ada item dari levelId atau category lain */
 export function getStrictIrodoriBucketItems(
@@ -98,7 +141,7 @@ export function getStrictIrodoriBucketItems(
 
 /** Pastel Pink Motif: Gunung Fuji & Kelopak Sakura (A1) */
 const FujiSakuraArtwork: React.FC = () => (
-  <svg viewBox="0 0 96 64" className="w-20 h-14 shrink-0" aria-hidden="true">
+  <svg viewBox="0 0 96 64" className="w-16 h-11 shrink-0" aria-hidden="true">
     <circle cx="72" cy="18" r="10" fill="#FBCFE8" opacity="0.85" />
     <path d="M14 54 L42 18 L54 18 L82 54 Z" fill="#F472B6" opacity="0.28" />
     <path d="M35 27 L42 18 L54 18 L61 27 L54 24 L48 28 L42 24 Z" fill="#FFFFFF" opacity="0.95" />
@@ -110,7 +153,7 @@ const FujiSakuraArtwork: React.FC = () => (
 
 /** Pastel Hijau Motif: Gerbang Torii & Shinkansen (A2-1) */
 const ToriiShinkansenArtwork: React.FC = () => (
-  <svg viewBox="0 0 96 64" className="w-20 h-14 shrink-0" aria-hidden="true">
+  <svg viewBox="0 0 96 64" className="w-16 h-11 shrink-0" aria-hidden="true">
     <rect x="20" y="16" width="40" height="5" rx="2.5" fill="#10B981" opacity="0.55" />
     <rect x="24" y="25" width="32" height="3.5" rx="1.5" fill="#10B981" opacity="0.45" />
     <rect x="28" y="20" width="4.5" height="28" rx="1.5" fill="#059669" opacity="0.55" />
@@ -122,7 +165,7 @@ const ToriiShinkansenArtwork: React.FC = () => (
 
 /** Pastel Biru Motif: Tokyo Tower & Lentera (A2-2) */
 const TokyoTowerLanternArtwork: React.FC = () => (
-  <svg viewBox="0 0 96 64" className="w-20 h-14 shrink-0" aria-hidden="true">
+  <svg viewBox="0 0 96 64" className="w-16 h-11 shrink-0" aria-hidden="true">
     <path d="M48 10 L54 54 L42 54 Z" fill="#3B82F6" opacity="0.32" />
     <rect x="43" y="28" width="10" height="4" rx="1" fill="#2563EB" opacity="0.55" />
     <rect x="40" y="40" width="16" height="4" rx="1" fill="#2563EB" opacity="0.45" />
@@ -137,7 +180,9 @@ const TokyoTowerLanternArtwork: React.FC = () => (
 export const IrodoriHubMenu: React.FC<IrodoriHubMenuProps> = ({
   onBack,
   initialLevel = null,
+  role = 'member',
 }) => {
+  const isHost = role === 'host';
   const [selectedLevel, setSelectedLevel] = useState<IrodoriLevelView | null>(initialLevel);
   const [selectedCategory, setSelectedCategory] = useState<IrodoriLevelCategory | null>(null);
   const [selectedA2Kai, setSelectedA2Kai] = useState<number | null>(null);
@@ -147,6 +192,10 @@ export const IrodoriHubMenu: React.FC<IrodoriHubMenuProps> = ({
   const [completedIds, setCompletedIds] = useState<Set<string>>(() =>
     loadCompletedCurriculumIds(),
   );
+  const [uploadingAsset, setUploadingAsset] = useState(false);
+  const [assetFeedback, setAssetFeedback] = useState<{ type: 'ok' | 'err'; text: string } | null>(
+    null,
+  );
 
   useEffect(() => {
     setSelectedLevel(initialLevel);
@@ -154,7 +203,7 @@ export const IrodoriHubMenu: React.FC<IrodoriHubMenuProps> = ({
     setSelectedA2Kai(null);
   }, [initialLevel]);
 
-  // Audio playback & quiz state
+  // Original Audio playback (strictly MP3/WAV/OGG via audioUrl — NO TTS) & quiz state
   const [playingId, setPlayingId] = useState<string | null>(null);
   const [audioEl, setAudioEl] = useState<HTMLAudioElement | null>(null);
   const [quizAnswers, setQuizAnswers] = useState<Record<string, number>>({});
@@ -187,30 +236,75 @@ export const IrodoriHubMenu: React.FC<IrodoriHubMenuProps> = ({
       audioEl.currentTime = 0;
       setAudioEl(null);
     }
-    stopJapaneseSpeech();
     setPlayingId(null);
   };
 
-  const togglePlayItem = (id: string, audioUrl: string, fallbackText: string) => {
+  const togglePlayOriginalAudio = (id: string, audioUrl: string) => {
+    if (!isRealOriginalAudioUrl(audioUrl)) return;
     if (playingId === id) {
       stopAudio();
       return;
     }
     stopAudio();
-    if (audioUrl && audioUrl.trim()) {
-      const next = new Audio(audioUrl.trim());
-      next.onended = () => setPlayingId(null);
-      next.onerror = () => setPlayingId(null);
-      setAudioEl(next);
-      setPlayingId(id);
-      next.play().catch(() => setPlayingId(null));
-      return;
-    }
+    const next = new Audio(audioUrl.trim());
+    next.onended = () => setPlayingId(null);
+    next.onerror = () => setPlayingId(null);
+    setAudioEl(next);
     setPlayingId(id);
-    const ok = speakJapaneseSentence(fallbackText, () => {
-      setPlayingId((cur) => (cur === id ? null : cur));
-    });
-    if (!ok) setPlayingId(null);
+    next.play().catch(() => setPlayingId(null));
+  };
+
+  const handleHostUploadChapterAsset = async (
+    chapterItem: CurriculumItem,
+    kind: 'pdf' | 'audio',
+    file: File,
+  ) => {
+    if (!isHost) return;
+    setUploadingAsset(true);
+    setAssetFeedback(null);
+    try {
+      const dataBase64 = await readFileAsDataUrl(file);
+      const uploaded = await api.uploadMedia(file.name, dataBase64);
+      const updatedItem: CurriculumItem =
+        kind === 'pdf'
+          ? {
+              ...chapterItem,
+              pdfUrl: uploaded.url,
+              meaningId: chapterItem.meaningId.includes('Belum diisi')
+                ? `Materi ${chapterItem.chapterLabel || `第${chapterItem.chapter}課`} (${chapterItem.levelId})`
+                : chapterItem.meaningId,
+              materiMeta: {
+                ...(chapterItem.materiMeta || {}),
+                pdfUrl: uploaded.url,
+                pdfSource: file.name,
+              },
+              updatedAt: new Date().toISOString(),
+            }
+          : {
+              ...chapterItem,
+              audioUrl: uploaded.url,
+              meaningId: chapterItem.meaningId.includes('Belum diisi')
+                ? `Materi ${chapterItem.chapterLabel || `第${chapterItem.chapter}課`} (${chapterItem.levelId})`
+                : chapterItem.meaningId,
+              updatedAt: new Date().toISOString(),
+            };
+      upsertCurriculumItems([updatedItem]);
+      setStoreVersion((v) => v + 1);
+      setAssetFeedback({
+        type: 'ok',
+        text:
+          kind === 'pdf'
+            ? `PDF asli '${file.name}' berhasil diunggah ke ${chapterItem.levelId} ${chapterItem.chapterLabel || `第${chapterItem.chapter}課`}.`
+            : `Audio Chōkai asli '${file.name}' berhasil diunggah ke ${chapterItem.levelId} ${chapterItem.chapterLabel || `第${chapterItem.chapter}課`}.`,
+      });
+    } catch (err) {
+      setAssetFeedback({
+        type: 'err',
+        text: err instanceof ApiError ? err.message : 'Gagal mengunggah aset asli.',
+      });
+    } finally {
+      setUploadingAsset(false);
+    }
   };
 
   const a1Chapters = useMemo(() => loadIrodoriA1Chapters(), [storeVersion]);
@@ -257,10 +351,11 @@ export const IrodoriHubMenu: React.FC<IrodoriHubMenuProps> = ({
   if (selectedLevel && selectedCategory) {
     const meta = LEVEL_META[selectedLevel];
 
-    // MATERI for A1 reuses full IrodoriA1Menu (18 bab Presentation + Lesson + 35 Audio)
+    // MATERI for A1 reuses full IrodoriA1Menu (18 bab Presentation + Lesson + PDF/Audio Asli)
     if (selectedLevel === 'A1' && selectedCategory === 'materi') {
       return (
         <IrodoriA1Menu
+          role={role}
           onBack={() => {
             stopAudio();
             setSelectedCategory(null);
@@ -284,6 +379,7 @@ export const IrodoriHubMenu: React.FC<IrodoriHubMenuProps> = ({
                 type="button"
                 onClick={() => {
                   stopAudio();
+                  setAssetFeedback(null);
                   if (selectedA2Kai !== null) {
                     setSelectedA2Kai(null);
                   } else {
@@ -308,13 +404,19 @@ export const IrodoriHubMenu: React.FC<IrodoriHubMenuProps> = ({
           {selectedA2Kai === null ? (
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
               {materiItems.map((m) => {
-                const isSeedOnly = m.meaningId.includes('Belum diisi');
+                const hasOriginalPdf = Boolean(m.pdfUrl?.trim());
+                const hasOriginalAudio = isRealOriginalAudioUrl(m.audioUrl);
+                const isSeedOnly =
+                  m.meaningId.includes('Belum diisi') && !hasOriginalPdf && !hasOriginalAudio;
                 return (
                   <button
                     key={m.id}
                     type="button"
-                    onClick={() => setSelectedA2Kai(m.chapter)}
-                    className="bento-card-interactive rounded-2xl p-4 text-left flex flex-col justify-between gap-2.5 min-h-[112px]"
+                    onClick={() => {
+                      setAssetFeedback(null);
+                      setSelectedA2Kai(m.chapter);
+                    }}
+                    className="bento-card-interactive rounded-2xl p-4 text-left flex flex-col justify-between gap-2.5 min-h-[118px]"
                   >
                     <div className="flex items-center justify-between gap-1">
                       <span className="font-jp text-base font-extrabold text-[#1E2238] dark:text-white">
@@ -322,16 +424,32 @@ export const IrodoriHubMenu: React.FC<IrodoriHubMenuProps> = ({
                       </span>
                       <ChevronRight className="w-4 h-4 text-[#64748B]" />
                     </div>
-                    <div className="text-[11px] font-medium text-[#64748B] dark:text-zinc-400 line-clamp-2">
-                      {isSeedOnly ? 'Slot siap impor' : m.meaningId}
+                    <div className="space-y-1">
+                      <div className="text-[11px] font-medium text-[#64748B] dark:text-zinc-400 line-clamp-2">
+                        {isSeedOnly ? 'Slot siap unggah PDF/Audio' : m.meaningId}
+                      </div>
+                      {(hasOriginalPdf || hasOriginalAudio) && (
+                        <div className="flex flex-wrap gap-1 pt-0.5">
+                          {hasOriginalPdf && (
+                            <span className="px-1.5 py-0.5 rounded bg-[#FFF1F2] dark:bg-red-500/20 text-[#FF4F38] dark:text-red-300 text-[10px] font-bold">
+                              PDF
+                            </span>
+                          )}
+                          {hasOriginalAudio && (
+                            <span className="px-1.5 py-0.5 rounded bg-[#EEF2FF] dark:bg-[#6366F1]/20 text-[#4F46E5] dark:text-indigo-300 text-[10px] font-bold">
+                              Audio
+                            </span>
+                          )}
+                        </div>
+                      )}
                     </div>
                   </button>
                 );
               })}
             </div>
           ) : selectedChapterItem ? (
-            <div className="bento-card rounded-3xl p-5 sm:p-6 space-y-4">
-              <div className="flex items-start justify-between gap-3">
+            <div className="bento-card rounded-3xl p-5 sm:p-6 space-y-5">
+              <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
                 <div>
                   <span className="text-xs font-mono-tabular font-bold text-[#64748B] dark:text-zinc-400">
                     {selectedChapterItem.levelId} · {selectedChapterItem.chapterLabel}
@@ -343,7 +461,7 @@ export const IrodoriHubMenu: React.FC<IrodoriHubMenuProps> = ({
                     {selectedChapterItem.meaningId}
                   </p>
                 </div>
-                <div className="flex items-center gap-2 shrink-0">
+                <div className="flex flex-wrap items-center gap-2 shrink-0">
                   <button
                     type="button"
                     onClick={() =>
@@ -358,26 +476,116 @@ export const IrodoriHubMenu: React.FC<IrodoriHubMenuProps> = ({
                     <CheckCircle2 className="w-3.5 h-3.5" />
                     <span>{completedIds.has(selectedChapterItem.id) ? 'Selesai' : 'Tandai Selesai'}</span>
                   </button>
-                  <button
-                    type="button"
-                    onClick={() =>
-                      togglePlayItem(
-                        selectedChapterItem.id,
-                        selectedChapterItem.audioUrl,
-                        selectedChapterItem.titleJp,
-                      )
-                    }
-                    className="min-h-[38px] px-3.5 py-1.5 rounded-xl bg-[#F6F7F9] dark:bg-white/10 border border-[#E5E7EB] dark:border-white/12 text-xs font-bold text-[#1E2238] dark:text-white inline-flex items-center gap-1.5 shrink-0"
-                  >
-                    {playingId === selectedChapterItem.id ? (
-                      <Pause className="w-3.5 h-3.5" />
-                    ) : (
-                      <Volume2 className="w-3.5 h-3.5" />
-                    )}
-                    <span>Audio</span>
-                  </button>
+
+                  {isRealOriginalAudioUrl(selectedChapterItem.audioUrl) ? (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        togglePlayOriginalAudio(
+                          selectedChapterItem.id,
+                          selectedChapterItem.audioUrl,
+                        )
+                      }
+                      className={`min-h-[38px] px-3.5 py-1.5 rounded-xl border text-xs font-bold inline-flex items-center gap-1.5 shrink-0 ${
+                        playingId === selectedChapterItem.id
+                          ? 'bg-[#FF4F38] border-[#FF4F38] text-white'
+                          : 'bg-[#EEF2FF] dark:bg-[#6366F1]/20 border-[#C7D2FE] dark:border-[#6366F1]/35 text-[#4F46E5] dark:text-indigo-200'
+                      }`}
+                    >
+                      {playingId === selectedChapterItem.id ? (
+                        <Pause className="w-3.5 h-3.5" />
+                      ) : (
+                        <Volume2 className="w-3.5 h-3.5" />
+                      )}
+                      <span>Audio Chōkai Asli</span>
+                    </button>
+                  ) : (
+                    <span className="min-h-[38px] px-3 py-1.5 rounded-xl bg-[#F6F7F9] dark:bg-white/5 border border-[#E5E7EB] dark:border-white/10 text-[11px] font-semibold text-[#94A3B8] inline-flex items-center gap-1.5">
+                      <VolumeX className="w-3.5 h-3.5" />
+                      <span>Audio asli belum diunggah</span>
+                    </span>
+                  )}
                 </div>
               </div>
+
+              {assetFeedback && (
+                <div
+                  className={`p-3 rounded-2xl border text-xs font-semibold ${
+                    assetFeedback.type === 'ok'
+                      ? 'bg-[#ECFDF5] border-[#A7F3D0] text-[#065F46] dark:bg-emerald-950/40 dark:border-emerald-500/30 dark:text-emerald-200'
+                      : 'bg-[#FEF2F2] border-[#FECACA] text-[#991B1B] dark:bg-red-950/40 dark:border-red-500/30 dark:text-red-200'
+                  }`}
+                >
+                  {assetFeedback.text}
+                </div>
+              )}
+
+              {/* Host Direct Upload Controls for Original PDF & Original Chōkai Audio */}
+              {isHost && (
+                <div className="p-4 rounded-2xl bg-[#F6F7F9] dark:bg-white/[0.04] border border-[#E5E7EB] dark:border-white/12 flex flex-wrap items-center justify-between gap-3">
+                  <div className="space-y-0.5">
+                    <div className="text-xs font-extrabold text-[#1E2238] dark:text-white">
+                      Kontrol Host · Unggah PDF Asli &amp; Audio Chōkai Asli
+                    </div>
+                    <p className="text-[11px] text-[#64748B] dark:text-zinc-400">
+                      File PDF ditampilkan apa adanya di viewer, dan audio MP3/WAV/OGG diputar langsung tanpa TTS.
+                    </p>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <label className="min-h-[38px] px-3.5 py-1.5 rounded-xl bg-white dark:bg-[#131722] border border-[#E5E7EB] dark:border-white/15 text-xs font-bold text-[#1E2238] dark:text-white inline-flex items-center gap-1.5 cursor-pointer hover:bg-[#EEF0F4]">
+                      <FileText className="w-3.5 h-3.5 text-[#FF4F38]" />
+                      <span>{uploadingAsset ? 'Mengunggah...' : 'Unggah PDF Asli'}</span>
+                      <input
+                        type="file"
+                        accept=".pdf,application/pdf"
+                        onChange={(e) => {
+                          const f = e.target.files?.[0];
+                          if (f) void handleHostUploadChapterAsset(selectedChapterItem, 'pdf', f);
+                        }}
+                        className="hidden"
+                      />
+                    </label>
+                    <label className="min-h-[38px] px-3.5 py-1.5 rounded-xl bg-[#1E2238] dark:bg-[#6366F1] text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer hover:opacity-95">
+                      <Upload className="w-3.5 h-3.5" />
+                      <span>{uploadingAsset ? 'Mengunggah...' : 'Unggah Audio Asli'}</span>
+                      <input
+                        type="file"
+                        accept=".mp3,.wav,.ogg,.m4a,audio/*"
+                        onChange={(e) => {
+                          const f = e.target.files?.[0];
+                          if (f) void handleHostUploadChapterAsset(selectedChapterItem, 'audio', f);
+                        }}
+                        className="hidden"
+                      />
+                    </label>
+                  </div>
+                </div>
+              )}
+
+              {/* Native Original Audio Player Bar when audioUrl is present */}
+              {isRealOriginalAudioUrl(selectedChapterItem.audioUrl) && (
+                <div className="p-3.5 rounded-2xl bg-[#F6F7F9] dark:bg-white/[0.04] border border-[#E5E7EB] dark:border-white/10 space-y-2">
+                  <div className="text-xs font-bold text-[#1E2238] dark:text-white flex items-center gap-1.5">
+                    <Headphones className="w-3.5 h-3.5 text-[#6366F1]" />
+                    <span>Pemutar Audio Chōkai Asli</span>
+                  </div>
+                  <audio
+                    controls
+                    preload="metadata"
+                    src={selectedChapterItem.audioUrl}
+                    className="w-full h-10"
+                  />
+                </div>
+              )}
+
+              {/* Original PDF Embed Viewer (Never Extracted / Rewritten) */}
+              {selectedChapterItem.pdfUrl?.trim() && (
+                <PdfOriginalViewer
+                  pdfUrl={selectedChapterItem.pdfUrl}
+                  title={`PDF Materi Asli — ${selectedChapterItem.levelId} ${selectedChapterItem.chapterLabel || `第${selectedChapterItem.chapter}課`}`}
+                  fileNameLabel={selectedChapterItem.materiMeta?.pdfSource}
+                />
+              )}
 
               <p className="text-xs sm:text-sm text-[#64748B] dark:text-zinc-300 leading-relaxed whitespace-pre-line">
                 {selectedChapterItem.explanation}
@@ -482,16 +690,23 @@ export const IrodoriHubMenu: React.FC<IrodoriHubMenuProps> = ({
               {chapterFilter !== 'all' ? ` (第${chapterFilter}課)` : ''}.
             </p>
             <p className="text-xs text-[#64748B] dark:text-zinc-400 max-w-md mx-auto">
-              Unggah data melalui <strong>TO 準備 → Impor JSON / CSV</strong> dengan{' '}
-              <code className="font-mono-tabular">track: "irodori"</code>,{' '}
-              <code className="font-mono-tabular">levelId: "{selectedLevel}"</code>, dan{' '}
-              <code className="font-mono-tabular">category: "{selectedCategory}"</code>.
+              {isHost ? (
+                <>
+                  Unggah data melalui <strong>TO 準備 → Impor JSON / CSV</strong> dengan{' '}
+                  <code className="font-mono-tabular">track: "irodori"</code>,{' '}
+                  <code className="font-mono-tabular">levelId: "{selectedLevel}"</code>, dan{' '}
+                  <code className="font-mono-tabular">category: "{selectedCategory}"</code>.
+                </>
+              ) : (
+                <>Materi pada bagian ini sedang disiapkan oleh Anggi Sensei.</>
+              )}
             </p>
           </div>
         ) : (
           <div className="space-y-3">
             {activeCategoryItems.map((item) => {
               const isPlaying = playingId === item.id;
+              const hasRealAudio = isRealOriginalAudioUrl(item.audioUrl);
               const quiz = item.quizMeta;
               const selectedAns = quizAnswers[item.id];
               const hasAnswered = typeof selectedAns === 'number';
@@ -535,24 +750,41 @@ export const IrodoriHubMenu: React.FC<IrodoriHubMenuProps> = ({
                         <span>{completedIds.has(item.id) ? 'Paham' : 'Tandai'}</span>
                       </button>
 
-                      <button
-                        type="button"
-                        onClick={() => togglePlayItem(item.id, item.audioUrl, item.titleJp)}
-                        aria-label={`Putar audio ${item.titleJp}`}
-                        className={`w-10 h-10 rounded-full border flex items-center justify-center shrink-0 transition-colors ${
-                          isPlaying
-                            ? 'bg-[#FF4F38] border-[#FF4F38] text-white'
-                            : 'bg-[#F6F7F9] dark:bg-white/10 border-[#E5E7EB] dark:border-white/12 text-[#1E2238] dark:text-white hover:bg-[#EEF0F4]'
-                        }`}
-                      >
-                        {isPlaying ? <Pause className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
-                      </button>
+                      {hasRealAudio ? (
+                        <button
+                          type="button"
+                          onClick={() => togglePlayOriginalAudio(item.id, item.audioUrl)}
+                          aria-label={`Putar audio asli ${item.titleJp}`}
+                          title="Putar file audio asli"
+                          className={`w-10 h-10 rounded-full border flex items-center justify-center shrink-0 transition-colors ${
+                            isPlaying
+                              ? 'bg-[#FF4F38] border-[#FF4F38] text-white'
+                              : 'bg-[#F6F7F9] dark:bg-white/10 border-[#E5E7EB] dark:border-white/12 text-[#1E2238] dark:text-white hover:bg-[#EEF0F4]'
+                          }`}
+                        >
+                          {isPlaying ? <Pause className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
+                        </button>
+                      ) : (
+                        <span
+                          title="Audio asli belum diunggah (tanpa TTS)"
+                          className="w-10 h-10 rounded-full border border-[#E5E7EB] dark:border-white/10 bg-[#F6F7F9]/70 dark:bg-white/[0.03] text-[#CBD5E1] dark:text-zinc-600 flex items-center justify-center shrink-0 cursor-not-allowed"
+                        >
+                          <VolumeX className="w-4 h-4" />
+                        </span>
+                      )}
                     </div>
                   </div>
 
                   <div className="text-sm font-bold text-[#1E2238] dark:text-zinc-100">
                     {item.meaningId}
                   </div>
+
+                  {item.pdfUrl?.trim() && (
+                    <PdfOriginalViewer
+                      pdfUrl={item.pdfUrl}
+                      title={`${item.levelId} · ${item.titleJp}`}
+                    />
+                  )}
 
                   {quiz && quiz.options.length >= 2 && (
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
@@ -634,15 +866,17 @@ export const IrodoriHubMenu: React.FC<IrodoriHubMenuProps> = ({
     );
   }
 
-  // 2. Uniform 2x2 Menu Grid for Selected Level (A1 / A2-1 / A2-2)
+  // 2. Uniform 2x2 Menu Grid for Selected Level (A1 / A2-1 / A2-2) + Dedicated Cover
   if (selectedLevel) {
     const meta = LEVEL_META[selectedLevel];
     const counts = levelStats[selectedLevel];
 
     return (
       <section aria-label={`Menu Level ${selectedLevel}`} className="space-y-4 animate-fade-up">
-        {/* Header Level + Tombol Kembali */}
-        <div className={`bento-card rounded-3xl p-4 sm:p-5 border ${meta.accentBorder} space-y-2`}>
+        {/* Header Pastel Level + Tombol Kembali + Cover Buku Masing-masing (Tanpa Footer Lembaga) */}
+        <div
+          className={`bento-card rounded-3xl p-4 sm:p-5 border ${meta.accentBorder} bg-gradient-to-br ${meta.cardGradient} space-y-4`}
+        >
           <div className="flex flex-wrap items-center justify-between gap-3">
             <button
               type="button"
@@ -652,7 +886,7 @@ export const IrodoriHubMenu: React.FC<IrodoriHubMenuProps> = ({
                 setSelectedA2Kai(null);
                 setSelectedLevel(null);
               }}
-              className="min-h-[40px] px-3.5 py-2 rounded-2xl bg-[#F6F7F9] dark:bg-white/10 border border-[#E5E7EB] dark:border-white/12 text-xs font-bold text-[#1E2238] dark:text-white inline-flex items-center gap-1.5 hover:bg-[#EEF0F4] dark:hover:bg-white/15 transition-colors"
+              className="min-h-[40px] px-3.5 py-2 rounded-2xl bg-white dark:bg-[#131722] border border-[#E5E7EB] dark:border-white/12 text-xs font-bold text-[#1E2238] dark:text-white inline-flex items-center gap-1.5 hover:bg-[#F6F7F9] dark:hover:bg-white/15 transition-colors"
             >
               <ArrowLeft className="w-4 h-4" />
               <span>Pilih Level</span>
@@ -663,18 +897,26 @@ export const IrodoriHubMenu: React.FC<IrodoriHubMenuProps> = ({
             </span>
           </div>
 
-          <div className="pt-1">
-            <h2 className="font-jp text-xl sm:text-2xl font-extrabold text-[#1E2238] dark:text-white">
-              {meta.titleJp}
-            </h2>
-            <div className="flex items-center justify-between gap-2 pt-1">
-              <p className="text-xs sm:text-sm text-[#64748B] dark:text-zinc-400">
+          <div className="relative w-full aspect-[16/9] max-w-3xl mx-auto rounded-2xl overflow-hidden border border-[#E5E7EB] dark:border-white/10 shadow-2xs">
+            <img
+              src={meta.coverUrl}
+              alt={`${meta.coverTitle} — アンギ先生`}
+              className={`w-full h-full object-cover object-center ${meta.coverFrameBg}`}
+            />
+          </div>
+
+          <div className="flex flex-wrap items-end justify-between gap-2 pt-0.5">
+            <div>
+              <h2 className="font-jp text-xl sm:text-2xl font-extrabold text-[#1E2238] dark:text-white">
+                {meta.titleJp}
+              </h2>
+              <p className="text-xs sm:text-sm text-[#64748B] dark:text-zinc-400 font-jp">
                 {meta.subtitle}
               </p>
-              <span className="text-xs font-mono-tabular font-bold text-[#1E2238] dark:text-white">
-                {levelProgress[selectedLevel].totalCompleted}/{levelProgress[selectedLevel].totalItems} ({levelProgress[selectedLevel].overallPercent}%)
-              </span>
             </div>
+            <span className="text-xs font-mono-tabular font-bold text-[#1E2238] dark:text-white">
+              {levelProgress[selectedLevel].totalCompleted}/{levelProgress[selectedLevel].totalItems} ({levelProgress[selectedLevel].overallPercent}%)
+            </span>
           </div>
         </div>
 
@@ -797,10 +1039,9 @@ export const IrodoriHubMenu: React.FC<IrodoriHubMenuProps> = ({
     );
   }
 
-  // 3. Submenu いろどり: Cover アンギ先生 + 3 Level Pastel
+  // 3. Submenu いろどり: Tombol Kembali + Grid 3 Level Beraksen Pastel Beserta Cover Masing-masing (Tanpa Badge/Logo Lembaga)
   return (
     <section aria-label="Submenu Irodori" className="space-y-5 animate-fade-up">
-      {/* Top Bar Back + Title */}
       <div className="flex items-center justify-between gap-3">
         <button
           type="button"
@@ -815,142 +1056,90 @@ export const IrodoriHubMenu: React.FC<IrodoriHubMenuProps> = ({
           <h2 className="font-jp text-base sm:text-lg font-extrabold text-[#1E2238] dark:text-white">
             いろどり · Japanese for Life in Japan
           </h2>
-          <p className="text-[11px] text-[#64748B] dark:text-zinc-400">
-            Pilih level pembelajaran (A1 · A2-1 · A2-2)
+          <p className="text-[11px] text-[#64748B] dark:text-zinc-400 font-jp">
+            Pilih level pembelajaran (A1 · A2-1 · A2-2) · アンギ先生
           </p>
         </div>
       </div>
 
-      {/* Cover アンギ先生 (tanpa footer badge/logo lembaga apa pun) */}
-      <div className="bento-card rounded-3xl overflow-hidden p-3 sm:p-4">
-        <div className="relative w-full aspect-[16/9] max-w-3xl mx-auto rounded-2xl overflow-hidden bg-[#FCE7F3] dark:bg-[#1F1624] border border-[#E5E7EB] dark:border-white/10">
-          <img
-            src={IRODORI_A1_COVER}
-            alt={`${IRODORI_A1_TITLE} — アンギ先生`}
-            className="w-full h-full object-cover object-center"
-          />
-        </div>
-        <div className="pt-3 px-1 flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <div className="font-jp text-sm sm:text-base font-extrabold text-[#1E2238] dark:text-white">
-              いろどり入門の授業 · アンギ先生
-            </div>
-            <div className="text-xs text-[#64748B] dark:text-zinc-400">
-              Kurikulum 18 Bab per level bersama Anggi Sensei
-            </div>
-          </div>
-          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#F6F7F9] dark:bg-white/10 border border-[#E5E7EB] dark:border-white/12 text-[11px] font-bold text-[#1E2238] dark:text-zinc-200 font-mono-tabular">
-            <Sparkles className="w-3 h-3 text-[#FF4F38]" />
-            A1 • A2-1 • A2-2
-          </span>
-        </div>
-      </div>
+      {/* Grid 3 Level Irodori Beserta Cover Buku Masing-masing */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        {(
+          [
+            {
+              id: 'A1' as const,
+              artwork: <FujiSakuraArtwork />,
+              metaSummary: `${a1FilledCount}/18 Bab · ${levelStats.A1.kotoba} Kotoba`,
+              chevronCls:
+                'border-[#FBCFE8] text-[#BE185D] dark:text-pink-200',
+            },
+            {
+              id: 'A2-1' as const,
+              artwork: <ToriiShinkansenArtwork />,
+              metaSummary: `18 Bab · ${levelStats['A2-1'].kotoba + levelStats['A2-1'].bunpou + levelStats['A2-1'].renshuu} Item`,
+              chevronCls:
+                'border-[#A7F3D0] text-[#047857] dark:text-emerald-200',
+            },
+            {
+              id: 'A2-2' as const,
+              artwork: <TokyoTowerLanternArtwork />,
+              metaSummary: `18 Bab · ${levelStats['A2-2'].kotoba + levelStats['A2-2'].bunpou + levelStats['A2-2'].renshuu} Item`,
+              chevronCls:
+                'border-[#BFDBFE] text-[#1D4ED8] dark:text-sky-200',
+            },
+          ] as const
+        ).map((card) => {
+          const cfg = LEVEL_META[card.id];
+          return (
+            <button
+              key={card.id}
+              type="button"
+              onClick={() => {
+                setSelectedCategory(null);
+                setSelectedA2Kai(null);
+                setSelectedLevel(card.id);
+              }}
+              className={`group w-full rounded-3xl overflow-hidden text-left border ${cfg.accentBorder} bg-gradient-to-b ${cfg.cardGradient} shadow-2xs hover:shadow-md hover:-translate-y-0.5 transition-all flex flex-col justify-between`}
+            >
+              {/* Cover Buku Asli Level (16:9, Tanpa Footer Badge/Logo Lembaga) */}
+              <div className={`relative w-full aspect-[16/9] overflow-hidden border-b ${cfg.accentBorder} ${cfg.coverFrameBg}`}>
+                <img
+                  src={cfg.coverUrl}
+                  alt={`${cfg.coverTitle} — アンギ先生`}
+                  className="w-full h-full object-cover object-center group-hover:scale-[1.02] transition-transform duration-300"
+                />
+              </div>
 
-      {/* 3 Level Beraksen Pastel */}
-      <div className="grid grid-cols-1 gap-3.5">
-        {/* Level 1: いろどり 入門 (A1) — Pink / Fuji / Sakura */}
-        <button
-          type="button"
-          onClick={() => {
-            setSelectedCategory(null);
-            setSelectedLevel('A1');
-          }}
-          className="group w-full rounded-3xl p-4 sm:p-5 text-left border border-[#FBCFE8] dark:border-pink-400/25 bg-gradient-to-r from-[#FFF1F5] via-[#FFF5F8] to-[#FFFFFF] dark:from-[#261420] dark:via-[#1F1420] dark:to-[#131722] shadow-2xs hover:shadow-md hover:-translate-y-0.5 transition-all flex items-center justify-between gap-4"
-        >
-          <div className="space-y-1.5 min-w-0">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="px-2.5 py-0.5 rounded-full bg-[#FCE7F3] dark:bg-pink-500/25 text-[#BE185D] dark:text-pink-200 text-[11px] font-extrabold font-mono-tabular">
-                A1 · 入門
-              </span>
-              <span className="text-[11px] font-semibold text-[#9D174D]/80 dark:text-pink-300/80 font-mono-tabular">
-                {a1FilledCount}/18 Bab Terisi · {levelStats.A1.kotoba} Kotoba
-              </span>
-            </div>
-            <h3 className="font-jp text-lg sm:text-xl font-extrabold text-[#1E2238] dark:text-white">
-              いろどり 入門 (A1)
-            </h3>
-            <p className="text-xs text-[#64748B] dark:text-zinc-400">
-              言葉・文法・MATERI (第1課–第18課)・練習
-            </p>
-          </div>
+              <div className="p-4 sm:p-5 flex items-center justify-between gap-3 w-full">
+                <div className="space-y-1.5 min-w-0">
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <span className={`px-2.5 py-0.5 rounded-full text-[11px] font-extrabold font-mono-tabular ${cfg.accentPill}`}>
+                      {cfg.levelTag}
+                    </span>
+                    <span className="text-[11px] font-semibold text-[#64748B] dark:text-zinc-400 font-mono-tabular">
+                      {card.metaSummary}
+                    </span>
+                  </div>
+                  <h3 className="font-jp text-base sm:text-lg font-extrabold text-[#1E2238] dark:text-white">
+                    {cfg.titleJp}
+                  </h3>
+                  <p className="text-xs text-[#64748B] dark:text-zinc-400 font-jp">
+                    言葉・文法・MATERI・練習 · アンギ先生
+                  </p>
+                </div>
 
-          <div className="flex items-center gap-2 shrink-0">
-            <FujiSakuraArtwork />
-            <span className="w-8 h-8 rounded-full bg-white/80 dark:bg-white/10 border border-[#FBCFE8] dark:border-white/15 flex items-center justify-center text-[#BE185D] dark:text-pink-200 group-hover:translate-x-0.5 transition-transform">
-              <ChevronRight className="w-4 h-4" />
-            </span>
-          </div>
-        </button>
-
-        {/* Level 2: いろどり 初級１ (A2-1) — Hijau / Torii / Shinkansen */}
-        <button
-          type="button"
-          onClick={() => {
-            setSelectedCategory(null);
-            setSelectedA2Kai(null);
-            setSelectedLevel('A2-1');
-          }}
-          className="group w-full rounded-3xl p-4 sm:p-5 text-left border border-[#A7F3D0] dark:border-emerald-400/25 bg-gradient-to-r from-[#ECFDF5] via-[#F2FDF8] to-[#FFFFFF] dark:from-[#10241D] dark:via-[#12201C] dark:to-[#131722] shadow-2xs hover:shadow-md hover:-translate-y-0.5 transition-all flex items-center justify-between gap-4"
-        >
-          <div className="space-y-1.5 min-w-0">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="px-2.5 py-0.5 rounded-full bg-[#D1FAE5] dark:bg-emerald-500/25 text-[#047857] dark:text-emerald-200 text-[11px] font-extrabold font-mono-tabular">
-                A2-1 · 初級１
-              </span>
-              <span className="text-[11px] font-semibold text-[#047857]/80 dark:text-emerald-300/80 font-mono-tabular">
-                {levelStats['A2-1'].kotoba + levelStats['A2-1'].bunpou + levelStats['A2-1'].renshuu} item tambahan
-              </span>
-            </div>
-            <h3 className="font-jp text-lg sm:text-xl font-extrabold text-[#1E2238] dark:text-white">
-              いろどり 初級１ (A2-1)
-            </h3>
-            <p className="text-xs text-[#64748B] dark:text-zinc-400">
-              言葉・文法・MATERI (第1課–第18課)・練習
-            </p>
-          </div>
-
-          <div className="flex items-center gap-2 shrink-0">
-            <ToriiShinkansenArtwork />
-            <span className="w-8 h-8 rounded-full bg-white/80 dark:bg-white/10 border border-[#A7F3D0] dark:border-white/15 flex items-center justify-center text-[#047857] dark:text-emerald-200 group-hover:translate-x-0.5 transition-transform">
-              <ChevronRight className="w-4 h-4" />
-            </span>
-          </div>
-        </button>
-
-        {/* Level 3: いろどり 初級２ (A2-2) — Biru / Tokyo Tower / Lentera */}
-        <button
-          type="button"
-          onClick={() => {
-            setSelectedCategory(null);
-            setSelectedA2Kai(null);
-            setSelectedLevel('A2-2');
-          }}
-          className="group w-full rounded-3xl p-4 sm:p-5 text-left border border-[#BFDBFE] dark:border-sky-400/25 bg-gradient-to-r from-[#EFF6FF] via-[#F5F9FF] to-[#FFFFFF] dark:from-[#121D2D] dark:via-[#121B28] dark:to-[#131722] shadow-2xs hover:shadow-md hover:-translate-y-0.5 transition-all flex items-center justify-between gap-4"
-        >
-          <div className="space-y-1.5 min-w-0">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="px-2.5 py-0.5 rounded-full bg-[#DBEAFE] dark:bg-sky-500/25 text-[#1D4ED8] dark:text-sky-200 text-[11px] font-extrabold font-mono-tabular">
-                A2-2 · 初級２
-              </span>
-              <span className="text-[11px] font-semibold text-[#1D4ED8]/80 dark:text-sky-300/80 font-mono-tabular">
-                {levelStats['A2-2'].kotoba + levelStats['A2-2'].bunpou + levelStats['A2-2'].renshuu} item tambahan
-              </span>
-            </div>
-            <h3 className="font-jp text-lg sm:text-xl font-extrabold text-[#1E2238] dark:text-white">
-              いろどり 初級２ (A2-2)
-            </h3>
-            <p className="text-xs text-[#64748B] dark:text-zinc-400">
-              言葉・文法・MATERI (第1課–第18課)・練習
-            </p>
-          </div>
-
-          <div className="flex items-center gap-2 shrink-0">
-            <TokyoTowerLanternArtwork />
-            <span className="w-8 h-8 rounded-full bg-white/80 dark:bg-white/10 border border-[#BFDBFE] dark:border-white/15 flex items-center justify-center text-[#1D4ED8] dark:text-sky-200 group-hover:translate-x-0.5 transition-transform">
-              <ChevronRight className="w-4 h-4" />
-            </span>
-          </div>
-        </button>
+                <div className="flex items-center gap-1.5 shrink-0">
+                  {card.artwork}
+                  <span
+                    className={`w-8 h-8 rounded-full bg-white/85 dark:bg-white/10 border dark:border-white/15 flex items-center justify-center ${card.chevronCls} group-hover:translate-x-0.5 transition-transform`}
+                  >
+                    <ChevronRight className="w-4 h-4" />
+                  </span>
+                </div>
+              </div>
+            </button>
+          );
+        })}
       </div>
     </section>
   );

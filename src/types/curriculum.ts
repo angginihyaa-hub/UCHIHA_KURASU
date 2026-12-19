@@ -1,5 +1,11 @@
 import type { JftSection } from './jft';
 
+export type AppRole = 'host' | 'member';
+
+export function toAppRole(role?: 'admin' | 'student' | null): AppRole {
+  return role === 'admin' ? 'host' : 'member';
+}
+
 export type CurriculumTrack = 'irodori' | 'to-junbi';
 
 export type CurriculumLevelId = 'A1' | 'A2-1' | 'A2-2' | 'TO';
@@ -82,6 +88,12 @@ export const DEFAULT_ROUTING_BY_CATEGORY: Record<
 export const IRODORI_MIN_CHAPTER = 1;
 export const IRODORI_MAX_CHAPTER = 18;
 
+export const IRODORI_LEVEL_COVERS: Record<'A1' | 'A2-1' | 'A2-2', string> = {
+  A1: '/images/irodori-a1-cover.jpg',
+  'A2-1': '/images/irodori-a2-1-cover.jpg',
+  'A2-2': '/images/irodori-a2-2-cover.jpg',
+};
+
 export interface CurriculumExample {
   jp: string;
   furigana?: string;
@@ -136,6 +148,7 @@ export interface CurriculumMateriMeta {
   fileName?: string;
   imageUrls?: string[];
   presentationNotes?: string;
+  pdfUrl?: string;
   pdfSource?: string;
   audioZipSource?: string;
   audioCount?: number;
@@ -173,9 +186,9 @@ export interface CurriculumStepPackMeta {
 }
 
 /**
- * Entitas kurikulum terpadu UCHIHA_KURASU (Tahap 1).
+ * Entitas kurikulum terpadu UCHIHA_KURASU.
  * Seluruh field wajib (`track`, `levelId`, `category`, `chapter`,
- * `furigana`, `romaji`, `meaningId`, `audioUrl`, `examples`, `explanation`)
+ * `pdfUrl`, `audioUrl`, `furigana`, `romaji`, `meaningId`, `examples`, `explanation`)
  * selalu tersedia secara konsisten di setiap bucket.
  */
 export interface CurriculumItem {
@@ -195,7 +208,9 @@ export interface CurriculumItem {
   romaji: string;
   /** Arti atau terjemahan Bahasa Indonesia */
   meaningId: string;
-  /** URL/path audio MP3 atau penanda TTS (string kosong '' bila belum tersedia) */
+  /** URL/path file PDF asli untuk viewer/embed langsung (string kosong '' bila belum tersedia) */
+  pdfUrl: string;
+  /** URL/path file audio asli MP3/WAV/OGG (string kosong '' bila belum tersedia) */
   audioUrl: string;
   /** Daftar kalimat contoh beserta terjemahannya */
   examples: CurriculumExample[];

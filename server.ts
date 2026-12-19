@@ -63,6 +63,7 @@ const ALLOWED_MEDIA_EXT: Record<string, string> = {
   '.m4a': 'audio/mp4',
   '.ogg': 'audio/ogg',
   '.webm': 'audio/webm',
+  '.pdf': 'application/pdf',
 };
 
 function sanitizeUsername(raw: unknown): string {
@@ -78,7 +79,8 @@ function sanitizeMediaUrl(raw: unknown): string | undefined {
   if (
     trimmed.startsWith('/api/media/') ||
     trimmed.startsWith('/src/assets/') ||
-    trimmed.startsWith('/assets/')
+    trimmed.startsWith('/assets/') ||
+    trimmed.startsWith('/irodori/')
   ) {
     return trimmed;
   }
@@ -1735,7 +1737,7 @@ async function startServer() {
     const ext = path.extname(filename).toLowerCase();
     if (!ALLOWED_MEDIA_EXT[ext]) {
       res.status(400).json({
-        error: 'Format file tidak didukung. Gunakan JPG, PNG, WEBP untuk gambar atau MP3, WAV, M4A, OGG, WEBM untuk audio.',
+        error: 'Format file tidak didukung. Gunakan PDF untuk dokumen, JPG/PNG/WEBP untuk gambar, atau MP3/WAV/M4A/OGG/WEBM untuk audio.',
       });
       return;
     }
@@ -2254,7 +2256,7 @@ async function startServer() {
   // Serve Uploaded Media with HTTP Range support (critical for iOS Safari audio!)
   app.get('/api/media/:filename', (req, res) => {
     const filename = String(req.params.filename || '');
-    if (!/^[a-zA-Z0-9_-]+\.(jpg|jpeg|png|webp|mp3|wav|m4a|ogg|webm)$/.test(filename)) {
+    if (!/^[a-zA-Z0-9_-]+\.(jpg|jpeg|png|webp|mp3|wav|m4a|ogg|webm|pdf)$/.test(filename)) {
       res.status(400).send('Invalid media filename');
       return;
     }

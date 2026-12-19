@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Activity,
+  ArrowLeft,
   Bell,
   BookMarked,
   CheckCircle2,
@@ -73,6 +74,8 @@ import { RangkumanBunpou } from './RangkumanBunpou';
 interface AdminDashboardProps {
   adminName: string;
   onLogout: () => void;
+  initialTab?: AdminTab;
+  onBackToHome?: () => void;
 }
 
 type AdminTab = 'students' | 'questions' | 'import' | 'steps' | 'bunpou' | 'irodori';
@@ -166,8 +169,13 @@ function fileToBase64(file: File): Promise<string> {
   });
 }
 
-export const AdminDashboard: React.FC<AdminDashboardProps> = ({ adminName, onLogout }) => {
-  const [tab, setTab] = useState<AdminTab>('students');
+export const AdminDashboard: React.FC<AdminDashboardProps> = ({
+  adminName,
+  onLogout,
+  initialTab = 'questions',
+  onBackToHome,
+}) => {
+  const [tab, setTab] = useState<AdminTab>(initialTab);
   const [data, setData] = useState<AdminOverviewResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [feedback, setFeedback] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
@@ -977,14 +985,26 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ adminName, onLog
             </span>
           </div>
 
-          <button
-            type="button"
-            onClick={onLogout}
-            className="min-h-[40px] px-4 py-2 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] border border-white/[0.12] text-xs font-semibold text-zinc-100 flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-all"
-          >
-            <LogOut className="w-3.5 h-3.5 text-zinc-400" />
-            <span>Keluar Host</span>
-          </button>
+          <div className="flex items-center gap-2 shrink-0">
+            {onBackToHome && (
+              <button
+                type="button"
+                onClick={onBackToHome}
+                className="min-h-[40px] px-3.5 py-2 rounded-xl bg-indigo-500/20 hover:bg-indigo-500/30 border border-indigo-400/35 text-xs font-bold text-indigo-100 flex items-center gap-1.5 whitespace-nowrap transition-all"
+              >
+                <ArrowLeft className="w-3.5 h-3.5" />
+                <span>Beranda Utama</span>
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={onLogout}
+              className="min-h-[40px] px-4 py-2 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] border border-white/[0.12] text-xs font-semibold text-zinc-100 flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-all"
+            >
+              <LogOut className="w-3.5 h-3.5 text-zinc-400" />
+              <span>Keluar Host</span>
+            </button>
+          </div>
         </div>
       </header>
 

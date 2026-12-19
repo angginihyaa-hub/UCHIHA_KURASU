@@ -228,12 +228,25 @@ export function parseChapterNumber(raw: unknown, fallback?: number): number | nu
 function validateAndSanitizeAudioUrl(
   raw: unknown,
   row: number,
+  track: CurriculumTrack,
   errors: CurriculumImportIssue[],
 ): string {
   if (raw === undefined || raw === null) return '';
   const trimmed = String(raw).trim();
   if (!trimmed) return '';
-  if (trimmed === 'tts-demo' || trimmed === 'tts-ja') return trimmed;
+  if (trimmed === 'tts-demo' || trimmed === 'tts-ja') {
+    if (track === 'irodori') {
+      errors.push({
+        row,
+        field: 'audioUrl',
+        message:
+          'Audio Irodori / Chōkai wajib berupa file audio asli (mp3/wav/ogg), tidak boleh diganti dengan TTS.',
+        severity: 'error',
+      });
+      return '';
+    }
+    return trimmed;
+  }
   if (trimmed.startsWith('/') || trimmed.startsWith('irodori/') || trimmed.startsWith('assets/')) {
     return trimmed.startsWith('/') ? trimmed : `/${trimmed}`;
   }
@@ -245,7 +258,7 @@ function validateAndSanitizeAudioUrl(
     errors.push({
       row,
       field: 'audioUrl',
-      message: `Protokol audioUrl '${parsed.protocol}' tidak didukung (gunakan https://, http://, atau path relatif /assets/...).`,
+      message: `Protokol audioUrl '${parsed.protocol}' tidak didukung (gunakan https://, http://, atau path relatif /irodori/...).`,
       severity: 'error',
     });
     return '';
@@ -254,6 +267,40 @@ function validateAndSanitizeAudioUrl(
       row,
       field: 'audioUrl',
       message: `Format audioUrl '${trimmed}' tidak valid.`,
+      severity: 'error',
+    });
+    return '';
+  }
+}
+
+function validateAndSanitizePdfUrl(
+  raw: unknown,
+  row: number,
+  errors: CurriculumImportIssue[],
+): string {
+  if (raw === undefined || raw === null) return '';
+  const trimmed = String(raw).trim();
+  if (!trimmed) return '';
+  if (trimmed.startsWith('/') || trimmed.startsWith('irodori/') || trimmed.startsWith('assets/')) {
+    return trimmed.startsWith('/') ? trimmed : `/${trimmed}`;
+  }
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.protocol === 'https:' || parsed.protocol === 'http:') {
+      return parsed.toString();
+    }
+    errors.push({
+      row,
+      field: 'pdfUrl',
+      message: `Protokol pdfUrl '${parsed.protocol}' tidak didukung (gunakan https://, http://, atau path statis /irodori/...).`,
+      severity: 'error',
+    });
+    return '';
+  } catch {
+    errors.push({
+      row,
+      field: 'pdfUrl',
+      message: `Format pdfUrl '${trimmed}' tidak valid (gunakan URL http/https atau path statis /irodori/...).`,
       severity: 'error',
     });
     return '';
@@ -621,8 +668,10 @@ function validateAndNormalizeEntry(
     rawObj.media && typeof rawObj.media === 'object'
       ? (rawObj.media as Record<string, unknown>)
       : null;
+  const rawPdf = getField(rawObj, 'pdfUrl', 'pdfurl') ?? mediaObj?.pdfUrl;
+  const pdfUrl = validateAndSanitizePdfUrl(rawPdf, rowNumber, errors);
   const rawAudio = getField(rawObj, 'audioUrl', 'audiourl', 'audio') ?? mediaObj?.audioUrl;
-  const audioUrl = validateAndSanitizeAudioUrl(rawAudio, rowNumber, errors);
+  const audioUrl = validateAndSanitizeAudioUrl(rawAudio, rowNumber, track, errors);
 
   const rawExamples = getField(rawObj, 'examples', 'contoh');
   const examples = parseExamplesField(rawExamples, rowNumber, warnings);
@@ -679,6 +728,7 @@ function validateAndNormalizeEntry(
     furigana,
     romaji,
     meaningId,
+    pdfUrl,
     audioUrl,
     examples,
     explanation,
@@ -725,6 +775,7 @@ function validateAndNormalizeEntry(
         `Materi Presentasi — 第${chapter}課`,
       slideUrl,
       embedUrl,
+      pdfUrl: pdfUrl || undefined,
       pdfSource,
       audioZipSource,
       presentationNotes,
@@ -1314,6 +1365,7 @@ export function buildCurriculumImportTemplate(
                 romaji:
                   'ashita no kaigi wa 9-ji kara hajimarimasu. "hajimarimasu" no kanji wa dore desu ka.',
                 meaningId: 'Kanji yang tepat untuk "hajimarimasu" (mulai)',
+                pdfUrl: '',
                 audioUrl: '',
                 examples: [
                   {
@@ -1365,6 +1417,7 @@ export function buildCurriculumImportTemplate(
                 furigana: 'おはようございます',
                 romaji: 'ohayou gozaimasu',
                 meaningId: 'Selamat pagi (sopan)',
+                pdfUrl: '',
                 audioUrl: `/irodori/${levelId.toLowerCase()}/kai-${String(chapter).padStart(2, '0')}/X_L01_01.mp3`,
                 examples: [
                   {
@@ -1414,6 +1467,7 @@ export function buildCurriculumImportTemplate(
                 romaji: '~te kudasai',
                 formula: 'Kata Kerja Bentuk て + ください',
                 meaningId: 'Tolong lakukan...',
+                pdfUrl: '',
                 audioUrl: '',
                 examples: [
                   {
@@ -1467,6 +1521,10 @@ export function buildCurriculumImportTemplate(
                 track === 'irodori'
                   ? 'Salam di sekitar kita'
                   : `Paket Latihan Step ${chapter}`,
+              pdfUrl:
+                category === 'materi' && track === 'irodori'
+                  ? `/irodori/${levelId.toLowerCase()}/kai-${String(chapter).padStart(2, '0')}/Bab_${chapter}.pdf`
+                  : '',
               audioUrl: '',
               examples: [
                 {
@@ -1489,8 +1547,8 @@ export function buildCurriculumImportTemplate(
   return {
     filename: `template_${safeSlug}.csv`,
     content: [
-      'track,levelId,category,chapter,titleJp,furigana,romaji,meaningId,audioUrl,examples,explanation',
-      `${track},${levelId},${category},${chapter},"第${chapter}課","だい${chapter}か","dai-${chapter}-ka","Judul / Ringkasan Bab","","おはようございます。::Selamat pagi.","Catatan atau penjelasan materi."`,
+      'track,levelId,category,chapter,titleJp,furigana,romaji,meaningId,pdfUrl,audioUrl,examples,explanation',
+      `${track},${levelId},${category},${chapter},"第${chapter}課","だい${chapter}か","dai-${chapter}-ka","Judul / Ringkasan Bab","/irodori/${levelId.toLowerCase()}/kai-${String(chapter).padStart(2, '0')}/Bab_${chapter}.pdf","","おはようございます。::Selamat pagi.","Catatan atau penjelasan materi."`,
     ].join('\n'),
   };
 }

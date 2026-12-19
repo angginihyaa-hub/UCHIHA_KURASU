@@ -72,6 +72,7 @@ const ALLOWED_MEDIA_EXT: Record<string, string> = {
   m4a: 'audio/mp4',
   ogg: 'audio/ogg',
   webm: 'audio/webm',
+  pdf: 'application/pdf',
 };
 
 function sanitizeUsername(raw: unknown): string {
@@ -86,7 +87,8 @@ function sanitizeMediaUrl(raw: unknown): string | undefined {
   if (
     trimmed.startsWith('/api/media/') ||
     trimmed.startsWith('/src/assets/') ||
-    trimmed.startsWith('/assets/')
+    trimmed.startsWith('/assets/') ||
+    trimmed.startsWith('/irodori/')
   ) {
     return trimmed;
   }
@@ -1013,7 +1015,7 @@ app.get('/api/student/dashboard', requireAuth('student'), async (c) => {
   });
 });
 
-app.get('/api/student/attempts/:id', requireAuth('student'), async (c) => {
+app.get('/api/student/attempts/:id', requireAuth(), async (c) => {
   const auth = c.get('auth');
   const attemptId = String(c.req.param('id') || '').trim();
   if (!attemptId) {
@@ -1021,12 +1023,11 @@ app.get('/api/student/attempts/:id', requireAuth('student'), async (c) => {
   }
 
   const supabase = getSupabase(c.env);
-  const { data: row, error } = await supabase
-    .from('exam_attempts')
-    .select('*')
-    .eq('id', attemptId)
-    .eq('username', auth.username)
-    .maybeSingle<DbAttemptRow>();
+  let query = supabase.from('exam_attempts').select('*').eq('id', attemptId);
+  if (auth.role !== 'admin') {
+    query = query.eq('username', auth.username);
+  }
+  const { data: row, error } = await query.maybeSingle<DbAttemptRow>();
 
   if (error || !row) {
     return c.json({ error: 'Riwayat evaluasi ujian tidak ditemukan.' }, 404);
@@ -1879,7 +1880,7 @@ app.post('/api/admin/upload-media', requireAuth('admin'), async (c) => {
     return c.json(
       {
         error:
-          'Format file tidak didukung. Gunakan JPG, PNG, WEBP untuk gambar atau MP3, WAV, M4A, OGG, WEBM untuk audio.',
+          'Format file tidak didukung. Gunakan PDF untuk dokumen, JPG/PNG/WEBP untuk gambar, atau MP3/WAV/M4A/OGG/WEBM untuk audio.',
       },
       400,
     );
@@ -2366,7 +2367,7 @@ app.delete('/api/admin/questions/:id', requireAuth('admin'), async (c) => {
 // ==================== MEDIA & META ====================
 app.get('/api/media/:filename', async (c) => {
   const filename = String(c.req.param('filename') || '');
-  const match = filename.match(/^[a-zA-Z0-9_-]+\.(jpg|jpeg|png|webp|mp3|wav|m4a|ogg|webm)$/);
+  const match = filename.match(/^[a-zA-Z0-9_-]+\.(jpg|jpeg|png|webp|mp3|wav|m4a|ogg|webm|pdf)$/);
   if (!match) {
     return c.text('Invalid media filename', 400);
   }
@@ -2395,6 +2396,9 @@ app.get('/api/media/:filename', async (c) => {
     ALLOWED_MEDIA_EXT[match[1]] ||
     'application/octet-stream';
   responseHeaders.set('Content-Type', contentType);
+  if (contentType === 'application/pdf') {
+    responseHeaders.set('Content-Disposition', `inline; filename="${filename}"`);
+  }
   responseHeaders.set('Accept-Ranges', 'bytes');
   responseHeaders.set('Cache-Control', 'public, max-age=86400');
 

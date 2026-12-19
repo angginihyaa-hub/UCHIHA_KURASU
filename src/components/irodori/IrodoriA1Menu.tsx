@@ -47,7 +47,31 @@ import {
   loadCompletedCurriculumIds,
   toggleCurriculumItemCompleted,
 } from '../../data/curriculumBuckets';
-import { speakJapaneseSentence, stopJapaneseSpeech } from '../../utils/bunpouReading';
+import { api, ApiError } from '../../lib/api';
+import type { AppRole } from '../../types/curriculum';
+import { PdfOriginalViewer } from '../PdfOriginalViewer';
+
+function readFileAsDataUrl(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result || ''));
+    reader.onerror = () => reject(new Error('Gagal membaca file.'));
+    reader.readAsDataURL(file);
+  });
+}
+
+function resolvePdfViewerUrl(primaryUrl?: string, fallbackUrl?: string): string {
+  const p = primaryUrl?.trim() || '';
+  if (p) return p;
+  const f = fallbackUrl?.trim() || '';
+  if (
+    (f.startsWith('/') || f.startsWith('http://') || f.startsWith('https://')) &&
+    f.toLowerCase().includes('.pdf')
+  ) {
+    return f;
+  }
+  return '';
+}
 
 export interface IrodoriA1ClassCardProps {
   chapters: IrodoriChapter[];
@@ -128,6 +152,7 @@ export const IrodoriA1ClassCard: React.FC<IrodoriA1ClassCardProps> = ({
 export interface IrodoriA1MenuProps {
   onBack?: () => void;
   defaultSenseiMode?: boolean;
+  role?: AppRole;
 }
 
 type ChapterSubMenu = 'presentation' | 'lesson';
@@ -135,11 +160,15 @@ type ChapterSubMenu = 'presentation' | 'lesson';
 export const IrodoriA1Menu: React.FC<IrodoriA1MenuProps> = ({
   onBack,
   defaultSenseiMode = false,
+  role = 'member',
 }) => {
+  const canEdit = role === 'host' || defaultSenseiMode;
   const [chapters, setChapters] = useState<IrodoriChapter[]>(() => loadIrodoriA1Chapters());
   const [selectedKai, setSelectedKai] = useState<number | null>(null);
   const [chapterSubMenu, setChapterSubMenu] = useState<ChapterSubMenu>('presentation');
   const [senseiEditMode, setSenseiEditMode] = useState<boolean>(defaultSenseiMode);
+  const [uploadingAsset, setUploadingAsset] = useState(false);
+  const [uploadNotice, setUploadNotice] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
   const [completedIds, setCompletedIds] = useState<Set<string>>(() =>
     loadCompletedCurriculumIds(),
   );
@@ -173,6 +202,7 @@ export const IrodoriA1Menu: React.FC<IrodoriA1MenuProps> = ({
   const [showPresEditor, setShowPresEditor] = useState(false);
   const [presTitle, setPresTitle] = useState('');
   const [presSlideUrl, setPresSlideUrl] = useState('');
+  const [presPdfUrl, setPresPdfUrl] = useState('');
   const [presEmbedUrl, setPresEmbedUrl] = useState('');
   const [presFileName, setPresFileName] = useState('');
   const [presNotes, setPresNotes] = useState('');
@@ -183,6 +213,7 @@ export const IrodoriA1Menu: React.FC<IrodoriA1MenuProps> = ({
   const [showLessonEditor, setShowLessonEditor] = useState(false);
   const [lessonSummary, setLessonSummary] = useState('');
   const [lessonNotes, setLessonNotes] = useState('');
+  const [lessonPdfUrl, setLessonPdfUrl] = useState('');
   const [lessonPdfSource, setLessonPdfSource] = useState('');
   const [lessonAudioZip, setLessonAudioZip] = useState('');
   const [lessonAudioCount, setLessonAudioCount] = useState(0);
@@ -219,7 +250,6 @@ export const IrodoriA1Menu: React.FC<IrodoriA1MenuProps> = ({
       audioEl.pause();
       audioEl.currentTime = 0;
     }
-    stopJapaneseSpeech();
     setPlayingTrackId(null);
   };
 
@@ -252,6 +282,7 @@ export const IrodoriA1Menu: React.FC<IrodoriA1MenuProps> = ({
   const openPresentationEditor = (ch: IrodoriChapter) => {
     setPresTitle(ch.presentation.title || `Materi Presentasi — ${ch.labelJp}`);
     setPresSlideUrl(ch.presentation.slideUrl || '');
+    setPresPdfUrl(ch.presentation.pdfUrl || '');
     setPresEmbedUrl(ch.presentation.embedUrl || '');
     setPresFileName(ch.presentation.fileName || '');
     setPresNotes(ch.presentation.notes || '');
@@ -266,6 +297,7 @@ export const IrodoriA1Menu: React.FC<IrodoriA1MenuProps> = ({
       updateChapterPresentation(prev, selectedChapter.kai, {
         title: presTitle.trim() || `Materi Presentasi — ${selectedChapter.labelJp}`,
         slideUrl: presSlideUrl.trim() || undefined,
+        pdfUrl: presPdfUrl.trim() || undefined,
         embedUrl: presEmbedUrl.trim() || undefined,
         fileName: presFileName.trim() || undefined,
         notes: presNotes.trim() || undefined,
@@ -275,24 +307,40 @@ export const IrodoriA1Menu: React.FC<IrodoriA1MenuProps> = ({
     setShowPresEditor(false);
   };
 
-  const handlePresentationFilePick = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handlePresentationFilePick = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
     setPresFileName(file.name);
+    if (file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf')) {
+      setUploadingAsset(true);
+      setUploadNotice(null);
+      try {
+        const dataBase64 = await readFileAsDataUrl(file);
+        const uploaded = await api.uploadMedia(file.name, dataBase64);
+        setPresPdfUrl(uploaded.url);
+        setUploadNotice({ type: 'ok', text: `PDF asli '${file.name}' berhasil diunggah.` });
+      } catch (err) {
+        setUploadNotice({
+          type: 'err',
+          text: err instanceof ApiError ? err.message : 'Gagal mengunggah file PDF asli.',
+        });
+      } finally {
+        setUploadingAsset(false);
+      }
+      return;
+    }
     if (file.type.startsWith('image/')) {
-      const reader = new FileReader();
-      reader.onload = () => {
-        if (typeof reader.result === 'string') {
-          setPresImages((prev) => [...prev, reader.result as string]);
-        }
-      };
-      reader.readAsDataURL(file);
+      const dataUrl = await readFileAsDataUrl(file);
+      if (dataUrl) {
+        setPresImages((prev) => [...prev, dataUrl]);
+      }
     }
   };
 
   const openLessonEditor = (ch: IrodoriChapter) => {
     setLessonSummary(ch.lesson.summary || '');
     setLessonNotes(ch.lesson.notes || '');
+    setLessonPdfUrl(ch.lesson.pdfUrl || '');
     setLessonPdfSource(ch.lesson.pdfSource || '');
     setLessonAudioZip(ch.lesson.audioZipSource || '');
     setLessonAudioCount(ch.lesson.audioCount ?? 0);
@@ -314,12 +362,65 @@ export const IrodoriA1Menu: React.FC<IrodoriA1MenuProps> = ({
       updateChapterLesson(prev, selectedChapter.kai, {
         summary: lessonSummary.trim() || undefined,
         notes: lessonNotes.trim() || undefined,
+        pdfUrl: lessonPdfUrl.trim() || undefined,
         pdfSource: lessonPdfSource.trim() || undefined,
         audioZipSource: lessonAudioZip.trim() || undefined,
         audioCount: Number.isFinite(lessonAudioCount) ? Math.max(0, lessonAudioCount) : 0,
         imageCount: Number.isFinite(lessonImageCount) ? Math.max(0, lessonImageCount) : 0,
       }),
     );
+  };
+
+  const handleLessonPdfUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file || !selectedChapter) return;
+    setUploadingAsset(true);
+    setUploadNotice(null);
+    try {
+      const dataBase64 = await readFileAsDataUrl(file);
+      const uploaded = await api.uploadMedia(file.name, dataBase64);
+      setLessonPdfUrl(uploaded.url);
+      setLessonPdfSource(file.name);
+      setChapters((prev) =>
+        updateChapterLesson(prev, selectedChapter.kai, {
+          pdfUrl: uploaded.url,
+          pdfSource: file.name,
+        }),
+      );
+      setUploadNotice({
+        type: 'ok',
+        text: `PDF asli '${file.name}' berhasil diunggah & langsung aktif di viewer.`,
+      });
+    } catch (err) {
+      setUploadNotice({
+        type: 'err',
+        text: err instanceof ApiError ? err.message : 'Gagal mengunggah PDF asli.',
+      });
+    } finally {
+      setUploadingAsset(false);
+    }
+  };
+
+  const handleTrackFileUpload = async (trackId: string, file: File) => {
+    if (!selectedChapter) return;
+    setUploadingAsset(true);
+    setUploadNotice(null);
+    try {
+      const dataBase64 = await readFileAsDataUrl(file);
+      const uploaded = await api.uploadMedia(file.name, dataBase64);
+      updateTrackUrlInline(trackId, uploaded.url);
+      setUploadNotice({
+        type: 'ok',
+        text: `Audio asli '${file.name}' berhasil diunggah.`,
+      });
+    } catch (err) {
+      setUploadNotice({
+        type: 'err',
+        text: err instanceof ApiError ? err.message : 'Gagal mengunggah file audio asli.',
+      });
+    } finally {
+      setUploadingAsset(false);
+    }
   };
 
   const addIllustration = () => {
@@ -437,28 +538,22 @@ export const IrodoriA1Menu: React.FC<IrodoriA1MenuProps> = ({
   };
 
   const handleToggleTrackPlay = (track: LessonAudioTrack) => {
+    const cleanUrl = track.audioUrl?.trim() || '';
+    if (!cleanUrl || cleanUrl === 'tts-demo' || cleanUrl === 'tts-ja') {
+      return;
+    }
     if (playingTrackId === track.id) {
       stopAnyAudio();
       return;
     }
     stopAnyAudio();
 
-    if (track.audioUrl && track.audioUrl.trim()) {
-      const nextAudio = new Audio(track.audioUrl.trim());
-      nextAudio.onended = () => setPlayingTrackId(null);
-      nextAudio.onerror = () => setPlayingTrackId(null);
-      setAudioEl(nextAudio);
-      setPlayingTrackId(track.id);
-      nextAudio.play().catch(() => setPlayingTrackId(null));
-      return;
-    }
-
-    const spokenText = track.scriptJp || track.title.replace(/^Track \d+\s*·\s*/i, '');
+    const nextAudio = new Audio(cleanUrl);
+    nextAudio.onended = () => setPlayingTrackId(null);
+    nextAudio.onerror = () => setPlayingTrackId(null);
+    setAudioEl(nextAudio);
     setPlayingTrackId(track.id);
-    const ok = speakJapaneseSentence(spokenText, () => {
-      setPlayingTrackId((cur) => (cur === track.id ? null : cur));
-    });
-    if (!ok) setPlayingTrackId(null);
+    nextAudio.play().catch(() => setPlayingTrackId(null));
   };
 
   return (
@@ -490,19 +585,21 @@ export const IrodoriA1Menu: React.FC<IrodoriA1MenuProps> = ({
             </span>
           </div>
 
-          <button
-            type="button"
-            onClick={() => setSenseiEditMode((v) => !v)}
-            aria-pressed={senseiEditMode}
-            className={`min-h-[36px] px-3 py-1.5 rounded-xl border text-xs font-bold inline-flex items-center gap-1.5 transition-colors ${
-              senseiEditMode
-                ? 'bg-[#1E2238] dark:bg-[#FF4F38] border-[#1E2238] dark:border-[#FF4F38] text-white'
-                : 'bg-white dark:bg-[#131722] border-[#E5E5E2] dark:border-white/12 text-[#64748B] dark:text-zinc-300 hover:text-[#1E2238] dark:hover:text-white'
-            }`}
-          >
-            {senseiEditMode ? <Pencil className="w-3.5 h-3.5" /> : <Lock className="w-3.5 h-3.5" />}
-            <span>{senseiEditMode ? 'Mode Sensei: Aktif' : 'Tambah / Atur Materi'}</span>
-          </button>
+          {canEdit && (
+            <button
+              type="button"
+              onClick={() => setSenseiEditMode((v) => !v)}
+              aria-pressed={senseiEditMode}
+              className={`min-h-[36px] px-3 py-1.5 rounded-xl border text-xs font-bold inline-flex items-center gap-1.5 transition-colors ${
+                senseiEditMode
+                  ? 'bg-[#1E2238] dark:bg-[#FF4F38] border-[#1E2238] dark:border-[#FF4F38] text-white'
+                  : 'bg-white dark:bg-[#131722] border-[#E5E5E2] dark:border-white/12 text-[#64748B] dark:text-zinc-300 hover:text-[#1E2238] dark:hover:text-white'
+              }`}
+            >
+              {senseiEditMode ? <Pencil className="w-3.5 h-3.5" /> : <Lock className="w-3.5 h-3.5" />}
+              <span>{senseiEditMode ? 'Mode Sensei: Aktif' : 'Tambah / Atur Materi'}</span>
+            </button>
+          )}
         </div>
 
         <div className="p-4 sm:p-6 space-y-4">
@@ -667,7 +764,7 @@ export const IrodoriA1Menu: React.FC<IrodoriA1MenuProps> = ({
                         : 'Tandai Bab Selesai'}
                     </span>
                   </button>
-                  {senseiEditMode && (
+                  {canEdit && senseiEditMode && (
                     <>
                       <button
                         type="button"
@@ -777,15 +874,29 @@ export const IrodoriA1Menu: React.FC<IrodoriA1MenuProps> = ({
                         : 'Slot slide presentasi & catatan mengajar アンギ先生.'}
                     </p>
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => openPresentationEditor(selectedChapter)}
-                    className="bento-cta min-h-[40px] px-4 py-2 rounded-xl text-xs font-bold inline-flex items-center gap-1.5"
-                  >
-                    <Plus className="w-4 h-4" />
-                    <span>Tambah / Atur Materi</span>
-                  </button>
+                  {canEdit && (
+                    <button
+                      type="button"
+                      onClick={() => openPresentationEditor(selectedChapter)}
+                      className="bento-cta min-h-[40px] px-4 py-2 rounded-xl text-xs font-bold inline-flex items-center gap-1.5"
+                    >
+                      <Plus className="w-4 h-4" />
+                      <span>Tambah / Atur Materi</span>
+                    </button>
+                  )}
                 </div>
+
+                {uploadNotice && (
+                  <div
+                    className={`p-3 rounded-xl border text-xs font-semibold ${
+                      uploadNotice.type === 'ok'
+                        ? 'bg-[#ECFDF5] border-[#A7F3D0] text-[#065F46] dark:bg-emerald-950/40 dark:border-emerald-500/30 dark:text-emerald-200'
+                        : 'bg-[#FEF2F2] border-[#FECACA] text-[#991B1B] dark:bg-red-950/40 dark:border-red-500/30 dark:text-red-200'
+                    }`}
+                  >
+                    {uploadNotice.text}
+                  </div>
+                )}
 
                 {showPresEditor && (
                   <div className="rounded-2xl border border-[#6366F1]/40 bg-[#FAFAF9] dark:bg-[#1A1F2E] p-4 sm:p-5 space-y-4">
@@ -828,6 +939,16 @@ export const IrodoriA1Menu: React.FC<IrodoriA1MenuProps> = ({
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                       <label className="space-y-1 text-xs">
+                        <span className="font-bold text-[#1E2238] dark:text-zinc-200">PDF Asli URL (`pdfUrl`)</span>
+                        <input
+                          type="text"
+                          value={presPdfUrl}
+                          onChange={(e) => setPresPdfUrl(e.target.value)}
+                          placeholder="/irodori/a1/kai-01/Slide_Bab_1.pdf"
+                          className="w-full min-h-[40px] px-3 rounded-xl bg-white dark:bg-[#131722] border border-[#E5E5E2] dark:border-white/12 text-xs text-[#1E2238] dark:text-white"
+                        />
+                      </label>
+                      <label className="space-y-1 text-xs">
                         <span className="font-bold text-[#1E2238] dark:text-zinc-200">Embed URL (Opsional)</span>
                         <input
                           type="url"
@@ -837,9 +958,11 @@ export const IrodoriA1Menu: React.FC<IrodoriA1MenuProps> = ({
                           className="w-full min-h-[40px] px-3 rounded-xl bg-white dark:bg-[#131722] border border-[#E5E5E2] dark:border-white/12 text-xs text-[#1E2238] dark:text-white"
                         />
                       </label>
+                    </div>
 
+                    <div className="grid grid-cols-1 gap-3">
                       <label className="space-y-1 text-xs">
-                        <span className="font-bold text-[#1E2238] dark:text-zinc-200">Lampiran File / Gambar</span>
+                        <span className="font-bold text-[#1E2238] dark:text-zinc-200">Unggah File PDF Asli / Gambar Slide</span>
                         <div className="flex items-center gap-2">
                           <input
                             type="text"
@@ -850,10 +973,10 @@ export const IrodoriA1Menu: React.FC<IrodoriA1MenuProps> = ({
                           />
                           <label className="min-h-[40px] px-3 rounded-xl bg-white dark:bg-[#131722] border border-[#E5E5E2] dark:border-white/12 text-xs font-semibold text-[#1E2238] dark:text-zinc-200 inline-flex items-center gap-1.5 cursor-pointer shrink-0">
                             <Upload className="w-3.5 h-3.5" />
-                            <span>File</span>
+                            <span>{uploadingAsset ? 'Mengunggah...' : 'Unggah PDF / Gambar'}</span>
                             <input
                               type="file"
-                              accept="image/*,.pdf,.ppt,.pptx"
+                              accept="image/*,.pdf,application/pdf"
                               onChange={handlePresentationFilePick}
                               className="hidden"
                             />
@@ -967,6 +1090,20 @@ export const IrodoriA1Menu: React.FC<IrodoriA1MenuProps> = ({
                       </div>
                     )}
 
+                    {resolvePdfViewerUrl(
+                      selectedChapter.presentation.pdfUrl,
+                      selectedChapter.presentation.slideUrl,
+                    ) && (
+                      <PdfOriginalViewer
+                        pdfUrl={resolvePdfViewerUrl(
+                          selectedChapter.presentation.pdfUrl,
+                          selectedChapter.presentation.slideUrl,
+                        )}
+                        title={selectedChapter.presentation.title}
+                        fileNameLabel={selectedChapter.presentation.fileName}
+                      />
+                    )}
+
                     {selectedChapter.presentation.embedUrl && (
                       <div className="rounded-2xl overflow-hidden border border-[#E5E5E2] dark:border-white/12 aspect-video bg-black/5">
                         <iframe
@@ -1033,17 +1170,31 @@ export const IrodoriA1Menu: React.FC<IrodoriA1MenuProps> = ({
                     </div>
                   </div>
 
-                  <button
-                    type="button"
-                    onClick={() =>
-                      showLessonEditor ? setShowLessonEditor(false) : openLessonEditor(selectedChapter)
-                    }
-                    className="bento-cta min-h-[40px] px-4 py-2 rounded-xl text-xs font-bold inline-flex items-center gap-1.5"
-                  >
-                    <Plus className="w-4 h-4" />
-                    <span>{showLessonEditor ? 'Tutup Editor' : 'Tambah / Atur Materi'}</span>
-                  </button>
+                  {canEdit && (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        showLessonEditor ? setShowLessonEditor(false) : openLessonEditor(selectedChapter)
+                      }
+                      className="bento-cta min-h-[40px] px-4 py-2 rounded-xl text-xs font-bold inline-flex items-center gap-1.5"
+                    >
+                      <Plus className="w-4 h-4" />
+                      <span>{showLessonEditor ? 'Tutup Editor' : 'Tambah / Atur Materi'}</span>
+                    </button>
+                  )}
                 </div>
+
+                {uploadNotice && (
+                  <div
+                    className={`p-3 rounded-xl border text-xs font-semibold ${
+                      uploadNotice.type === 'ok'
+                        ? 'bg-[#ECFDF5] border-[#A7F3D0] text-[#065F46] dark:bg-emerald-950/40 dark:border-emerald-500/30 dark:text-emerald-200'
+                        : 'bg-[#FEF2F2] border-[#FECACA] text-[#991B1B] dark:bg-red-950/40 dark:border-red-500/30 dark:text-red-200'
+                    }`}
+                  >
+                    {uploadNotice.text}
+                  </div>
+                )}
 
                 {showLessonEditor && (
                   <div className="rounded-2xl border border-[#F59E0B]/50 bg-[#FAFAF9] dark:bg-[#1A1F2E] p-4 sm:p-5 space-y-5">
@@ -1060,9 +1211,33 @@ export const IrodoriA1Menu: React.FC<IrodoriA1MenuProps> = ({
                       </button>
                     </div>
 
-                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
                       <label className="space-y-1">
-                        <span className="font-bold text-[#1E2238] dark:text-zinc-200">PDF Source</span>
+                        <span className="font-bold text-[#1E2238] dark:text-zinc-200">
+                          PDF Asli URL (`pdfUrl` — di-render langsung tanpa diubah)
+                        </span>
+                        <div className="flex items-center gap-2">
+                          <input
+                            type="text"
+                            value={lessonPdfUrl}
+                            onChange={(e) => setLessonPdfUrl(e.target.value)}
+                            placeholder={`/${selectedChapter.lesson.storagePrefix}/Bab_${selectedChapter.kai}.pdf`}
+                            className="flex-1 min-h-[38px] px-3 rounded-xl bg-white dark:bg-[#131722] border border-[#E5E5E2] dark:border-white/12 text-xs text-[#1E2238] dark:text-white"
+                          />
+                          <label className="min-h-[38px] px-3 rounded-xl bg-[#1E2238] dark:bg-[#6366F1] text-white font-bold inline-flex items-center gap-1.5 cursor-pointer shrink-0">
+                            <Upload className="w-3.5 h-3.5" />
+                            <span>{uploadingAsset ? 'Upload...' : 'Unggah PDF'}</span>
+                            <input
+                              type="file"
+                              accept=".pdf,application/pdf"
+                              onChange={handleLessonPdfUpload}
+                              className="hidden"
+                            />
+                          </label>
+                        </div>
+                      </label>
+                      <label className="space-y-1">
+                        <span className="font-bold text-[#1E2238] dark:text-zinc-200">Nama File PDF (`pdfSource`)</span>
                         <input
                           type="text"
                           value={lessonPdfSource}
@@ -1071,6 +1246,9 @@ export const IrodoriA1Menu: React.FC<IrodoriA1MenuProps> = ({
                           className="w-full min-h-[38px] px-3 rounded-xl bg-white dark:bg-[#131722] border border-[#E5E5E2] dark:border-white/12 text-xs text-[#1E2238] dark:text-white"
                         />
                       </label>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
                       <label className="space-y-1">
                         <span className="font-bold text-[#1E2238] dark:text-zinc-200">Audio ZIP Source</span>
                         <input
@@ -1235,6 +1413,21 @@ export const IrodoriA1Menu: React.FC<IrodoriA1MenuProps> = ({
                   </div>
                 )}
 
+                {/* Original PDF Viewer (Direct Native Embed — Never Rewritten) */}
+                {resolvePdfViewerUrl(
+                  selectedChapter.lesson.pdfUrl,
+                  selectedChapter.lesson.pdfSource,
+                ) && (
+                  <PdfOriginalViewer
+                    pdfUrl={resolvePdfViewerUrl(
+                      selectedChapter.lesson.pdfUrl,
+                      selectedChapter.lesson.pdfSource,
+                    )}
+                    title={`PDF Materi Asli — ${selectedChapter.labelJp}${selectedChapter.titleJp ? ` (${selectedChapter.titleJp})` : ''}`}
+                    fileNameLabel={selectedChapter.lesson.pdfSource}
+                  />
+                )}
+
                 {/* Summary & Notes */}
                 {selectedChapter.lesson.summary ? (
                   <div className="rounded-2xl bg-[#FAFAF9] dark:bg-[#1A1F2E] border border-[#E5E5E2] dark:border-white/12 p-4 space-y-1.5">
@@ -1274,7 +1467,7 @@ export const IrodoriA1Menu: React.FC<IrodoriA1MenuProps> = ({
                           <img src={ill.imageUrl} alt={ill.title} className="w-full h-48 object-contain bg-[#FAFAF9] dark:bg-[#0B0D13]" />
                           <div className="px-3.5 py-2.5 flex items-center justify-between gap-2 text-xs">
                             <span className="font-bold text-[#1E2238] dark:text-white truncate">{ill.title}</span>
-                            {senseiEditMode && (
+                            {canEdit && senseiEditMode && (
                               <button type="button" onClick={() => removeIllustration(ill.id)} className="text-[#FF4F38] hover:underline shrink-0">
                                 Hapus
                               </button>
@@ -1311,6 +1504,12 @@ export const IrodoriA1Menu: React.FC<IrodoriA1MenuProps> = ({
                     <div className="divide-y divide-[#E5E5E2] dark:divide-white/10 rounded-2xl border border-[#E5E5E2] dark:border-white/12 overflow-hidden bg-white dark:bg-[#131722]">
                       {(selectedChapter.lesson.audioTracks || []).map((track) => {
                         const isPlaying = playingTrackId === track.id;
+                        const hasRealAudio = Boolean(
+                          track.audioUrl &&
+                            track.audioUrl.trim() &&
+                            track.audioUrl.trim() !== 'tts-demo' &&
+                            track.audioUrl.trim() !== 'tts-ja',
+                        );
                         return (
                           <div
                             key={track.id}
@@ -1319,12 +1518,20 @@ export const IrodoriA1Menu: React.FC<IrodoriA1MenuProps> = ({
                             <div className="flex items-center gap-3 min-w-0">
                               <button
                                 type="button"
+                                disabled={!hasRealAudio}
                                 onClick={() => handleToggleTrackPlay(track)}
+                                title={
+                                  hasRealAudio
+                                    ? `Putar audio asli ${track.fileName}`
+                                    : 'Audio asli belum diunggah (tanpa TTS)'
+                                }
                                 aria-label={isPlaying ? `Jeda ${track.title}` : `Putar ${track.title}`}
                                 className={`w-9 h-9 rounded-full flex items-center justify-center shrink-0 transition-colors ${
-                                  isPlaying
-                                    ? 'bg-[#FF4F38] text-white'
-                                    : 'bg-[#EEF2FF] dark:bg-[#6366F1]/20 text-[#6366F1] dark:text-indigo-300 hover:bg-[#6366F1] hover:text-white'
+                                  !hasRealAudio
+                                    ? 'bg-[#F5F5F4] dark:bg-white/5 text-[#94A3B8] dark:text-zinc-500 cursor-not-allowed'
+                                    : isPlaying
+                                      ? 'bg-[#FF4F38] text-white'
+                                      : 'bg-[#EEF2FF] dark:bg-[#6366F1]/20 text-[#6366F1] dark:text-indigo-300 hover:bg-[#6366F1] hover:text-white'
                                 }`}
                               >
                                 {isPlaying ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4 ml-0.5" />}
@@ -1339,27 +1546,42 @@ export const IrodoriA1Menu: React.FC<IrodoriA1MenuProps> = ({
                                     {track.fileName}
                                   </span>
                                   <span>·</span>
-                                  <span className={track.audioUrl ? 'text-[#10B981] font-semibold' : 'text-[#F59E0B]'}>
-                                    {track.audioUrl ? 'MP3 Tersambung' : 'Placeholder (TTS Demo)'}
+                                  <span className={hasRealAudio ? 'text-[#10B981] font-semibold' : 'text-[#94A3B8]'}>
+                                    {hasRealAudio ? 'Audio Chōkai Asli Aktif' : 'Audio asli belum diunggah'}
                                   </span>
                                 </div>
                               </div>
                             </div>
 
-                            {senseiEditMode && (
-                              <div className="flex items-center gap-2 sm:w-72 shrink-0">
+                            {canEdit && senseiEditMode && (
+                              <div className="flex items-center gap-2 sm:w-80 shrink-0">
                                 <input
                                   type="url"
                                   value={track.audioUrl || ''}
                                   onChange={(e) => updateTrackUrlInline(track.id, e.target.value)}
-                                  placeholder="Tempel URL MP3 track..."
+                                  placeholder="URL MP3/WAV/OGG asli..."
                                   className="flex-1 min-h-[34px] px-2.5 rounded-lg bg-[#FAFAF9] dark:bg-[#1A1F2E] border border-[#E5E5E2] dark:border-white/12 text-[11px] text-[#1E2238] dark:text-white"
                                 />
+                                <label
+                                  title="Unggah file audio asli (MP3/WAV/OGG)"
+                                  className="w-8 h-8 rounded-lg border border-[#E5E5E2] dark:border-white/12 text-[#6366F1] flex items-center justify-center hover:bg-[#EEF2FF] cursor-pointer shrink-0"
+                                >
+                                  <Upload className="w-3.5 h-3.5" />
+                                  <input
+                                    type="file"
+                                    accept=".mp3,.wav,.ogg,.m4a,audio/*"
+                                    onChange={(e) => {
+                                      const f = e.target.files?.[0];
+                                      if (f) void handleTrackFileUpload(track.id, f);
+                                    }}
+                                    className="hidden"
+                                  />
+                                </label>
                                 <button
                                   type="button"
                                   onClick={() => removeAudioTrack(track.id)}
                                   title="Hapus track"
-                                  className="w-8 h-8 rounded-lg border border-[#E5E5E2] dark:border-white/12 text-[#FF4F38] flex items-center justify-center hover:bg-[#FEF2F2]"
+                                  className="w-8 h-8 rounded-lg border border-[#E5E5E2] dark:border-white/12 text-[#FF4F38] flex items-center justify-center hover:bg-[#FEF2F2] shrink-0"
                                 >
                                   <Trash2 className="w-3.5 h-3.5" />
                                 </button>
@@ -1385,40 +1607,63 @@ export const IrodoriA1Menu: React.FC<IrodoriA1MenuProps> = ({
                     </div>
                   ) : (
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                      {(selectedChapter.lesson.chokaiScripts || []).map((sc) => (
-                        <div key={sc.id} className="rounded-2xl border border-[#E5E5E2] dark:border-white/12 bg-[#FAFAF9] dark:bg-[#1A1F2E] p-4 space-y-2">
-                          <div className="flex items-center justify-between gap-2">
-                            <span className="text-xs font-bold text-[#1E2238] dark:text-white">{sc.title}</span>
-                            <div className="flex items-center gap-1.5">
-                              <button
-                                type="button"
-                                onClick={() => speakJapaneseSentence(sc.jp)}
-                                title="Bacakan skrip (JP)"
-                                className="w-7 h-7 rounded-lg bg-white dark:bg-[#131722] border border-[#E5E5E2] dark:border-white/12 text-[#6366F1] flex items-center justify-center"
-                              >
-                                <Volume2 className="w-3.5 h-3.5" />
-                              </button>
-                              {senseiEditMode && (
-                                <button
-                                  type="button"
-                                  onClick={() => removeChokaiScript(sc.id)}
-                                  className="w-7 h-7 rounded-lg bg-white dark:bg-[#131722] border border-[#E5E5E2] dark:border-white/12 text-[#FF4F38] flex items-center justify-center"
-                                >
-                                  <Trash2 className="w-3.5 h-3.5" />
-                                </button>
-                              )}
+                      {(selectedChapter.lesson.chokaiScripts || []).map((sc) => {
+                        const linkedTrack = (selectedChapter.lesson.audioTracks || []).find(
+                          (t) =>
+                            t.trackNumber === sc.trackNumber &&
+                            t.audioUrl &&
+                            t.audioUrl.trim() &&
+                            t.audioUrl.trim() !== 'tts-demo' &&
+                            t.audioUrl.trim() !== 'tts-ja',
+                        );
+                        const isLinkedPlaying = Boolean(
+                          linkedTrack && playingTrackId === linkedTrack.id,
+                        );
+                        return (
+                          <div key={sc.id} className="rounded-2xl border border-[#E5E5E2] dark:border-white/12 bg-[#FAFAF9] dark:bg-[#1A1F2E] p-4 space-y-2">
+                            <div className="flex items-center justify-between gap-2">
+                              <span className="text-xs font-bold text-[#1E2238] dark:text-white">{sc.title}</span>
+                              <div className="flex items-center gap-1.5">
+                                {linkedTrack && (
+                                  <button
+                                    type="button"
+                                    onClick={() => handleToggleTrackPlay(linkedTrack)}
+                                    title="Putar audio Chōkai asli"
+                                    className={`w-7 h-7 rounded-lg border flex items-center justify-center ${
+                                      isLinkedPlaying
+                                        ? 'bg-[#FF4F38] border-[#FF4F38] text-white'
+                                        : 'bg-white dark:bg-[#131722] border-[#E5E5E2] dark:border-white/12 text-[#6366F1]'
+                                    }`}
+                                  >
+                                    {isLinkedPlaying ? (
+                                      <Pause className="w-3.5 h-3.5" />
+                                    ) : (
+                                      <Volume2 className="w-3.5 h-3.5" />
+                                    )}
+                                  </button>
+                                )}
+                                {canEdit && senseiEditMode && (
+                                  <button
+                                    type="button"
+                                    onClick={() => removeChokaiScript(sc.id)}
+                                    className="w-7 h-7 rounded-lg bg-white dark:bg-[#131722] border border-[#E5E5E2] dark:border-white/12 text-[#FF4F38] flex items-center justify-center"
+                                  >
+                                    <Trash2 className="w-3.5 h-3.5" />
+                                  </button>
+                                )}
+                              </div>
                             </div>
-                          </div>
-                          <p className="font-jp text-xs sm:text-sm text-[#1E2238] dark:text-zinc-100 whitespace-pre-line leading-relaxed">
-                            {sc.jp}
-                          </p>
-                          {sc.idText && (
-                            <p className="text-xs text-[#64748B] dark:text-zinc-400 leading-relaxed pt-1 border-t border-[#E5E5E2] dark:border-white/10">
-                              {sc.idText}
+                            <p className="font-jp text-xs sm:text-sm text-[#1E2238] dark:text-zinc-100 whitespace-pre-line leading-relaxed">
+                              {sc.jp}
                             </p>
-                          )}
-                        </div>
-                      ))}
+                            {sc.idText && (
+                              <p className="text-xs text-[#64748B] dark:text-zinc-400 leading-relaxed pt-1 border-t border-[#E5E5E2] dark:border-white/10">
+                                {sc.idText}
+                              </p>
+                            )}
+                          </div>
+                        );
+                      })}
                     </div>
                   )}
                 </div>

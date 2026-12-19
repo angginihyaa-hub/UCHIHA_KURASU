@@ -328,6 +328,7 @@ function buildLegacyA1BunpouItems(): CurriculumItem[] {
       furigana: '〜てください',
       romaji: '~te kudasai',
       meaningId: 'Tolong lakukan... (instruksi/permintaan sopan)',
+      pdfUrl: '',
       audioUrl: '',
       examples: [
         {
@@ -363,6 +364,7 @@ function buildLegacyA1BunpouItems(): CurriculumItem[] {
       furigana: '〜おねがいします',
       romaji: '~onegaishimasu',
       meaningId: 'Tolong... / Mohon...',
+      pdfUrl: '',
       audioUrl: '',
       examples: [
         {
@@ -404,6 +406,25 @@ export function adaptIrodoriChapterToCurriculumItem(
   const romaji = deriveRomajiFromJapanese(titleJp, furigana);
   const firstAudioUrl =
     ch.lesson.audioTracks?.find((t) => Boolean(t.audioUrl?.trim()))?.audioUrl?.trim() || '';
+  const resolvedPdfUrl = (() => {
+    if (ch.lesson.pdfUrl?.trim()) return ch.lesson.pdfUrl.trim();
+    if (ch.presentation.pdfUrl?.trim()) return ch.presentation.pdfUrl.trim();
+    const src = ch.lesson.pdfSource?.trim() || '';
+    if (
+      (src.startsWith('/') || src.startsWith('http://') || src.startsWith('https://')) &&
+      src.toLowerCase().includes('.pdf')
+    ) {
+      return src;
+    }
+    const slide = ch.presentation.slideUrl?.trim() || '';
+    if (
+      (slide.startsWith('/') || slide.startsWith('http://') || slide.startsWith('https://')) &&
+      slide.toLowerCase().includes('.pdf')
+    ) {
+      return slide;
+    }
+    return '';
+  })();
 
   const examples: CurriculumExample[] = (ch.lesson.chokaiScripts || []).map((script) => {
     const furi = deriveFuriganaFromJapanese(script.jp);
@@ -432,6 +453,7 @@ export function adaptIrodoriChapterToCurriculumItem(
     furigana,
     romaji,
     meaningId: ch.titleId?.trim() || `Materi ${ch.labelJp} (${levelId})`,
+    pdfUrl: resolvedPdfUrl,
     audioUrl: firstAudioUrl,
     examples,
     explanation:
@@ -450,6 +472,7 @@ export function adaptIrodoriChapterToCurriculumItem(
       fileName: ch.presentation.fileName,
       imageUrls: ch.presentation.imageUrls ? [...ch.presentation.imageUrls] : [],
       presentationNotes: ch.presentation.notes,
+      pdfUrl: resolvedPdfUrl || undefined,
       pdfSource: ch.lesson.pdfSource,
       audioZipSource: ch.lesson.audioZipSource,
       audioCount: ch.lesson.audioCount ?? 0,
@@ -479,6 +502,7 @@ function buildScaffoldIrodoriLevelMateri(levelId: 'A2-1' | 'A2-2'): CurriculumIt
       furigana: `だい${kai}か`,
       romaji: `dai-${kai}-ka`,
       meaningId: `Materi ${labelJp} (${levelId}) — Belum diisi`,
+      pdfUrl: '',
       audioUrl: '',
       examples: [],
       explanation: `Slot materi presentasi & pelajaran ${labelJp} untuk level ${levelId}.`,
@@ -522,6 +546,7 @@ function buildLegacyA1KotobaItems(a1Chapters: IrodoriChapter[]): CurriculumItem[
       furigana: seed.furigana,
       romaji: seed.romaji,
       meaningId: seed.meaningId,
+      pdfUrl: '',
       audioUrl: trackByNum.get(seed.trackNum) || '',
       examples: [
         {
@@ -573,6 +598,7 @@ function buildLegacyA1RenshuuItems(a1Chapters: IrodoriChapter[]): CurriculumItem
       furigana: furi,
       romaji: kanaToRomaji(furi),
       meaningId: idScript,
+      pdfUrl: '',
       audioUrl: track.audioUrl?.trim() || '',
       examples: linkedScript
         ? [
@@ -628,6 +654,7 @@ export function adaptBunpouPatternToCurriculumItem(pattern: BunpouPattern): Curr
     furigana,
     romaji,
     meaningId: pattern.meaning,
+    pdfUrl: '',
     audioUrl: '',
     examples,
     explanation: explanationWithNuance,
@@ -664,6 +691,7 @@ export function adaptExamStepToCurriculumItem(step: ExamStep): CurriculumItem {
     meaningId:
       step.subtitle ||
       `Paket Simulasi JFT-Basic Step ${step.stepNumber} (${step.durationMinutes} menit, KKM ${step.passingScore}/${step.maxScore})`,
+    pdfUrl: '',
     audioUrl: '',
     examples: [],
     explanation: `Durasi: ${step.durationMinutes} menit · KKM: ${step.passingScore}/${step.maxScore}${isCrucial ? ' · Kategori: KRUSIAL (Akses Langsung)' : ''}`,
@@ -711,6 +739,7 @@ export function adaptQuestionToCurriculumItem(q: Question, sortOrder?: number): 
     furigana,
     romaji,
     meaningId: q.promptId?.trim() || (correctAnswerText ? `Kunci: ${correctAnswerText}` : q.section),
+    pdfUrl: '',
     audioUrl: q.audioUrl || '',
     examples,
     explanation: q.explanation,
@@ -847,7 +876,11 @@ function mergeItemsById(baseItems: CurriculumItem[], storedItems: CurriculumItem
   }
   for (const item of storedItems) {
     if (item && typeof item.id === 'string' && item.id.trim()) {
-      byId.set(item.id, item);
+      byId.set(item.id, {
+        ...item,
+        pdfUrl: typeof item.pdfUrl === 'string' ? item.pdfUrl : '',
+        audioUrl: typeof item.audioUrl === 'string' ? item.audioUrl : '',
+      });
     }
   }
   return Array.from(byId.values()).sort((a, b) => {
@@ -952,6 +985,7 @@ function syncImportedA1MateriToLegacyChapters(items: CurriculumItem[]): void {
       lesson: {
         ...ch.lesson,
         summary: incoming.explanation || ch.lesson.summary,
+        pdfUrl: incoming.pdfUrl || meta?.pdfUrl || ch.lesson.pdfUrl,
         pdfSource: meta?.pdfSource ?? ch.lesson.pdfSource,
         audioZipSource: meta?.audioZipSource ?? ch.lesson.audioZipSource,
         audioCount: meta?.audioCount ?? ch.lesson.audioCount,
@@ -1030,6 +1064,18 @@ export function upsertCurriculumItems(incomingItems: CurriculumItem[]): {
     upsertedCount: incomingItems.length,
     affectedBuckets: Array.from(grouped.keys()),
   };
+}
+
+export function clearImportedCurriculumBucket(bucketKey?: CurriculumBucketKey): void {
+  const stored = readStoredSnapshot();
+  if (!stored) return;
+  if (bucketKey) {
+    delete stored.buckets[bucketKey];
+  } else {
+    stored.buckets = {};
+  }
+  stored.updatedAt = new Date().toISOString();
+  writeStoredSnapshot(stored);
 }
 
 /**

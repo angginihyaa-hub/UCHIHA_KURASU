@@ -1,6 +1,7 @@
 export interface PresentationSlot {
   title: string;
   slideUrl?: string;       // mis. link Canva / PDF / Google Slides / R2
+  pdfUrl?: string;         // URL/path file PDF asli presentasi (di-render langsung via embed)
   notes?: string;          // catatan mengajar アンギ先生
   updatedAt?: string;
   /** Optional rich slot fields for UI preview/editing */
@@ -39,6 +40,7 @@ export interface LessonChokaiScript {
 export interface LessonSlot {
   lessonRefId: string;     // mis. "a1-kai-01"
   summary?: string;
+  pdfUrl?: string;         // URL/path PDF asli materi bab (di-render langsung tanpa diubah)
   pdfSource?: string;      // mis. "Bab 1.pdf"
   audioZipSource?: string; // mis. "X_audio_L01.zip"
   storagePrefix: string;   // mis. "irodori/a1/kai-01"
@@ -79,6 +81,8 @@ export interface LessonCompletenessInfo {
 export const IRODORI_A1_TITLE = 'いろどり入門の授業';
 export const IRODORI_A1_SUBTITLE = 'Irodori 入門 (A1) · 講師: アンギ先生';
 export const IRODORI_A1_COVER = '/images/irodori-a1-cover.jpg';
+export const IRODORI_A2_1_COVER = '/images/irodori-a2-1-cover.jpg';
+export const IRODORI_A2_2_COVER = '/images/irodori-a2-2-cover.jpg';
 export const IRODORI_A1_COVER_URL = IRODORI_A1_COVER;
 export const IRODORI_A1_STORAGE_KEY = 'to_uchiha_irodori_a1_curriculum_v1';
 
@@ -218,6 +222,7 @@ export function getChapterCompleteness(chapter: IrodoriChapter): LessonCompleten
 
   const hasPresentation = Boolean(
     p.slideUrl?.trim() ||
+      p.pdfUrl?.trim() ||
       p.embedUrl?.trim() ||
       p.fileName?.trim() ||
       p.notes?.trim() ||
@@ -227,6 +232,7 @@ export function getChapterCompleteness(chapter: IrodoriChapter): LessonCompleten
   const hasLesson = Boolean(
     l.summary?.trim() ||
       l.notes?.trim() ||
+      l.pdfUrl?.trim() ||
       l.pdfSource?.trim() ||
       l.audioZipSource?.trim() ||
       (l.audioCount && l.audioCount > 0) ||
