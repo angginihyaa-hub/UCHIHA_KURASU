@@ -38,7 +38,16 @@ export interface DbStudentRow {
   created_at: string;
   last_login_at: string | null;
   last_active_at: string | null;
-  saved_drafts: Record<string, ActiveExamState> | null;
+  saved_drafts: Record<string, unknown> | null;
+}
+
+export const IRODORI_APPROVAL_DRAFT_KEY = '__irodori_approved';
+
+export function extractIrodoriApproved(
+  savedDrafts: Record<string, unknown> | null | undefined,
+): boolean {
+  if (!savedDrafts || typeof savedDrafts !== 'object') return false;
+  return savedDrafts[IRODORI_APPROVAL_DRAFT_KEY] === true;
 }
 
 export interface DbSessionRow {

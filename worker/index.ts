@@ -31,7 +31,9 @@ import {
 import {
   OPEN_CRUCIAL_STEP_MAX,
   OPEN_CRUCIAL_STEP_MIN,
+  IRODORI_APPROVAL_DRAFT_KEY,
   appendActivityEvent,
+  extractIrodoriApproved,
   fetchAllRows,
   getSupabase,
   isOpenCrucialStep,
@@ -267,7 +269,7 @@ async function buildAdminLiveSnapshot(
   ] = await Promise.all([
     supabase
       .from('students')
-      .select('username, full_name, member_id, needs_setup, unlocked_step, kicked_flag, created_at, last_login_at, last_active_at'),
+      .select('username, full_name, member_id, needs_setup, unlocked_step, kicked_flag, created_at, last_login_at, last_active_at, saved_drafts'),
     fetchQuestionStepCounts(supabase),
     supabase
       .from('exam_attempts')
@@ -323,6 +325,7 @@ async function buildAdminLiveSnapshot(
         memberId: s.member_id ?? undefined,
         needsSetup: s.needs_setup,
         unlockedStep: s.unlocked_step,
+        irodoriApproved: extractIrodoriApproved(s.saved_drafts),
         status: getStudentStatus(s, active, onlineUsers.has(s.username)),
         activeStep,
         activeAnsweredCount: activeAnswered,
@@ -411,6 +414,7 @@ app.get('/api/auth/me', async (c) => {
         fullName: 'Anggi Sensei (Host)',
         role: 'admin',
         unlockedStep: 99,
+        irodoriApproved: true,
       },
     });
   }
@@ -439,6 +443,7 @@ app.get('/api/auth/me', async (c) => {
       fullName: student.full_name,
       role: 'student',
       unlockedStep: student.unlocked_step,
+      irodoriApproved: extractIrodoriApproved(student.saved_drafts),
     },
   });
 });
@@ -577,6 +582,7 @@ app.post('/api/auth/register', async (c) => {
         fullName: finalFullName,
         role: 'student',
         unlockedStep,
+        irodoriApproved: extractIrodoriApproved(targetPending?.saved_drafts),
       },
     },
     201,
@@ -657,6 +663,7 @@ app.post('/api/auth/login', async (c) => {
       fullName: student.full_name,
       role: 'student',
       unlockedStep: student.unlocked_step,
+      irodoriApproved: extractIrodoriApproved(student.saved_drafts),
     },
   });
 });
@@ -835,12 +842,19 @@ app.get('/api/student/dashboard', requireAuth('student'), async (c) => {
     currentActive = null;
   }
 
-  // Handle any expired background step drafts
-  const savedDrafts: Record<string, ActiveExamState> = { ...(student.saved_drafts || {}) };
+  // Handle any expired background step drafts (preserve internal '__' metadata keys)
+  const savedDrafts: Record<string, unknown> = { ...(student.saved_drafts || {}) };
   let draftsChanged = false;
-  for (const [stepKey, draft] of Object.entries(savedDrafts)) {
-    if (!draft || nowMs >= draft.expiresAtMs) {
-      if (draft && Object.keys(draft.answers || {}).length > 0 && !currentActive) {
+  for (const [stepKey, rawDraft] of Object.entries(savedDrafts)) {
+    if (stepKey.startsWith('__')) continue;
+    const draft = rawDraft as ActiveExamState | undefined;
+    if (!draft || typeof draft !== 'object' || nowMs >= draft.expiresAtMs) {
+      if (
+        draft &&
+        typeof draft === 'object' &&
+        Object.keys(draft.answers || {}).length > 0 &&
+        !currentActive
+      ) {
         const fakeRow: DbActiveExamRow = {
           username: student.username,
           attempt_id: draft.attemptId,
@@ -871,8 +885,10 @@ app.get('/api/student/dashboard', requireAuth('student'), async (c) => {
   }
 
   const draftByStep = new Map<number, ActiveExamState>();
-  for (const draft of Object.values(savedDrafts)) {
-    if (draft && nowMs < draft.expiresAtMs) {
+  for (const [stepKey, rawDraft] of Object.entries(savedDrafts)) {
+    if (stepKey.startsWith('__')) continue;
+    const draft = rawDraft as ActiveExamState | undefined;
+    if (draft && typeof draft === 'object' && nowMs < draft.expiresAtMs) {
       draftByStep.set(draft.stepNumber, draft);
     }
   }
@@ -973,6 +989,7 @@ app.get('/api/student/dashboard', requireAuth('student'), async (c) => {
       fullName: student.full_name,
       role: 'student',
       unlockedStep,
+      irodoriApproved: extractIrodoriApproved(savedDrafts),
     },
     steps,
     attempts,
@@ -1223,7 +1240,7 @@ app.post('/api/exam/start', requireAuth('student'), async (c) => {
 
   const step = mapStepRow(stepRow);
   const nowMs = Date.now();
-  const savedDrafts: Record<string, ActiveExamState> = { ...(student.saved_drafts || {}) };
+  const savedDrafts: Record<string, unknown> = { ...(student.saved_drafts || {}) };
   let activeRow = existingActive;
 
   if (activeRow && nowMs >= new Date(activeRow.expires_at).getTime()) {
@@ -1239,11 +1256,11 @@ app.post('/api/exam/start', requireAuth('student'), async (c) => {
   if (!forceRestart) {
     if (activeRow && activeRow.step_number === stepNumber && nowMs < new Date(activeRow.expires_at).getTime()) {
       existingForStep = mapActiveExamRow(activeRow);
-    } else if (
-      savedDrafts[String(stepNumber)] &&
-      nowMs < savedDrafts[String(stepNumber)].expiresAtMs
-    ) {
-      existingForStep = savedDrafts[String(stepNumber)];
+    } else {
+      const candidateDraft = savedDrafts[String(stepNumber)] as ActiveExamState | undefined;
+      if (candidateDraft && typeof candidateDraft === 'object' && nowMs < candidateDraft.expiresAtMs) {
+        existingForStep = candidateDraft;
+      }
     }
   }
 
@@ -1377,7 +1394,7 @@ app.post('/api/exam/sync', requireAuth('student'), async (c) => {
       : activeRow.current_index ?? 0;
 
   const nowIso = new Date(nowMs).toISOString();
-  const savedDrafts: Record<string, ActiveExamState> = { ...(student.saved_drafts || {}) };
+  const savedDrafts: Record<string, unknown> = { ...(student.saved_drafts || {}) };
   savedDrafts[String(activeRow.step_number)] = {
     attemptId: activeRow.attempt_id,
     stepNumber: activeRow.step_number,
@@ -1688,6 +1705,79 @@ app.post('/api/admin/students/:username/step', requireAuth('admin'), async (c) =
     ok: true,
     unlockedStep,
     message: `Akses Step untuk ${student.full_name} diatur ke Step ${unlockedStep}.`,
+  });
+});
+
+app.post('/api/admin/students/:username/irodori-access', requireAuth('admin'), async (c) => {
+  const rawParam = sanitizeUsername(c.req.param('username')).toLowerCase();
+  const body = (await c.req.json().catch(() => ({}))) as Record<string, unknown>;
+  const approved = Boolean(body.approved);
+  const supabase = getSupabase(c.env);
+
+  if (rawParam === '__all__') {
+    const { data: allStudents, error: fetchErr } = await supabase
+      .from('students')
+      .select('username, saved_drafts');
+    if (fetchErr) {
+      return c.json({ error: fetchErr.message }, 500);
+    }
+    await Promise.all(
+      (allStudents || []).map((row) => {
+        const nextDrafts: Record<string, unknown> = {
+          ...((row as { saved_drafts: Record<string, unknown> | null }).saved_drafts || {}),
+        };
+        if (approved) {
+          nextDrafts[IRODORI_APPROVAL_DRAFT_KEY] = true;
+        } else {
+          delete nextDrafts[IRODORI_APPROVAL_DRAFT_KEY];
+        }
+        return supabase
+          .from('students')
+          .update({ saved_drafts: nextDrafts })
+          .eq('username', (row as { username: string }).username);
+      }),
+    );
+    return c.json({
+      ok: true,
+      irodoriApproved: approved,
+      message: approved
+        ? 'Akses menu いろどり dibuka untuk seluruh peserta.'
+        : 'Akses menu いろどり dikunci untuk seluruh peserta.',
+    });
+  }
+
+  const { data: student } = await supabase
+    .from('students')
+    .select('username, full_name, saved_drafts')
+    .eq('username', rawParam)
+    .maybeSingle<{ username: string; full_name: string; saved_drafts: Record<string, unknown> | null }>();
+
+  if (!student) {
+    return c.json({ error: 'Siswa tidak ditemukan.' }, 404);
+  }
+
+  const nextDrafts: Record<string, unknown> = { ...(student.saved_drafts || {}) };
+  if (approved) {
+    nextDrafts[IRODORI_APPROVAL_DRAFT_KEY] = true;
+  } else {
+    delete nextDrafts[IRODORI_APPROVAL_DRAFT_KEY];
+  }
+
+  const { error: updateErr } = await supabase
+    .from('students')
+    .update({ saved_drafts: nextDrafts })
+    .eq('username', student.username);
+
+  if (updateErr) {
+    return c.json({ error: updateErr.message }, 500);
+  }
+
+  return c.json({
+    ok: true,
+    irodoriApproved: approved,
+    message: approved
+      ? `Akses menu いろどり telah disetujui untuk ${student.full_name}.`
+      : `Akses menu いろどり untuk ${student.full_name} telah dikunci kembali.`,
   });
 });
 
@@ -2048,12 +2138,14 @@ app.post('/api/admin/questions/import', requireAuth('admin'), async (c) => {
     bodyObj?.examMetadata && typeof bodyObj.examMetadata === 'object'
       ? (bodyObj.examMetadata as Record<string, unknown>)
       : null;
-  const defaultStep = Number(examMetadata?.step ?? bodyObj?.stepNumber) || 1;
+  const defaultStep = Number(examMetadata?.step ?? bodyObj?.stepNumber ?? bodyObj?.chapter) || 1;
   const items = Array.isArray(bodyObj?.questions)
     ? (bodyObj.questions as Record<string, unknown>[])
-    : Array.isArray(body)
-      ? body
-      : [];
+    : Array.isArray(bodyObj?.items)
+      ? (bodyObj.items as Record<string, unknown>[])
+      : Array.isArray(body)
+        ? body
+        : [];
 
   if (items.length === 0) {
     return c.json({ error: 'Tidak ada data soal yang dikirim untuk diimpor.' }, 400);
@@ -2093,8 +2185,13 @@ app.post('/api/admin/questions/import', requireAuth('admin'), async (c) => {
 
   items.forEach((raw, idx) => {
     if (!raw || typeof raw !== 'object') return;
-    const promptJp = String(raw.questionText ?? raw.promptJp ?? '').trim();
-    const promptId = typeof raw.promptId === 'string' ? raw.promptId.trim() : '';
+    const promptJp = String(raw.questionText ?? raw.promptJp ?? raw.titleJp ?? '').trim();
+    const promptId =
+      typeof raw.promptId === 'string'
+        ? raw.promptId.trim()
+        : typeof raw.meaningId === 'string'
+          ? raw.meaningId.trim()
+          : '';
 
     let options: string[] = [];
     let optionImages: (string | null)[] | undefined = Array.isArray(raw.optionImages)
@@ -2147,7 +2244,7 @@ app.post('/api/admin/questions/import', requireAuth('admin'), async (c) => {
 
     const clampedCorrect = Math.max(0, Math.min(options.length - 1, correctIndex));
     const section = normalizeSection(raw.section);
-    const stepNumber = Number(raw.step ?? raw.stepNumber) || defaultStep;
+    const stepNumber = Number(raw.step ?? raw.stepNumber ?? raw.chapter) || defaultStep;
     stepNumbersSeen.add(stepNumber);
 
     const evalObj =

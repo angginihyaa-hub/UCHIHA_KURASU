@@ -14,6 +14,7 @@ import {
   ImagePlus,
   KeyRound,
   Layers,
+  Lock,
   LogIn,
   LogOut,
   Music,
@@ -22,6 +23,7 @@ import {
   Search,
   ShieldAlert,
   Trash2,
+  Unlock,
   UserCheck,
   UserPlus,
   UserX,
@@ -29,6 +31,26 @@ import {
   X,
 } from 'lucide-react';
 import { api, ApiError, type AdminOverviewResponse } from '../lib/api';
+import {
+  buildCurriculumImportTemplate,
+  parseAndValidateCurriculumImport,
+  type CurriculumParseResult,
+} from '../lib/curriculumImporter';
+import {
+  getCurriculumSummaryStats,
+  hydrateToJunbiBuckets,
+  upsertCurriculumItems,
+} from '../data/curriculumBuckets';
+import {
+  CATEGORY_LABELS,
+  LEVEL_LABELS,
+  TRACK_LABELS,
+  VALID_CATEGORIES_BY_TRACK,
+  VALID_LEVELS_BY_TRACK,
+  type CurriculumCategory,
+  type CurriculumLevelId,
+  type CurriculumTrack,
+} from '../types/curriculum';
 import {
   connectAdminSseStream,
   connectRealtimeSocket,
@@ -144,46 +166,6 @@ function fileToBase64(file: File): Promise<string> {
   });
 }
 
-function parseCsvRows(text: string): string[][] {
-  const rows: string[][] = [];
-  let row: string[] = [];
-  let cell = '';
-  let inQuotes = false;
-
-  for (let i = 0; i < text.length; i++) {
-    const ch = text[i];
-    const next = text[i + 1];
-    if (inQuotes) {
-      if (ch === '"' && next === '"') {
-        cell += '"';
-        i++;
-      } else if (ch === '"') {
-        inQuotes = false;
-      } else {
-        cell += ch;
-      }
-    } else if (ch === '"') {
-      inQuotes = true;
-    } else if (ch === ',') {
-      row.push(cell.trim());
-      cell = '';
-    } else if (ch === '\n' || (ch === '\r' && next === '\n')) {
-      if (ch === '\r') i++;
-      row.push(cell.trim());
-      if (row.some((c) => c.length > 0)) rows.push(row);
-      row = [];
-      cell = '';
-    } else {
-      cell += ch;
-    }
-  }
-  if (cell.length > 0 || row.length > 0) {
-    row.push(cell.trim());
-    if (row.some((c) => c.length > 0)) rows.push(row);
-  }
-  return rows;
-}
-
 export const AdminDashboard: React.FC<AdminDashboardProps> = ({ adminName, onLogout }) => {
   const [tab, setTab] = useState<AdminTab>('students');
   const [data, setData] = useState<AdminOverviewResponse | null>(null);
@@ -253,9 +235,15 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ adminName, onLog
   const [qAudioScriptJp, setQAudioScriptJp] = useState('');
   const [uploadingMedia, setUploadingMedia] = useState(false);
 
-  // Bulk Import State
+  // Unified Curriculum Bulk Import State
+  const [importTrack, setImportTrack] = useState<CurriculumTrack>('to-junbi');
+  const [importLevelId, setImportLevelId] = useState<CurriculumLevelId>('TO');
+  const [importCategory, setImportCategory] = useState<CurriculumCategory>('to-bank');
   const [importStep, setImportStep] = useState(1);
   const [importRawText, setImportRawText] = useState('');
+  const [importPreview, setImportPreview] = useState<CurriculumParseResult | null>(null);
+  const [importingBusy, setImportingBusy] = useState(false);
+  const [bucketStats, setBucketStats] = useState(() => getCurriculumSummaryStats());
 
   // Step Builder State
   const [stepNumberInput, setStepNumberInput] = useState(13);
@@ -332,6 +320,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ adminName, onLog
       if (!silent) setLoading(true);
       try {
         const res = await api.getAdminOverview();
+        hydrateToJunbiBuckets(res.steps || [], res.questions || []);
+        setBucketStats(getCurriculumSummaryStats());
         const pending = pendingLiveRef.current;
         pendingLiveRef.current = null;
         const students = sortStudentsByActivity(pending?.students ?? res.students ?? []);
@@ -555,6 +545,31 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ adminName, onLog
     }
   };
 
+  const handleToggleStudentIrodori = async (username: string, approved: boolean) => {
+    try {
+      setData((prev) => {
+        if (!prev) return prev;
+        return {
+          ...prev,
+          students: prev.students.map((s) =>
+            username === '__all__' || s.username === username
+              ? { ...s, irodoriApproved: approved }
+              : s,
+          ),
+        };
+      });
+      const res = await api.updateStudentIrodoriAccess(username, approved);
+      setFeedback({ type: 'ok', text: res.message });
+      await loadOverview(true);
+    } catch (err) {
+      setFeedback({
+        type: 'err',
+        text: err instanceof ApiError ? err.message : 'Gagal mengubah persetujuan akses Irodori.',
+      });
+      await loadOverview(true);
+    }
+  };
+
   const confirmDeleteStudent = async () => {
     if (!deleteTarget || deletingStudent) return;
     setDeletingStudent(true);
@@ -731,150 +746,131 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ adminName, onLog
     }
   };
 
+  const handleImportTrackChange = (nextTrack: CurriculumTrack) => {
+    setImportTrack(nextTrack);
+    const allowedLevels = VALID_LEVELS_BY_TRACK[nextTrack];
+    const nextLevel = allowedLevels.includes(importLevelId) ? importLevelId : allowedLevels[0];
+    setImportLevelId(nextLevel);
+    const allowedCats = VALID_CATEGORIES_BY_TRACK[nextTrack];
+    const nextCat = allowedCats.includes(importCategory) ? importCategory : allowedCats[0];
+    setImportCategory(nextCat);
+    if (nextTrack === 'irodori' && (importStep < 1 || importStep > 18)) {
+      setImportStep(1);
+    }
+    setImportPreview(null);
+  };
+
+  const handleValidateImport = (): CurriculumParseResult => {
+    const parsed = parseAndValidateCurriculumImport(importRawText, {
+      track: importTrack,
+      levelId: importLevelId,
+      category: importCategory,
+      chapter: importStep,
+    });
+    setImportPreview(parsed);
+    if (!parsed.ok) {
+      setFeedback({
+        type: 'err',
+        text: `Validasi menemukan ${parsed.errors.length} error pada data impor. Periksa detail baris di bawah.`,
+      });
+    } else {
+      const routeText = parsed.bucketSummary
+        .map((b) => `${b.track}/${b.levelId}/${b.category} (${b.count})`)
+        .join(', ');
+      setFeedback({
+        type: 'ok',
+        text: `Validasi lolos (${parsed.items.length} item siap diarahkan ke: ${routeText}).`,
+      });
+    }
+    return parsed;
+  };
+
   const handleBulkImport = async () => {
-    const trimmed = importRawText.trim();
-    if (!trimmed) {
-      setFeedback({ type: 'err', text: 'Tempel atau pilih file JSON/CSV terlebih dahulu.' });
+    const parsed = parseAndValidateCurriculumImport(importRawText, {
+      track: importTrack,
+      levelId: importLevelId,
+      category: importCategory,
+      chapter: importStep,
+    });
+    setImportPreview(parsed);
+
+    if (!parsed.ok) {
+      setFeedback({
+        type: 'err',
+        text:
+          parsed.errors[0]?.message ||
+          `Impor dibatalkan: ditemukan ${parsed.errors.length} field tidak valid.`,
+      });
       return;
     }
 
+    setImportingBusy(true);
     try {
-      let payload: {
-        stepNumber?: number;
-        examMetadata?: Record<string, unknown>;
-        questions: Record<string, unknown>[];
-      };
+      let supabaseImportedQuestions = 0;
 
-      if (trimmed.startsWith('[') || trimmed.startsWith('{')) {
-        const json = JSON.parse(trimmed);
-        if (Array.isArray(json)) {
-          payload = { stepNumber: importStep, questions: json };
-        } else if (json && Array.isArray(json.questions)) {
-          payload = {
-            stepNumber: Number(json.examMetadata?.step) || importStep,
-            examMetadata: json.examMetadata,
-            questions: json.questions,
-          };
-        } else {
-          payload = { stepNumber: importStep, questions: [json] };
-        }
-      } else {
-        const rows = parseCsvRows(trimmed);
-        if (rows.length < 2) {
-          throw new Error('Format CSV harus memiliki baris header dan minimal 1 baris soal.');
-        }
-        const headers = rows[0].map((h) => h.toLowerCase());
-        const idx = (name: string) => headers.indexOf(name);
-        const parsedQuestions: Record<string, unknown>[] = [];
-        for (let r = 1; r < rows.length; r++) {
-          const cols = rows[r];
-          const secRaw = (cols[idx('section')] || 'MOJI_GOI').toUpperCase() as JftSection;
-          const correctRaw = cols[idx('correctindex')] ?? cols[idx('kunci')] ?? '0';
-          let correctNum = Number(correctRaw);
-          if (Number.isNaN(correctNum)) {
-            const mapLetter: Record<string, number> = { A: 0, B: 1, C: 2, D: 3 };
-            correctNum = mapLetter[String(correctRaw).toUpperCase()] ?? 0;
-          }
-          const csvOpts = [
-            cols[idx('option_a')] || cols[idx('a')] || '',
-            cols[idx('option_b')] || cols[idx('b')] || '',
-            cols[idx('option_c')] || cols[idx('c')] || '',
-            cols[idx('option_d')] || cols[idx('d')] || '',
-          ].filter((val, i) => i < 3 || val.length > 0);
-          parsedQuestions.push({
-            stepNumber: Number(cols[idx('stepnumber')] || importStep),
-            section: secRaw,
-            promptJp: cols[idx('promptjp')] || cols[idx('soal_jp')] || '',
-            promptId: cols[idx('promptid')] || cols[idx('soal_id')] || '',
-            options: csvOpts,
-            correctIndex: correctNum,
-            explanation: cols[idx('explanation')] || cols[idx('penjelasan')] || '',
-            imageUrl: cols[idx('imageurl')] || undefined,
-            audioUrl: cols[idx('audiourl')] || undefined,
-            audioScriptJp: cols[idx('audioscriptjp')] || undefined,
-          });
-        }
-        payload = { stepNumber: importStep, questions: parsedQuestions };
+      // 1. Sinkronkan konfigurasi Step Pack ke Supabase bila ada
+      for (const stepCfg of parsed.supabaseSync.stepsToUpsert) {
+        await api.upsertStep(stepCfg);
       }
 
-      const res = await api.importQuestions(payload);
-      const targetStepNum = Number(payload.examMetadata?.step) || payload.stepNumber || importStep;
+      // 2. Sinkronkan Bank Soal TO ke Supabase bila ada batch `to-bank`
+      for (const batch of parsed.supabaseSync.questionBatches) {
+        const res = await api.importQuestions(batch);
+        supabaseImportedQuestions += res.importedCount;
+      }
+
+      // 3. Simpan seluruh item tervalidasi ke bucket kurikulum masing-masing
+      const storeRes = upsertCurriculumItems(parsed.items);
+      setBucketStats(getCurriculumSummaryStats());
+
+      const routeSummaryLabel = parsed.bucketSummary
+        .map(
+          (b) =>
+            `${b.track} · ${b.levelId} · ${b.category} (${b.count} item, bab/step: ${b.chapters.join(',')})`,
+        )
+        .join(' | ');
+
       setImportRawText('');
       setFeedback({
         type: 'ok',
-        text: `${res.importedCount} soal berhasil diimpor ke Step ${targetStepNum}.`,
+        text: `Berhasil mengimpor ${storeRes.upsertedCount} item ke [${routeSummaryLabel}]${
+          supabaseImportedQuestions > 0
+            ? ` serta menyinkronkan ${supabaseImportedQuestions} soal ke database TO.`
+            : '.'
+        }`,
       });
-      await loadOverview(true);
+
+      if (
+        parsed.supabaseSync.stepsToUpsert.length > 0 ||
+        parsed.supabaseSync.questionBatches.length > 0
+      ) {
+        await loadOverview(true);
+      }
     } catch (err) {
       setFeedback({
         type: 'err',
-        text: err instanceof Error ? err.message : 'Gagal membaca format JSON/CSV.',
+        text: err instanceof Error ? err.message : 'Gagal menyimpan hasil impor.',
       });
+    } finally {
+      setImportingBusy(false);
     }
   };
 
   const downloadTemplate = (format: 'json' | 'csv') => {
-    const content =
-      format === 'json'
-        ? JSON.stringify(
-            {
-              examMetadata: {
-                appName: 'TO UCHIHA',
-                step: importStep,
-                title: `Simulasi JFT-Basic - Step ${importStep}`,
-                durationMinutes: 60,
-                maxScore: 250,
-                passingScore: 220,
-                totalQuestions: 1,
-                author: 'Anggi Sensei',
-              },
-              questions: [
-                {
-                  id: `JFT-S${importStep}-001`,
-                  step: importStep,
-                  section: 'moji_goi',
-                  sectionLabel: '文字と語彙 (Huruf & Kosakata)',
-                  points: 5,
-                  questionText:
-                    'あしたの かいぎは 9じから はじまります。\n「はじまります」の かんじは どれですか。',
-                  media: {
-                    imageUrl: null,
-                    imageQualityMode: 'original_hd',
-                    audioUrl: null,
-                    maxAudioPlays: null,
-                  },
-                  options: [
-                    { key: 'A', text: '始まります' },
-                    { key: 'B', text: '終まります' },
-                    { key: 'C', text: '働きます' },
-                    { key: 'D', text: '起きます' },
-                  ],
-                  correctAnswer: 'A',
-                  evaluation: {
-                    correctExplanation:
-                      "Kanji 「始」 (はじる/はじまる) memiliki arti 'mulai', sesuai dengan konteks kalimat bahwa rapat besok dimulai pukul 9.",
-                    wrongReasons: {
-                      B: "「終」 dibaca おわる (owaru) yang artinya 'selesai', kebalikan dari はじまる.",
-                      C: "「働」 dibaca はたらく (hataraku) yang artinya 'bekerja'.",
-                      D: "「起」 dibaca おきる (okiru) yang artinya 'bangun tidur'.",
-                    },
-                  },
-                },
-              ],
-            },
-            null,
-            2,
-          )
-        : [
-            'stepNumber,section,promptJp,highlightTargets,option_a,option_b,option_c,option_d,correctIndex,explanation,imageUrl,audioUrl,audioScriptJp',
-            `${importStep},MOJI_GOI,"あした ともだちと 映画を 見に行きます。","映画","えいが","えいか","びょういん","しゃしん",0,"Kanji 「映画」 dibaca えいが (eiga) yang artinya film.",,,`,
-          ].join('\n');
-
-    const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+    const tpl = buildCurriculumImportTemplate(
+      {
+        track: importTrack,
+        levelId: importLevelId,
+        category: importCategory,
+        chapter: importStep,
+      },
+      format,
+    );
+    const blob = new Blob([tpl.content], { type: 'text/plain;charset=utf-8' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `template_soal_jft_to_uchiha.${format}`;
+    a.download = tpl.filename;
     a.click();
     URL.revokeObjectURL(url);
   };
@@ -1269,6 +1265,27 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ adminName, onLog
                       <span className="font-mono-tabular text-zinc-400">({item.count})</span>
                     </button>
                   ))}
+
+                  <div className="ml-auto flex flex-wrap items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => handleToggleStudentIrodori('__all__', false)}
+                      className="min-h-[34px] px-3 py-1.5 rounded-xl bg-zinc-900 border border-white/10 hover:border-amber-500/40 text-xs font-semibold text-amber-300 inline-flex items-center gap-1.5"
+                      title="Kunci akses menu いろどり untuk seluruh siswa"
+                    >
+                      <Lock className="w-3.5 h-3.5" />
+                      <span>Kunci Semua Irodori</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleToggleStudentIrodori('__all__', true)}
+                      className="min-h-[34px] px-3 py-1.5 rounded-xl bg-emerald-950/60 border border-emerald-500/30 hover:bg-emerald-900/50 text-xs font-semibold text-emerald-300 inline-flex items-center gap-1.5"
+                      title="Setujui akses menu いろどり untuk seluruh siswa"
+                    >
+                      <Unlock className="w-3.5 h-3.5" />
+                      <span>Setujui Semua Irodori</span>
+                    </button>
+                  </div>
                 </div>
 
                 {(data?.students?.length ?? 0) === 0 ? (
@@ -1309,6 +1326,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ adminName, onLog
                           <th className="py-3.5 px-4 font-semibold">Peserta</th>
                           <th className="py-3.5 px-4 font-semibold">Status Sesi</th>
                           <th className="py-3.5 px-4 font-semibold">Masuk / Daftar</th>
+                          <th className="py-3.5 px-4 font-semibold text-right">Akses Irodori</th>
                           <th className="py-3.5 px-4 font-semibold text-right">Step Terbuka</th>
                           <th className="py-3.5 px-4 font-semibold text-right">Skor Terakhir</th>
                           <th className="py-3.5 px-4 font-semibold text-right">Kontrol Host</th>
@@ -1376,6 +1394,36 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ adminName, onLog
                                     </div>
                                   </>
                                 )}
+                              </td>
+                              <td className="py-3.5 px-4 text-right">
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    handleToggleStudentIrodori(s.username, !s.irodoriApproved)
+                                  }
+                                  title={
+                                    s.irodoriApproved
+                                      ? `Klik untuk mengunci kembali akses いろどり bagi ${s.fullName}`
+                                      : `Klik untuk menyetujui akses いろどり bagi ${s.fullName}`
+                                  }
+                                  className={`min-h-[36px] px-2.5 rounded-lg border text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap transition-colors ${
+                                    s.irodoriApproved
+                                      ? 'bg-emerald-950/70 border-emerald-500/40 text-emerald-300 hover:bg-emerald-900/70'
+                                      : 'bg-[#141519] border-white/15 text-amber-300 hover:bg-white/10'
+                                  }`}
+                                >
+                                  {s.irodoriApproved ? (
+                                    <>
+                                      <Unlock className="w-3.5 h-3.5" />
+                                      <span>Disetujui</span>
+                                    </>
+                                  ) : (
+                                    <>
+                                      <Lock className="w-3.5 h-3.5" />
+                                      <span>Terkunci</span>
+                                    </>
+                                  )}
+                                </button>
                               </td>
                               <td className="py-3.5 px-4 text-right font-mono-tabular font-semibold text-white">
                                 <select
@@ -1848,14 +1896,25 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ adminName, onLog
           </section>
         )}
 
-        {/* TAB 3: BULK JSON/CSV IMPORT */}
+        {/* TAB 3: UNIFIED CURRICULUM BULK JSON/CSV IMPORT */}
         {tab === 'import' && (
-          <section className="rounded-2xl bg-[#1C1E24] border border-white/10 p-5 sm:p-7 space-y-5 max-w-4xl">
+          <section className="rounded-2xl bg-[#1C1E24] border border-white/10 p-5 sm:p-7 space-y-5 max-w-5xl">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
-                <h2 className="text-lg font-bold text-white">Impor Massal Soal (JSON / CSV)</h2>
+                <h2 className="text-lg font-bold text-white">
+                  Impor Kurikulum &amp; Bank Soal Terpadu (JSON / CSV)
+                </h2>
                 <p className="text-sm text-zinc-400 mt-1">
-                  Siapkan puluhan soal JFT sekaligus menggunakan template JSON atau CSV untuk diunggah ke Step pilihan Anda.
+                  Validasi otomatis field wajib (<code className="text-zinc-200">track</code>,{' '}
+                  <code className="text-zinc-200">levelId</code>,{' '}
+                  <code className="text-zinc-200">category</code>,{' '}
+                  <code className="text-zinc-200">chapter</code>,{' '}
+                  <code className="text-zinc-200">furigana</code>,{' '}
+                  <code className="text-zinc-200">romaji</code>,{' '}
+                  <code className="text-zinc-200">meaningId</code>,{' '}
+                  <code className="text-zinc-200">audioUrl</code>,{' '}
+                  <code className="text-zinc-200">examples</code>,{' '}
+                  <code className="text-zinc-200">explanation</code>) dan arahkan ke bucket yang tepat.
                 </p>
               </div>
               <div className="flex flex-wrap gap-2">
@@ -1865,7 +1924,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ adminName, onLog
                   className="min-h-[40px] px-3.5 py-2 rounded-xl border border-white/15 text-xs font-semibold text-zinc-200 hover:bg-white/5 inline-flex items-center gap-1.5"
                 >
                   <Download className="w-3.5 h-3.5" />
-                  <span>Template JSON</span>
+                  <span>Template JSON ({importCategory})</span>
                 </button>
                 <button
                   type="button"
@@ -1873,22 +1932,25 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ adminName, onLog
                   className="min-h-[40px] px-3.5 py-2 rounded-xl border border-white/15 text-xs font-semibold text-zinc-200 hover:bg-white/5 inline-flex items-center gap-1.5"
                 >
                   <Download className="w-3.5 h-3.5" />
-                  <span>Template CSV</span>
+                  <span>Template CSV ({importCategory})</span>
                 </button>
               </div>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            {/* Target Routing Selectors (Default fallback when JSON/CSV omits track/levelId/category) */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
               <div>
-                <label className="block text-xs font-semibold text-zinc-300 mb-1.5">Target Step</label>
+                <label className="block text-xs font-semibold text-zinc-300 mb-1.5">
+                  Target Track (Default)
+                </label>
                 <select
-                  value={importStep}
-                  onChange={(e) => setImportStep(Number(e.target.value))}
+                  value={importTrack}
+                  onChange={(e) => handleImportTrackChange(e.target.value as CurriculumTrack)}
                   className="w-full min-h-[44px] px-3 rounded-xl bg-[#141519] border border-white/15 text-sm text-white"
                 >
-                  {(data?.steps || []).map((st) => (
-                    <option key={st.stepNumber} value={st.stepNumber}>
-                      Step {st.stepNumber} — {st.title}
+                  {(['irodori', 'to-junbi'] as CurriculumTrack[]).map((tr) => (
+                    <option key={tr} value={tr}>
+                      {TRACK_LABELS[tr]}
                     </option>
                   ))}
                 </select>
@@ -1896,21 +1958,117 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ adminName, onLog
 
               <div>
                 <label className="block text-xs font-semibold text-zinc-300 mb-1.5">
-                  Pilih File (.json / .csv)
+                  Target Level (Default)
                 </label>
-                <input
-                  type="file"
-                  accept=".json,.csv,application/json,text/csv"
-                  onChange={async (e) => {
-                    const f = e.target.files?.[0];
-                    if (f) {
-                      const txt = await f.text();
-                      setImportRawText(txt);
-                    }
+                <select
+                  value={importLevelId}
+                  onChange={(e) => {
+                    setImportLevelId(e.target.value as CurriculumLevelId);
+                    setImportPreview(null);
                   }}
-                  className="w-full min-h-[44px] pt-2 text-xs text-zinc-300 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-[#B91C1C] file:text-white"
-                />
+                  className="w-full min-h-[44px] px-3 rounded-xl bg-[#141519] border border-white/15 text-sm text-white"
+                >
+                  {VALID_LEVELS_BY_TRACK[importTrack].map((lvl) => (
+                    <option key={lvl} value={lvl}>
+                      {LEVEL_LABELS[lvl]}
+                    </option>
+                  ))}
+                </select>
               </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-zinc-300 mb-1.5">
+                  Target Kategori (Default)
+                </label>
+                <select
+                  value={importCategory}
+                  onChange={(e) => {
+                    setImportCategory(e.target.value as CurriculumCategory);
+                    setImportPreview(null);
+                  }}
+                  className="w-full min-h-[44px] px-3 rounded-xl bg-[#141519] border border-white/15 text-sm text-white"
+                >
+                  {VALID_CATEGORIES_BY_TRACK[importTrack].map((cat) => (
+                    <option key={cat} value={cat}>
+                      {CATEGORY_LABELS[cat]}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-zinc-300 mb-1.5">
+                  {importTrack === 'irodori' ? 'Bab Default (第1課–第18課)' : 'Target Step / Nomor'}
+                </label>
+                {importTrack === 'irodori' ? (
+                  <select
+                    value={Math.min(18, Math.max(1, importStep))}
+                    onChange={(e) => {
+                      setImportStep(Number(e.target.value));
+                      setImportPreview(null);
+                    }}
+                    className="w-full min-h-[44px] px-3 rounded-xl bg-[#141519] border border-white/15 text-sm text-white"
+                  >
+                    {Array.from({ length: 18 }, (_, i) => i + 1).map((kai) => (
+                      <option key={kai} value={kai}>
+                        第{kai}課 (Bab {kai})
+                      </option>
+                    ))}
+                  </select>
+                ) : importCategory === 'to-bank' && (data?.steps || []).length > 0 ? (
+                  <select
+                    value={importStep}
+                    onChange={(e) => {
+                      setImportStep(Number(e.target.value));
+                      setImportPreview(null);
+                    }}
+                    className="w-full min-h-[44px] px-3 rounded-xl bg-[#141519] border border-white/15 text-sm text-white"
+                  >
+                    {(data?.steps || []).map((st) => (
+                      <option key={st.stepNumber} value={st.stepNumber}>
+                        Step {st.stepNumber} — {st.title}
+                      </option>
+                    ))}
+                  </select>
+                ) : (
+                  <input
+                    type="number"
+                    min={1}
+                    value={importStep}
+                    onChange={(e) => {
+                      setImportStep(Math.max(1, Number(e.target.value) || 1));
+                      setImportPreview(null);
+                    }}
+                    className="w-full min-h-[44px] px-3 rounded-xl bg-[#141519] border border-white/15 text-sm text-white font-mono-tabular"
+                  />
+                )}
+              </div>
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-zinc-300 mb-1.5">
+                Pilih File (.json / .csv)
+              </label>
+              <input
+                type="file"
+                accept=".json,.csv,application/json,text/csv"
+                onChange={async (e) => {
+                  const f = e.target.files?.[0];
+                  if (f) {
+                    const txt = await f.text();
+                    setImportRawText(txt);
+                    setImportPreview(
+                      parseAndValidateCurriculumImport(txt, {
+                        track: importTrack,
+                        levelId: importLevelId,
+                        category: importCategory,
+                        chapter: importStep,
+                      }),
+                    );
+                  }
+                }}
+                className="w-full min-h-[44px] pt-2 text-xs text-zinc-300 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-[#B91C1C] file:text-white"
+              />
             </div>
 
             <div>
@@ -1920,20 +2078,121 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ adminName, onLog
               <textarea
                 rows={10}
                 value={importRawText}
-                onChange={(e) => setImportRawText(e.target.value)}
-                placeholder="Tempel isi file JSON array atau CSV di sini..."
+                onChange={(e) => {
+                  setImportRawText(e.target.value);
+                  if (importPreview) setImportPreview(null);
+                }}
+                placeholder="Tempel isi file JSON atau CSV kurikulum / soal JFT di sini..."
                 className="w-full p-3.5 rounded-xl bg-[#141519] border border-white/15 text-xs font-mono text-zinc-200"
               />
             </div>
 
-            <button
-              type="button"
-              onClick={handleBulkImport}
-              className="min-h-[46px] px-6 py-2.5 rounded-xl bg-[#B91C1C] hover:bg-[#991B1B] text-white text-sm font-semibold inline-flex items-center gap-2"
-            >
-              <FileUp className="w-4 h-4" />
-              <span>Impor Soal Sekarang</span>
-            </button>
+            {/* Validation & Routing Preview Box */}
+            {importPreview && (
+              <div className="rounded-xl bg-[#141519] border border-white/10 p-4 space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-xs font-bold uppercase tracking-wider text-zinc-300">
+                    Hasil Validasi &amp; Routing ({importPreview.format.toUpperCase()})
+                  </span>
+                  <span
+                    className={`px-2.5 py-0.5 rounded-full text-xs font-semibold ${
+                      importPreview.ok
+                        ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30'
+                        : 'bg-red-500/20 text-red-300 border border-red-500/30'
+                    }`}
+                  >
+                    {importPreview.ok
+                      ? `VALID · ${importPreview.items.length} Item Siap Impor`
+                      : `${importPreview.errors.length} Error Ditemukan`}
+                  </span>
+                </div>
+
+                {importPreview.bucketSummary.length > 0 && (
+                  <div className="flex flex-wrap gap-2">
+                    {importPreview.bucketSummary.map((b) => (
+                      <div
+                        key={b.key}
+                        className="px-3 py-1.5 rounded-lg bg-white/5 border border-white/10 text-xs text-zinc-200"
+                      >
+                        <span className="font-bold text-white">
+                          {b.track} / {b.levelId} / {b.category}
+                        </span>{' '}
+                        · {b.count} item (Bab/Step: {b.chapters.join(', ')})
+                      </div>
+                    ))}
+                  </div>
+                )}
+
+                {importPreview.errors.length > 0 && (
+                  <div className="space-y-1 max-h-40 overflow-y-auto text-xs text-red-300 bg-red-950/30 border border-red-500/20 rounded-lg p-3">
+                    {importPreview.errors.slice(0, 15).map((iss, idx) => (
+                      <div key={idx}>
+                        • Baris {iss.row} [{iss.field}]: {iss.message}
+                      </div>
+                    ))}
+                    {importPreview.errors.length > 15 && (
+                      <div className="text-red-400 font-semibold">
+                        ...dan {importPreview.errors.length - 15} error lainnya.
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                {importPreview.warnings.length > 0 && (
+                  <div className="space-y-1 max-h-32 overflow-y-auto text-xs text-amber-300 bg-amber-950/20 border border-amber-500/20 rounded-lg p-3">
+                    {importPreview.warnings.slice(0, 8).map((iss, idx) => (
+                      <div key={idx}>
+                        • Catatan Baris {iss.row} [{iss.field}]: {iss.message}
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
+
+            <div className="flex flex-wrap items-center gap-3">
+              <button
+                type="button"
+                onClick={handleValidateImport}
+                disabled={importingBusy}
+                className="min-h-[46px] px-5 py-2.5 rounded-xl border border-white/15 hover:bg-white/5 text-zinc-100 text-sm font-semibold inline-flex items-center gap-2"
+              >
+                <CheckCircle2 className="w-4 h-4 text-emerald-400" />
+                <span>Validasi &amp; Cek Routing</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={handleBulkImport}
+                disabled={importingBusy}
+                className="min-h-[46px] px-6 py-2.5 rounded-xl bg-[#B91C1C] hover:bg-[#991B1B] disabled:opacity-50 text-white text-sm font-semibold inline-flex items-center gap-2"
+              >
+                <FileUp className="w-4 h-4" />
+                <span>{importingBusy ? 'Menyimpan...' : 'Impor ke Bucket Sekarang'}</span>
+              </button>
+            </div>
+
+            {/* Ringkasan Isi Bucket Kurikulum Saat Ini */}
+            <div className="pt-4 border-t border-white/10 space-y-2.5">
+              <div className="text-xs font-bold uppercase tracking-wider text-zinc-400">
+                Status Bucket Kurikulum Terpadu (Lama + Impor)
+              </div>
+              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2">
+                {bucketStats.map((st) => (
+                  <div
+                    key={st.key}
+                    className="px-3 py-2 rounded-xl bg-[#141519] border border-white/10 flex items-center justify-between gap-2 text-xs"
+                  >
+                    <span className="text-zinc-300 truncate">
+                      <strong className="text-white">{st.levelId}</strong> · {st.category}
+                    </span>
+                    <span className="px-2 py-0.5 rounded-md bg-white/10 text-zinc-100 font-mono-tabular font-semibold">
+                      {st.count}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </div>
           </section>
         )}
 

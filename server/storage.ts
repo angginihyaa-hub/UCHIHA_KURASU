@@ -31,6 +31,7 @@ export interface StoredStudent {
   memberId?: string;
   needsSetup?: boolean;
   unlockedStep: number;
+  irodoriApproved?: boolean;
   kickedFlag: boolean;
   createdAt: string;
   lastLoginAt?: string | null;

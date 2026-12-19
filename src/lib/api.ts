@@ -313,6 +313,14 @@ export const api = {
         body: JSON.stringify({ unlockedStep }),
       },
     ),
+  updateStudentIrodoriAccess: (username: string, approved: boolean) =>
+    request<{ ok: boolean; irodoriApproved: boolean; message: string }>(
+      `/api/admin/students/${encodeURIComponent(username)}/irodori-access`,
+      {
+        method: 'POST',
+        body: JSON.stringify({ approved }),
+      },
+    ),
   deleteStudent: (username: string) =>
     request<{
       ok: boolean;

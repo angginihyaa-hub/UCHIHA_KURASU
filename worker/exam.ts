@@ -191,7 +191,7 @@ export async function gradeAndFinalizeExam(
     nextUnlockedStep = active.step_number + 1;
   }
 
-  const nextDrafts: Record<string, ActiveExamState> = { ...(student.saved_drafts || {}) };
+  const nextDrafts: Record<string, unknown> = { ...(student.saved_drafts || {}) };
   delete nextDrafts[String(active.step_number)];
 
   let finalAttempt = attempt;

@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   ArrowLeft,
   BookOpen,
@@ -41,6 +41,12 @@ import {
   type LessonChokaiScript,
   type LessonIllustration,
 } from '../../data/irodoriA1Curriculum';
+import {
+  CURRICULUM_UPDATED_EVENT,
+  IRODORI_PROGRESS_STORAGE_KEY,
+  loadCompletedCurriculumIds,
+  toggleCurriculumItemCompleted,
+} from '../../data/curriculumBuckets';
 import { speakJapaneseSentence, stopJapaneseSpeech } from '../../utils/bunpouReading';
 
 export interface IrodoriA1ClassCardProps {
@@ -134,6 +140,25 @@ export const IrodoriA1Menu: React.FC<IrodoriA1MenuProps> = ({
   const [selectedKai, setSelectedKai] = useState<number | null>(null);
   const [chapterSubMenu, setChapterSubMenu] = useState<ChapterSubMenu>('presentation');
   const [senseiEditMode, setSenseiEditMode] = useState<boolean>(defaultSenseiMode);
+  const [completedIds, setCompletedIds] = useState<Set<string>>(() =>
+    loadCompletedCurriculumIds(),
+  );
+
+  useEffect(() => {
+    const syncCompleted = () => setCompletedIds(loadCompletedCurriculumIds());
+    const onStorage = (e: StorageEvent) => {
+      if (!e.key || e.key === IRODORI_PROGRESS_STORAGE_KEY) syncCompleted();
+    };
+    window.addEventListener(CURRICULUM_UPDATED_EVENT, syncCompleted);
+    window.addEventListener('storage', onStorage);
+    return () => {
+      window.removeEventListener(CURRICULUM_UPDATED_EVENT, syncCompleted);
+      window.removeEventListener('storage', onStorage);
+    };
+  }, []);
+
+  const getA1MateriId = (kai: number) =>
+    `irodori-a1-materi-${String(kai).padStart(2, '0')}`;
 
   // Audio playback state
   const [playingTrackId, setPlayingTrackId] = useState<string | null>(null);
@@ -620,26 +645,50 @@ export const IrodoriA1Menu: React.FC<IrodoriA1MenuProps> = ({
                 )}
               </div>
 
-              {senseiEditMode && !editingMeta && (
-                <div className="flex items-center gap-2 shrink-0">
-                  <button
-                    type="button"
-                    onClick={() => openMetaEditor(selectedChapter)}
-                    className="min-h-[36px] px-3 py-1.5 rounded-xl bg-[#FAFAF9] dark:bg-white/5 border border-[#E5E5E2] dark:border-white/12 text-xs font-semibold text-[#1E2238] dark:text-zinc-200 inline-flex items-center gap-1.5"
-                  >
-                    <Pencil className="w-3.5 h-3.5" />
-                    <span>Edit Judul</span>
-                  </button>
+              {!editingMeta && (
+                <div className="flex flex-wrap items-center gap-2 shrink-0">
                   <button
                     type="button"
                     onClick={() =>
-                      setChapters((prev) => resetIrodoriA1Chapter(prev, selectedChapter.kai))
+                      setCompletedIds(
+                        toggleCurriculumItemCompleted(getA1MateriId(selectedChapter.kai)),
+                      )
                     }
-                    className="min-h-[36px] px-3 py-1.5 rounded-xl bg-[#FAFAF9] dark:bg-white/5 border border-[#E5E5E2] dark:border-white/12 text-xs font-semibold text-[#64748B] dark:text-zinc-300 hover:text-[#FF4F38] inline-flex items-center gap-1.5"
+                    className={`min-h-[36px] px-3 py-1.5 rounded-xl border text-xs font-bold inline-flex items-center gap-1.5 transition-colors ${
+                      completedIds.has(getA1MateriId(selectedChapter.kai))
+                        ? 'bg-[#ECFDF5] dark:bg-emerald-500/20 border-[#10B981] text-[#059669] dark:text-emerald-300'
+                        : 'bg-[#FAFAF9] dark:bg-white/5 border-[#E5E5E2] dark:border-white/12 text-[#1E2238] dark:text-zinc-200 hover:border-[#10B981]'
+                    }`}
                   >
-                    <RotateCcw className="w-3.5 h-3.5" />
-                    <span>Reset Bab</span>
+                    <CheckCircle2 className="w-3.5 h-3.5" />
+                    <span>
+                      {completedIds.has(getA1MateriId(selectedChapter.kai))
+                        ? 'Bab Selesai Dipelajari'
+                        : 'Tandai Bab Selesai'}
+                    </span>
                   </button>
+                  {senseiEditMode && (
+                    <>
+                      <button
+                        type="button"
+                        onClick={() => openMetaEditor(selectedChapter)}
+                        className="min-h-[36px] px-3 py-1.5 rounded-xl bg-[#FAFAF9] dark:bg-white/5 border border-[#E5E5E2] dark:border-white/12 text-xs font-semibold text-[#1E2238] dark:text-zinc-200 inline-flex items-center gap-1.5"
+                      >
+                        <Pencil className="w-3.5 h-3.5" />
+                        <span>Edit Judul</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setChapters((prev) => resetIrodoriA1Chapter(prev, selectedChapter.kai))
+                        }
+                        className="min-h-[36px] px-3 py-1.5 rounded-xl bg-[#FAFAF9] dark:bg-white/5 border border-[#E5E5E2] dark:border-white/12 text-xs font-semibold text-[#64748B] dark:text-zinc-300 hover:text-[#FF4F38] inline-flex items-center gap-1.5"
+                      >
+                        <RotateCcw className="w-3.5 h-3.5" />
+                        <span>Reset Bab</span>
+                      </button>
+                    </>
+                  )}
                 </div>
               )}
             </div>
@@ -1412,16 +1461,24 @@ export const IrodoriA1Menu: React.FC<IrodoriA1MenuProps> = ({
                       <span className="px-2.5 py-1 rounded-lg bg-[#1E2238] dark:bg-[#6366F1] text-white text-xs font-extrabold font-jp">
                         {ch.labelJp}
                       </span>
-                      <span
-                        className={`px-2.5 py-0.5 rounded-full border text-[11px] font-bold inline-flex items-center gap-1 ${badgeCls}`}
-                      >
-                        {comp.status === 'ready' ? (
-                          <CheckCircle2 className="w-3 h-3" />
-                        ) : comp.status === 'partial' ? (
-                          <Sparkles className="w-3 h-3" />
-                        ) : null}
-                        <span>{comp.label}</span>
-                      </span>
+                      <div className="flex items-center gap-1.5">
+                        {completedIds.has(getA1MateriId(ch.kai)) && (
+                          <span className="px-2 py-0.5 rounded-full bg-[#ECFDF5] dark:bg-emerald-500/20 border border-[#10B981]/40 text-[#059669] dark:text-emerald-300 text-[10px] font-bold inline-flex items-center gap-1">
+                            <CheckCircle2 className="w-3 h-3" />
+                            Selesai
+                          </span>
+                        )}
+                        <span
+                          className={`px-2.5 py-0.5 rounded-full border text-[11px] font-bold inline-flex items-center gap-1 ${badgeCls}`}
+                        >
+                          {comp.status === 'ready' ? (
+                            <CheckCircle2 className="w-3 h-3" />
+                          ) : comp.status === 'partial' ? (
+                            <Sparkles className="w-3 h-3" />
+                          ) : null}
+                          <span>{comp.label}</span>
+                        </span>
+                      </div>
                     </div>
 
                     <div>

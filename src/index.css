@@ -2,10 +2,10 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-  --color-canvas: #FAFAF9;
+  --color-canvas: #F6F7F9;
   --color-surface: #FFFFFF;
-  --color-surface-muted: #F5F5F4;
-  --color-hairline: #E5E5E2;
+  --color-surface-muted: #EEF0F4;
+  --color-hairline: #E5E7EB;
   --color-ink: #1E2238;
   --color-ink-muted: #64748B;
   --color-accent-coral: #FF4F38;
@@ -14,7 +14,7 @@
   --color-accent-emerald: #10B981;
   --color-accent-amber: #F59E0B;
 
-  --radius-bento: 20px;
+  --radius-bento: 24px;
 
   --font-sans: "Plus Jakarta Sans", "Noto Sans JP", system-ui, -apple-system, sans-serif;
   --font-jp: "Noto Sans JP", "Plus Jakarta Sans", sans-serif;
@@ -28,14 +28,14 @@
     --font-jp: "Noto Sans JP", "Plus Jakarta Sans", sans-serif;
     --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 
-    --bento-bg: #FAFAF9;
+    --bento-bg: #F6F7F9;
     --bento-card: #FFFFFF;
-    --bento-subtle: #F5F5F4;
-    --bento-border: #E5E5E2;
-    --bento-border-hover: #D4D4CE;
-    --bento-header-bg: rgba(250, 250, 249, 0.9);
+    --bento-subtle: #EEF0F4;
+    --bento-border: #E5E7EB;
+    --bento-border-hover: #CBD5E1;
+    --bento-header-bg: rgba(246, 247, 249, 0.92);
     --bento-nav-bg: rgba(255, 255, 255, 0.96);
-    --bento-radius: 20px;
+    --bento-radius: 24px;
     --bento-ink: #1E2238;
     --bento-muted: #64748B;
     --bento-cta: #FF4F38;

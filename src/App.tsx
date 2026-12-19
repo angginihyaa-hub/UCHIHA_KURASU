@@ -53,9 +53,15 @@ export default function App() {
     if (!user || user.role !== 'student' || screen !== 'student-dashboard') return;
     const hb = window.setInterval(() => {
       if (document.visibilityState === 'hidden') return;
-      api.getMe().catch(() => {
-        // Kick error is handled globally via api.ts onKickedHandler
-      });
+      api
+        .getMe()
+        .then((res) => {
+          setUser(res.user);
+          setDashboardData((prev) => (prev ? { ...prev, user: res.user } : prev));
+        })
+        .catch(() => {
+          // Kick error is handled globally via api.ts onKickedHandler
+        });
     }, 45000);
     return () => window.clearInterval(hb);
   }, [user, screen]);

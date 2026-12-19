@@ -1,9 +1,15 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { ArrowUp, BookOpen, RotateCcw } from 'lucide-react';
 import {
+  CURRICULUM_STORAGE_KEY,
+  CURRICULUM_UPDATED_EVENT,
+  getCurriculumItems,
+} from '../../data/curriculumBuckets';
+import {
   BUNPOU_GROUPS,
   BUNPOU_PATTERNS,
   type BunpouGroupId,
+  type BunpouPattern,
 } from '../../data/rangkumanBunpouData';
 import { BunpouCard } from './BunpouCard';
 import { BunpouHeader, type BunpouSubView } from './BunpouHeader';
@@ -78,11 +84,73 @@ export const RangkumanBunpouView: React.FC<RangkumanBunpouViewProps> = ({ onBack
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
-  const patternByNumber = useMemo(() => {
-    const map = new Map<number, (typeof BUNPOU_PATTERNS)[number]>();
-    for (const p of BUNPOU_PATTERNS) map.set(p.number, p);
-    return map;
+  const [storeVersion, setStoreVersion] = useState(0);
+
+  useEffect(() => {
+    const bump = () => setStoreVersion((v) => v + 1);
+    const onStorage = (e: StorageEvent) => {
+      if (!e.key || e.key === CURRICULUM_STORAGE_KEY) bump();
+    };
+    window.addEventListener(CURRICULUM_UPDATED_EVENT, bump);
+    window.addEventListener('storage', onStorage);
+    return () => {
+      window.removeEventListener(CURRICULUM_UPDATED_EVENT, bump);
+      window.removeEventListener('storage', onStorage);
+    };
   }, []);
+
+  const storePatterns: BunpouPattern[] = useMemo(() => {
+    const bucketItems = getCurriculumItems({
+      track: 'to-junbi',
+      levelId: 'TO',
+      category: 'bunpou-summary',
+    });
+    if (bucketItems.length === 0) return BUNPOU_PATTERNS;
+
+    const legacyByNum = new Map<number, BunpouPattern>();
+    for (const p of BUNPOU_PATTERNS) legacyByNum.set(p.number, p);
+
+    return bucketItems
+      .filter(
+        (item) =>
+          item.track === 'to-junbi' &&
+          item.levelId === 'TO' &&
+          item.category === 'bunpou-summary',
+      )
+      .map((item) => {
+        const num = item.bunpouMeta?.patternNumber || item.chapter;
+        const legacy = legacyByNum.get(num);
+        if (legacy && item.source === 'legacy-seed') {
+          return legacy;
+        }
+        const rawGroupId = (item.bunpouMeta?.groupId || legacy?.groupId || 'STANDALONE') as BunpouGroupId;
+        return {
+          number: num,
+          code: item.bunpouMeta?.code || String(num).padStart(2, '0'),
+          groupId: rawGroupId,
+          groupLabel:
+            item.bunpouMeta?.groupLabel ||
+            legacy?.groupLabel ||
+            (rawGroupId === 'STANDALONE' ? 'Berdiri Sendiri' : `Kelompok ${rawGroupId}`),
+          titleJp: item.titleJp,
+          formula: item.bunpouMeta?.formula || legacy?.formula || item.titleJp,
+          meaning: item.meaningId,
+          explanation: item.explanation,
+          examples:
+            item.examples.length > 0
+              ? item.examples.map((ex) => ({ jp: ex.jp, id: ex.meaningId }))
+              : legacy?.examples || [],
+          nuanceCallout: item.bunpouMeta?.nuanceCallout || legacy?.nuanceCallout,
+        };
+      })
+      .sort((a, b) => a.number - b.number);
+  }, [storeVersion]);
+
+  const patternByNumber = useMemo(() => {
+    const map = new Map<number, BunpouPattern>();
+    for (const p of storePatterns) map.set(p.number, p);
+    return map;
+  }, [storePatterns]);
 
   const handleToggleMastered = useCallback((num: number) => {
     setMasteredSet((prev) => {
@@ -127,7 +195,7 @@ export const RangkumanBunpouView: React.FC<RangkumanBunpouViewProps> = ({ onBack
     const qNumeric = q.replace(/^#/, '');
 
     const out = new Set<number>();
-    for (const p of BUNPOU_PATTERNS) {
+    for (const p of storePatterns) {
       if (filterCategory === 'grouped' && p.groupId === 'STANDALONE') continue;
       if (filterCategory === 'standalone' && p.groupId !== 'STANDALONE') continue;
       if (filterCategory === 'unmastered' && masteredSet.has(p.number)) continue;
@@ -157,13 +225,13 @@ export const RangkumanBunpouView: React.FC<RangkumanBunpouViewProps> = ({ onBack
       out.add(p.number);
     }
     return out;
-  }, [searchQuery, filterCategory, selectedGroupFilter, masteredSet, bookmarkedSet]);
+  }, [searchQuery, filterCategory, selectedGroupFilter, masteredSet, bookmarkedSet, storePatterns]);
 
   const numericSortedPatterns = useMemo(() => {
-    return BUNPOU_PATTERNS.filter((p) => filteredNumbers.has(p.number)).sort(
+    return storePatterns.filter((p) => filteredNumbers.has(p.number)).sort(
       (a, b) => a.number - b.number,
     );
-  }, [filteredNumbers]);
+  }, [filteredNumbers, storePatterns]);
 
   const visibleGroups = useMemo(() => {
     return BUNPOU_GROUPS.map((g) => ({

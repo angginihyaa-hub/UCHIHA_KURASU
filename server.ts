@@ -139,6 +139,7 @@ function buildStudentSummary(db: DatabaseSchema, s: StoredStudent): StudentSumma
     memberId: s.memberId,
     needsSetup: Boolean(s.needsSetup),
     unlockedStep: s.unlockedStep,
+    irodoriApproved: Boolean(s.irodoriApproved),
     status: getStudentStatus(s, online),
     activeStep,
     activeAnsweredCount: activeAnswered,
@@ -424,6 +425,7 @@ async function startServer() {
         fullName: student.fullName,
         role: 'student',
         unlockedStep: student.unlockedStep,
+        irodoriApproved: Boolean(student.irodoriApproved),
         firebaseUid: student.firebaseUid,
         cloudEmail: student.cloudEmail,
       },
@@ -567,6 +569,7 @@ async function startServer() {
         fullName: finalFullName,
         role: 'student',
         unlockedStep,
+        irodoriApproved: Boolean(targetPending?.irodoriApproved),
         firebaseUid: verifiedCloud?.uid,
         cloudEmail: verifiedCloud?.email,
       },
@@ -662,6 +665,7 @@ async function startServer() {
         fullName: student.fullName,
         role: 'student',
         unlockedStep: student.unlockedStep,
+        irodoriApproved: Boolean(student.irodoriApproved),
         firebaseUid: student.firebaseUid,
         cloudEmail: student.cloudEmail,
       },
@@ -1087,6 +1091,7 @@ async function startServer() {
         fullName: student.fullName,
         role: 'student',
         unlockedStep: student.unlockedStep,
+        irodoriApproved: Boolean(student.irodoriApproved),
         firebaseUid: student.firebaseUid,
         cloudEmail: student.cloudEmail,
       },
@@ -1605,11 +1610,49 @@ async function startServer() {
     student.unlockedStep = unlockedStep;
     saveDb();
     broadcastStudentUpsert(username);
+      res.json({
+        ok: true,
+        unlockedStep,
+        firebaseUid: student.firebaseUid || null,
+        message: `Akses Step untuk ${student.fullName} diatur ke Step ${unlockedStep}.`,
+      });
+    });
+
+  app.post('/api/admin/students/:username/irodori-access', requireAuth('admin'), (req, res) => {
+    const rawParam = sanitizeUsername(req.params.username).toLowerCase();
+    const approved = Boolean(req.body?.approved);
+    const db = getDb();
+
+    if (rawParam === '__all__') {
+      for (const st of Object.values(db.students)) {
+        st.irodoriApproved = approved;
+      }
+      saveDb();
+      res.json({
+        ok: true,
+        irodoriApproved: approved,
+        message: approved
+          ? 'Akses menu いろどり dibuka untuk seluruh peserta.'
+          : 'Akses menu いろどり dikunci untuk seluruh peserta.',
+      });
+      return;
+    }
+
+    const student = db.students[rawParam];
+    if (!student) {
+      res.status(404).json({ error: 'Siswa tidak ditemukan.' });
+      return;
+    }
+
+    student.irodoriApproved = approved;
+    saveDb();
+    broadcastStudentUpsert(rawParam);
     res.json({
       ok: true,
-      unlockedStep,
-      firebaseUid: student.firebaseUid || null,
-      message: `Akses Step untuk ${student.fullName} diatur ke Step ${unlockedStep}.`,
+      irodoriApproved: approved,
+      message: approved
+        ? `Akses menu いろどり telah disetujui untuk ${student.fullName}.`
+        : `Akses menu いろどり untuk ${student.fullName} telah dikunci kembali.`,
     });
   });
 
@@ -1899,12 +1942,14 @@ async function startServer() {
   app.post('/api/admin/questions/import', requireAuth('admin'), (req, res) => {
     const db = getDb();
     const examMetadata = req.body?.examMetadata;
-    const defaultStep = Number(examMetadata?.step ?? req.body?.stepNumber) || 1;
+    const defaultStep = Number(examMetadata?.step ?? req.body?.stepNumber ?? req.body?.chapter) || 1;
     const items = Array.isArray(req.body?.questions)
       ? req.body.questions
-      : Array.isArray(req.body)
-        ? req.body
-        : [];
+      : Array.isArray(req.body?.items)
+        ? req.body.items
+        : Array.isArray(req.body)
+          ? req.body
+          : [];
 
     if (items.length === 0) {
       res.status(400).json({ error: 'Tidak ada data soal yang dikirim untuk diimpor.' });
@@ -1948,8 +1993,13 @@ async function startServer() {
 
     for (const raw of items) {
       if (!raw || typeof raw !== 'object') continue;
-      const promptJp = String(raw.questionText ?? raw.promptJp ?? '').trim();
-      const promptId = typeof raw.promptId === 'string' ? raw.promptId.trim() : '';
+      const promptJp = String(raw.questionText ?? raw.promptJp ?? raw.titleJp ?? '').trim();
+      const promptId =
+        typeof raw.promptId === 'string'
+          ? raw.promptId.trim()
+          : typeof raw.meaningId === 'string'
+            ? raw.meaningId.trim()
+            : '';
 
       // Support both [{ key: "A", text: "...", imageUrl?: "..." }] and ["...", "..."]
       let options: string[] = [];
@@ -2002,7 +2052,7 @@ async function startServer() {
 
       const clampedCorrect = Math.max(0, Math.min(options.length - 1, correctIndex));
       const section = normalizeSection(raw.section);
-      const stepNumber = Number(raw.step ?? raw.stepNumber) || defaultStep;
+      const stepNumber = Number(raw.step ?? raw.stepNumber ?? raw.chapter) || defaultStep;
 
       const evalObj = raw.evaluation && typeof raw.evaluation === 'object' ? raw.evaluation : null;
       const explanation =

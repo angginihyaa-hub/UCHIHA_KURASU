@@ -157,6 +157,7 @@ export interface StudentSummary {
   memberId?: string;
   needsSetup?: boolean;
   unlockedStep: number;
+  irodoriApproved?: boolean;
   status: StudentPresenceStatus;
   activeStep: number | null;
   activeAnsweredCount: number;
@@ -177,6 +178,7 @@ export interface AuthUser {
   fullName: string;
   role: 'student' | 'admin';
   unlockedStep: number;
+  irodoriApproved?: boolean;
   firebaseUid?: string;
   cloudEmail?: string;
 }
