@@ -1,382 +1,348 @@
-[
-  {
-    "id": "mfg-bab9-01",
-    "number": 1,
-    "type": "multiple_choice",
-    "question_jp": "「安全第一（あんぜんだいいち）」の意味として正しいものはどれですか。",
-    "furigana": "「あんぜんだいいち」の いみとして ただしいものは どれですか。",
-    "options": [
-      "生産スピードを最優先にすること",
-      "何よりも安全を最も優先すること",
-      "コストを最優先に下げること",
-      "一番先に帰宅すること"
-    ],
-    "answer": 1,
-    "translation_id": "Apa arti dari istilah \"Anzen Daiichi\" (安全第一)?",
-    "explanation_id": "Anzen Daiichi berarti \"Keselamatan Nomor Satu\" — keselamatan selalu diutamakan di atas kecepatan maupun biaya.",
-    "image": {
-      "required": false
+{
+  "chapter": 9,
+  "title": "Bahasa Jepang di pabrik",
+  "category": "bahasa_jepang",
+  "total_questions": 20,
+  "questions": [
+    {
+      "id": "ssw-mfg-111",
+      "number": 111,
+      "type": "multiple_choice",
+      "question_jp": "朝、工場に来ました。最初に何と言いますか。",
+      "furigana": "あさ、こうじょうに きました。さいしょに なんと いいますか。",
+      "options": [
+        { "key": "A", "label": "おつかれさまでした" },
+        { "key": "B", "label": "おやすみなさい" },
+        { "key": "C", "label": "いただきます" },
+        { "key": "D", "label": "おはようございます" }
+      ],
+      "answer": "D",
+      "translation_id": "Pagi tiba di pabrik. Apa yang pertama diucapkan?",
+      "explanation_id": "おはようございます adalah salam pertama saat tiba di pagi hari. おつかれさまでした dipakai setelah kerja.",
+      "image": { "required": false }
+    },
+    {
+      "id": "ssw-mfg-112",
+      "number": 112,
+      "type": "multiple_choice",
+      "question_jp": "先に帰るとき、何と言いますか。",
+      "furigana": "さきに かえるとき、なんと いいますか。",
+      "options": [
+        { "key": "A", "label": "はじめまして" },
+        { "key": "B", "label": "お先に失礼します" },
+        { "key": "C", "label": "いってきます" },
+        { "key": "D", "label": "ただいま" }
+      ],
+      "answer": "B",
+      "translation_id": "Saat pulang duluan, apa yang diucapkan?",
+      "explanation_id": "お先に失礼します berarti saya pamit/pulang duluan.",
+      "image": { "required": false }
+    },
+    {
+      "id": "ssw-mfg-113",
+      "number": 113,
+      "type": "multiple_choice",
+      "question_jp": "上司の説明がわかりました。何と言いますか。",
+      "furigana": "じょうしの せつめいが わかりました。なんと いいますか。",
+      "options": [
+        { "key": "A", "label": "しりません" },
+        { "key": "B", "label": "いいえ" },
+        { "key": "C", "label": "わかりました" },
+        { "key": "D", "label": "わかりません" }
+      ],
+      "answer": "C",
+      "translation_id": "Penjelasan atasan sudah dimengerti. Apa yang diucapkan?",
+      "explanation_id": "わかりました berarti saya mengerti.",
+      "image": { "required": false }
+    },
+    {
+      "id": "ssw-mfg-114",
+      "number": 114,
+      "type": "multiple_choice",
+      "question_jp": "「この部品を3番の棚に置いてください。」部品をどこに置きますか。",
+      "furigana": "「この ぶひんを 3ばんの たなに おいて ください。」ぶひんを どこに おきますか。",
+      "options": [
+        { "key": "A", "label": "1番の棚" },
+        { "key": "B", "label": "机の上" },
+        { "key": "C", "label": "3番の棚" },
+        { "key": "D", "label": "床" }
+      ],
+      "answer": "C",
+      "translation_id": "Tolong taruh komponen ini di rak nomor 3. Komponen ditaruh di mana?",
+      "explanation_id": "3番の棚 berarti rak nomor 3 (棚 = rak, ～番 = nomor).",
+      "image": { "required": false }
+    },
+    {
+      "id": "ssw-mfg-115",
+      "number": 115,
+      "type": "multiple_choice",
+      "question_jp": "「休憩は10時から10分です。」休憩はいつまでですか。",
+      "furigana": "「きゅうけいは 10じから 10ぷんです。」きゅうけいは いつまで ですか。",
+      "options": [
+        { "key": "A", "label": "10時10分" },
+        { "key": "B", "label": "11時" },
+        { "key": "C", "label": "10時" },
+        { "key": "D", "label": "10時半" }
+      ],
+      "answer": "A",
+      "translation_id": "Istirahat mulai jam 10, 10 menit. Istirahat sampai jam berapa?",
+      "explanation_id": "Mulai 10:00 selama 10 menit berarti sampai 10時10分.",
+      "image": { "required": false }
+    },
+    {
+      "id": "ssw-mfg-116",
+      "number": 116,
+      "type": "multiple_choice",
+      "question_jp": "「危ない!」と言われました。どういう意味ですか。",
+      "furigana": "「あぶない!」と いわれました。どういう いみですか。",
+      "options": [
+        { "key": "A", "label": "Terima kasih!" },
+        { "key": "B", "label": "Silakan!" },
+        { "key": "C", "label": "Selamat!" },
+        { "key": "D", "label": "Awas, bahaya!" }
+      ],
+      "answer": "D",
+      "translation_id": "Ada yang berteriak 「危ない!」. Artinya?",
+      "explanation_id": "危ない berarti berbahaya atau awas.",
+      "image": { "required": false }
+    },
+    {
+      "id": "ssw-mfg-117",
+      "number": 117,
+      "type": "multiple_choice",
+      "question_jp": "「この機械は使用禁止です。」どういう意味ですか。",
+      "furigana": "「この きかいは しようきんし です。」どういう いみですか。",
+      "options": [
+        { "key": "A", "label": "Mesin ini dilarang dipakai." },
+        { "key": "B", "label": "Mesin ini baru." },
+        { "key": "C", "label": "Mesin ini boleh dipakai." },
+        { "key": "D", "label": "Mesin ini murah." }
+      ],
+      "answer": "A",
+      "translation_id": "Arti 「この機械は使用禁止です。」?",
+      "explanation_id": "使用 = pemakaian, 禁止 = dilarang, jadi mesin ini dilarang dipakai.",
+      "image": { "required": false }
+    },
+    {
+      "id": "ssw-mfg-118",
+      "number": 118,
+      "type": "multiple_choice",
+      "question_jp": "ミスをしました。上司に何と言いますか。",
+      "furigana": "ミスを しました。じょうしに なんと いいますか。",
+      "options": [
+        { "key": "A", "label": "おめでとうございます" },
+        { "key": "B", "label": "いってらっしゃい" },
+        { "key": "C", "label": "どういたしまして" },
+        { "key": "D", "label": "申し訳ありません" }
+      ],
+      "answer": "D",
+      "translation_id": "Kamu melakukan kesalahan. Apa yang dikatakan ke atasan?",
+      "explanation_id": "申し訳ありません adalah ungkapan mohon maaf yang sopan kepada atasan.",
+      "image": { "required": false }
+    },
+    {
+      "id": "ssw-mfg-119",
+      "number": 119,
+      "type": "multiple_choice",
+      "question_jp": "「今日は残業があります。」どういう意味ですか。",
+      "furigana": "「きょうは ざんぎょうが あります。」どういう いみですか。",
+      "options": [
+        { "key": "A", "label": "Hari ini pulang cepat." },
+        { "key": "B", "label": "Hari ini ada lembur." },
+        { "key": "C", "label": "Hari ini libur." },
+        { "key": "D", "label": "Hari ini ada rapat." }
+      ],
+      "answer": "B",
+      "translation_id": "Arti 「今日は残業があります。」?",
+      "explanation_id": "残業 = lembur.",
+      "image": { "required": false }
+    },
+    {
+      "id": "ssw-mfg-120",
+      "number": 120,
+      "type": "multiple_choice",
+      "question_jp": "「材料が足りません。」どういう意味ですか。",
+      "furigana": "「ざいりょうが たりません。」どういう いみですか。",
+      "options": [
+        { "key": "A", "label": "Bahannya terlalu banyak." },
+        { "key": "B", "label": "Bahannya bagus." },
+        { "key": "C", "label": "Bahannya kurang." },
+        { "key": "D", "label": "Bahannya mahal." }
+      ],
+      "answer": "C",
+      "translation_id": "Arti 「材料が足りません。」?",
+      "explanation_id": "材料 = bahan, 足りない = kurang.",
+      "image": { "required": false }
+    },
+    {
+      "id": "ssw-mfg-121",
+      "number": 121,
+      "type": "multiple_choice",
+      "question_jp": "「手を洗ってから作業してください。」最初に何をしますか。",
+      "furigana": "「てを あらってから さぎょう して ください。」さいしょに なにを しますか。",
+      "options": [
+        { "key": "A", "label": "休憩する" },
+        { "key": "B", "label": "手を洗う" },
+        { "key": "C", "label": "帰る" },
+        { "key": "D", "label": "作業する" }
+      ],
+      "answer": "B",
+      "translation_id": "Cuci tangan dulu baru kerja. Apa yang dilakukan pertama?",
+      "explanation_id": "Pola ～てから menunjukkan urutan: cuci tangan (手を洗う) dulu, baru bekerja.",
+      "image": { "required": false }
+    },
+    {
+      "id": "ssw-mfg-122",
+      "number": 122,
+      "type": "multiple_choice",
+      "question_jp": "「この箱は重いので、二人で運んでください。」どう運びますか。",
+      "furigana": "「この はこは おもいので、ふたりで はこんで ください。」どう はこびますか。",
+      "options": [
+        { "key": "A", "label": "運ばない" },
+        { "key": "B", "label": "一人で運ぶ" },
+        { "key": "C", "label": "台車を使わない" },
+        { "key": "D", "label": "二人で運ぶ" }
+      ],
+      "answer": "D",
+      "translation_id": "Kotak ini berat, jadi angkat berdua. Bagaimana mengangkutnya?",
+      "explanation_id": "二人で運ぶ berarti diangkut berdua.",
+      "image": { "required": false }
+    },
+    {
+      "id": "ssw-mfg-123",
+      "number": 123,
+      "type": "multiple_choice",
+      "question_jp": "「この線から中に入らないでください。」どういう意味ですか。",
+      "furigana": "「この せんから なかに はいらないで ください。」どういう いみですか。",
+      "options": [
+        { "key": "A", "label": "Gambar garis ini." },
+        { "key": "B", "label": "Silakan masuk dari garis ini." },
+        { "key": "C", "label": "Berdiri di atas garis ini." },
+        { "key": "D", "label": "Jangan masuk melewati garis ini." }
+      ],
+      "answer": "D",
+      "translation_id": "Arti 「この線から中に入らないでください。」?",
+      "explanation_id": "線 = garis, ～ないでください = tolong jangan.",
+      "image": { "required": false }
+    },
+    {
+      "id": "ssw-mfg-124",
+      "number": 124,
+      "type": "multiple_choice",
+      "question_jp": "機械の調子がおかしいです。上司に何と言いますか。",
+      "furigana": "きかいの ちょうしが おかしいです。じょうしに なんと いいますか。",
+      "options": [
+        { "key": "A", "label": "機械がきれいです" },
+        { "key": "B", "label": "すみません、機械の調子がおかしいです" },
+        { "key": "C", "label": "機械が好きです" },
+        { "key": "D", "label": "機械を買いたいです" }
+      ],
+      "answer": "B",
+      "translation_id": "Mesin terasa aneh. Apa yang dikatakan ke atasan?",
+      "explanation_id": "調子 = kondisi, jadi すみません、機械の調子がおかしいです dipakai untuk melapor gangguan mesin.",
+      "image": { "required": false }
+    },
+    {
+      "id": "ssw-mfg-125",
+      "number": 125,
+      "type": "multiple_choice",
+      "question_jp": "「検査が終わったら、報告してください。」いつ報告しますか。",
+      "furigana": "「けんさが おわったら、ほうこく して ください。」いつ ほうこく しますか。",
+      "options": [
+        { "key": "A", "label": "検査の前" },
+        { "key": "B", "label": "報告しなくてもいい" },
+        { "key": "C", "label": "検査が終わったあと" },
+        { "key": "D", "label": "明日の朝" }
+      ],
+      "answer": "C",
+      "translation_id": "Setelah inspeksi selesai, tolong laporkan. Kapan melapor?",
+      "explanation_id": "Pola ～たら berarti setelah/kalau, jadi melapor setelah inspeksi selesai (検査が終わったあと).",
+      "image": { "required": false }
+    },
+    {
+      "id": "ssw-mfg-126",
+      "number": 126,
+      "type": "multiple_choice",
+      "question_jp": "「ヘルメットをかぶらなければなりません。」どういう意味ですか。",
+      "furigana": "「ヘルメットを かぶらなければ なりません。」どういう いみですか。",
+      "options": [
+        { "key": "A", "label": "Tidak boleh memakai helm." },
+        { "key": "B", "label": "Harus memakai helm." },
+        { "key": "C", "label": "Helmnya rusak." },
+        { "key": "D", "label": "Helm tidak perlu." }
+      ],
+      "answer": "B",
+      "translation_id": "Arti 「ヘルメットをかぶらなければなりません。」?",
+      "explanation_id": "～なければなりません menyatakan keharusan (harus memakai helm).",
+      "image": { "required": false }
+    },
+    {
+      "id": "ssw-mfg-127",
+      "number": 127,
+      "type": "multiple_choice",
+      "question_jp": "「午後から3番ラインに入ってください。」午後、どこで働きますか。",
+      "furigana": "「ごごから 3ばんラインに はいって ください。」ごご、どこで はたらきますか。",
+      "options": [
+        { "key": "A", "label": "3番ライン" },
+        { "key": "B", "label": "1番ライン" },
+        { "key": "C", "label": "倉庫" },
+        { "key": "D", "label": "事務所" }
+      ],
+      "answer": "A",
+      "translation_id": "Mulai siang masuk ke line 3. Siang bekerja di mana?",
+      "explanation_id": "3番ライン berarti line nomor 3.",
+      "image": { "required": false }
+    },
+    {
+      "id": "ssw-mfg-128",
+      "number": 128,
+      "type": "multiple_choice",
+      "question_jp": "「この作業は、ゆっくりていねいにしてください。」どうしますか。",
+      "furigana": "「この さぎょうは、ゆっくり ていねいに して ください。」どう しますか。",
+      "options": [
+        { "key": "A", "label": "ゆっくりていねいにする" },
+        { "key": "B", "label": "ほかの人に頼む" },
+        { "key": "C", "label": "しない" },
+        { "key": "D", "label": "急いでする" }
+      ],
+      "answer": "A",
+      "translation_id": "Kerjakan ini pelan-pelan dan teliti. Bagaimana?",
+      "explanation_id": "ゆっくりていねいにする berarti mengerjakan pelan-pelan dan teliti/rapi.",
+      "image": { "required": false }
+    },
+    {
+      "id": "ssw-mfg-129",
+      "number": 129,
+      "type": "multiple_choice",
+      "question_jp": "同僚がけがをしました。最初に何をしますか。",
+      "furigana": "どうりょうが けがを しました。さいしょに なにを しますか。",
+      "options": [
+        { "key": "A", "label": "写真をとる" },
+        { "key": "B", "label": "そのまま作業を続ける" },
+        { "key": "C", "label": "上司や周りの人を呼ぶ" },
+        { "key": "D", "label": "家に帰る" }
+      ],
+      "answer": "C",
+      "translation_id": "Rekan kerja terluka. Apa yang pertama dilakukan?",
+      "explanation_id": "Segera panggil atasan dan orang sekitar (上司や周りの人を呼ぶ) untuk penanganan darurat.",
+      "image": { "required": false }
+    },
+    {
+      "id": "ssw-mfg-130",
+      "number": 130,
+      "type": "multiple_choice",
+      "question_jp": "「わからないことがあったら、いつでも聞いてください。」どういう意味ですか。",
+      "furigana": "「わからない ことが あったら、いつでも きいて ください。」どういう いみですか。",
+      "options": [
+        { "key": "A", "label": "Kalau ada yang tidak dimengerti, tanya kapan saja." },
+        { "key": "B", "label": "Jangan bertanya." },
+        { "key": "C", "label": "Hanya boleh bertanya pagi hari." },
+        { "key": "D", "label": "Tanya ke teman saja." }
+      ],
+      "answer": "A",
+      "translation_id": "Arti kalimat itu?",
+      "explanation_id": "いつでも = kapan saja, 聞いてください = silakan tanya.",
+      "image": { "required": false }
     }
-  },
-  {
-    "id": "mfg-bab9-02",
-    "number": 2,
-    "type": "multiple_choice",
-    "question_jp": "「不良品（ふりょうひん）」の意味はどれですか。",
-    "furigana": "「ふりょうひん」の いみは どれですか。",
-    "options": [
-      "基準を満たした良品",
-      "基準を満たしていない欠陥のある製品",
-      "これから作る材料",
-      "試作品"
-    ],
-    "answer": 1,
-    "translation_id": "Apa arti dari \"Furyouhin\" (不良品)?",
-    "explanation_id": "Furyouhin adalah produk cacat / NG (Not Good) yang tidak memenuhi standar mutu.",
-    "image": {
-      "required": false
-    }
-  },
-  {
-    "id": "mfg-bab9-03",
-    "number": 3,
-    "type": "multiple_choice",
-    "question_jp": "「納期（のうき）」の意味はどれですか。",
-    "furigana": "「のうき」の いみは どれですか。",
-    "options": [
-      "製品をお客さまに届ける期限の日",
-      "工場の創業記念日",
-      "機械を修理する日",
-      "給料日"
-    ],
-    "answer": 0,
-    "translation_id": "Apa arti dari \"Nouki\" (納期)?",
-    "explanation_id": "Nouki adalah batas waktu penyerahan / pengiriman produk kepada pelanggan.",
-    "image": {
-      "required": false
-    }
-  },
-  {
-    "id": "mfg-bab9-04",
-    "number": 4,
-    "type": "multiple_choice",
-    "question_jp": "上司から「この部品を検品してください」と言われました。何をしますか。",
-    "furigana": "じょうしから「この ぶひんを けんぴんしてください」と いわれました。なにを しますか。",
-    "options": [
-      "部品を捨てる",
-      "部品の数量や品質に問題がないか検査する",
-      "部品を塗装する",
-      "部品を倉庫の奥に隠す"
-    ],
-    "answer": 1,
-    "translation_id": "Atasan berkata \"Kono buhin o kenpin shite kudasai\". Apa yang Anda lakukan?",
-    "explanation_id": "検品 (Kenpin) berarti memeriksa kesesuaian jumlah, jenis, dan kondisi/kualitas barang.",
-    "image": {
-      "required": false
-    }
-  },
-  {
-    "id": "mfg-bab9-05",
-    "number": 5,
-    "type": "multiple_choice",
-    "question_jp": "「作業手順書（さぎょうてじゅんしょ）」とは何ですか。",
-    "furigana": "「さぎょうてじゅんしょ」とは なんですか。",
-    "options": [
-      "作業の正しいやり方や順番が書かれた説明書",
-      "工場の案内地図",
-      "社員の出席簿",
-      "食堂のメニュー表"
-    ],
-    "answer": 0,
-    "translation_id": "Apa yang dimaksud dengan \"Sagyou Tejunsho\" (作業手順書)?",
-    "explanation_id": "Sagyou Tejunsho adalah dokumen SOP (Standard Operating Procedure) yang berisi urutan dan cara kerja yang benar.",
-    "image": {
-      "required": false
-    }
-  },
-  {
-    "id": "mfg-bab9-06",
-    "number": 6,
-    "type": "multiple_choice",
-    "question_jp": "「整理・整頓（せいり・せいとん）」のうち、「整理」の意味はどれですか。",
-    "furigana": "「せいり・せいとん」のうち、「せいり」の いみは どれですか。",
-    "options": [
-      "要るものと要らないものを分け、要らないものを処分すること",
-      "床を水で洗うこと",
-      "挨拶をすること",
-      "機械に油をさすこと"
-    ],
-    "answer": 0,
-    "translation_id": "Dari \"Seiri - Seiton\", apa arti dari \"Seiri\" (整理)?",
-    "explanation_id": "Seiri berarti memilah barang yang perlu dan tidak perlu, lalu membuang/menyingkirkan yang tidak perlu.",
-    "image": {
-      "required": false
-    }
-  },
-  {
-    "id": "mfg-bab9-07",
-    "number": 7,
-    "type": "multiple_choice",
-    "question_jp": "「巻き込まれ注意（まきこまれちゅうい）」の標識がある場所で気をつけることは何ですか。",
-    "furigana": "「まきこまれちゅうい」の ひょうしきが ある ばしょで きをつけることは なんですか。",
-    "options": [
-      "火傷に気をつける",
-      "回転部やローラーなどに手や服が挟まれないように気をつける",
-      "足元の段差に気をつける",
-      "感電に気をつける"
-    ],
-    "answer": 1,
-    "translation_id": "Apa yang harus diwaspadai di tempat bertanda \"Makikomare Chuui\" (巻き込まれ注意)?",
-    "explanation_id": "巻き込まれ berarti terlilit/tertarik masuk ke bagian mesin yang berputar seperti roller, gear, atau belt.",
-    "image": {
-      "required": false
-    }
-  },
-  {
-    "id": "mfg-bab9-08",
-    "number": 8,
-    "type": "multiple_choice",
-    "question_jp": "「感電注意（かんでんちゅうい）」の意味はどれですか。",
-    "furigana": "「かんでんちゅうい」の いみは どれですか。",
-    "options": [
-      "酸欠に注意",
-      "電気によるショック（感電）に注意",
-      "高所からの落下に注意",
-      "騒音に注意"
-    ],
-    "answer": 1,
-    "translation_id": "Apa arti dari \"Kanden Chuui\" (感電注意)?",
-    "explanation_id": "Kanden (感電) berarti tersengat listrik / kesetrum.",
-    "image": {
-      "required": false
-    }
-  },
-  {
-    "id": "mfg-bab9-09",
-    "number": 9,
-    "type": "multiple_choice",
-    "question_jp": "「保護具（ほごぐ）」の例として正しい組み合わせはどれですか。",
-    "furigana": "「ほごぐ」の れいとして ただしい くみあわせは どれですか。",
-    "options": [
-      "鉛筆・消しゴム・ノート",
-      "保護帽（ヘルメット）・保護メガネ・安全靴",
-      "箸・スプーン・フォーク",
-      "携帯電話・財布・鍵"
-    ],
-    "answer": 1,
-    "translation_id": "Manakah kombinasi yang tepat sebagai contoh \"Hogogu\" (保護具 / APD)?",
-    "explanation_id": "Hogogu adalah alat pelindung diri seperti helm (保護帽), kacamata pelindung (保護メガネ), dan sepatu safety (安全靴).",
-    "image": {
-      "required": false
-    }
-  },
-  {
-    "id": "mfg-bab9-10",
-    "number": 10,
-    "type": "multiple_choice",
-    "question_jp": "「在庫（ざいこ）」の意味はどれですか。",
-    "furigana": "「ざいこ」の いみは どれですか。",
-    "options": [
-      "倉庫などに保管されている材料や製品の数",
-      "壊れた機械のこと",
-      "工場の電気代",
-      "社員の人数"
-    ],
-    "answer": 0,
-    "translation_id": "Apa arti dari \"Zaiko\" (在庫)?",
-    "explanation_id": "Zaiko berarti stok/persediaan bahan baku, barang setengah jadi, maupun produk jadi di gudang.",
-    "image": {
-      "required": false
-    }
-  },
-  {
-    "id": "mfg-bab9-11",
-    "number": 11,
-    "type": "multiple_choice",
-    "question_jp": "「火気厳禁（かきげんきん）」が貼ってある場所では何をしてはいけませんか。",
-    "furigana": "「かきげんきん」が はってある ばしょでは なにを してはいけませんか。",
-    "options": [
-      "水を飲むこと",
-      "タバコを吸ったり、火や火花を出したりすること",
-      "大きな声で話すこと",
-      "台車を押すこと"
-    ],
-    "answer": 1,
-    "translation_id": "Di tempat yang tertempel tanda \"Kaki Genkin\" (火気厳禁), apa yang dilarang dilakukan?",
-    "explanation_id": "火気厳禁 berarti dilarang keras menggunakan api atau sumber percikan api (sering di area bahan mudah terbakar/pelarut).",
-    "image": {
-      "required": false
-    }
-  },
-  {
-    "id": "mfg-bab9-12",
-    "number": 12,
-    "type": "multiple_choice",
-    "question_jp": "「増し締め（ましじめ）」とはどのような作業ですか。",
-    "furigana": "「ましじめ」とは どのような さぎょうですか。",
-    "options": [
-      "緩んでいないか確認し、ボルトなどをもう一度締め直すこと",
-      "部品を壊すこと",
-      "製品を箱に詰めること",
-      "機械を分解すること"
-    ],
-    "answer": 0,
-    "translation_id": "Pekerjaan seperti apakah \"Mashijime\" (増し締め) itu?",
-    "explanation_id": "Mashijime adalah memeriksa dan mengencangkan kembali baut atau mur yang mungkin mengendur akibat getaran mesin.",
-    "image": {
-      "required": false
-    }
-  },
-  {
-    "id": "mfg-bab9-13",
-    "number": 13,
-    "type": "multiple_choice",
-    "question_jp": "「異音（いおん）」がしたと言われた場合、どのような音ですか。",
-    "furigana": "「いおん」が したと いわれた ばあい、どのような おとですか。",
-    "options": [
-      "とてもきれいな音楽",
-      "いつもと違う異常な音",
-      "とても静かな音",
-      "昼休みのチャイム"
-    ],
-    "answer": 1,
-    "translation_id": "Jika dikatakan terdengar \"Ion\" (異音), suara seperti apakah itu?",
-    "explanation_id": "Ion (異音) adalah suara tidak wajar / suara aneh yang menandakan keabnormalan atau kerusakan mesin.",
-    "image": {
-      "required": false
-    }
-  },
-  {
-    "id": "mfg-bab9-14",
-    "number": 14,
-    "type": "multiple_choice",
-    "question_jp": "「出荷（しゅっか）」の意味はどれですか。",
-    "furigana": "「しゅっか」の いみは どれですか。",
-    "options": [
-      "材料を工場に受け入れること",
-      "完成した製品を工場から取引先へ送り出すこと",
-      "機械を掃除すること",
-      "会議を始めること"
-    ],
-    "answer": 1,
-    "translation_id": "Apa arti dari \"Shukka\" (出荷)?",
-    "explanation_id": "Shukka adalah pengiriman produk jadi dari pabrik menuju pelanggan atau gudang distribusi.",
-    "image": {
-      "required": false
-    }
-  },
-  {
-    "id": "mfg-bab9-15",
-    "number": 15,
-    "type": "multiple_choice",
-    "question_jp": "「入荷（にゅうか）」の意味はどれですか。",
-    "furigana": "「にゅうか」の いみは どれですか。",
-    "options": [
-      "材料や部品が工場に届くこと",
-      "製品を捨てること",
-      "工場を見学すること",
-      "残業すること"
-    ],
-    "answer": 0,
-    "translation_id": "Apa arti dari \"Nyuuka\" (入荷)?",
-    "explanation_id": "Nyuuka adalah penerimaan/masuknya bahan baku atau barang kiriman ke dalam pabrik atau gudang.",
-    "image": {
-      "required": false
-    }
-  },
-  {
-    "id": "mfg-bab9-16",
-    "number": 16,
-    "type": "multiple_choice",
-    "question_jp": "「仕分け（しわけ）」の意味として正しいのはどれですか。",
-    "furigana": "「しわけ」の いみとして ただしいのは どれですか。",
-    "options": [
-      "種類やサイズ・行き先ごとに分けること",
-      "全部を1つの袋に混ぜること",
-      "機械を止めること",
-      "休憩をとること"
-    ],
-    "answer": 0,
-    "translation_id": "Apa arti yang benar dari \"Shiwake\" (仕分け)?",
-    "explanation_id": "Shiwake adalah menyortir/memilah barang berdasarkan jenis, ukuran, atau tujuan pengiriman.",
-    "image": {
-      "required": false
-    }
-  },
-  {
-    "id": "mfg-bab9-17",
-    "number": 17,
-    "type": "multiple_choice",
-    "question_jp": "「注意喚起（ちゅういかんき）」の意味はどれですか。",
-    "furigana": "「ちゅういかんき」の いみは どれですか。",
-    "options": [
-      "危険やミスが起きないようにみんなに気をつけるよう呼びかけること",
-      "作業をサボること",
-      "製品を安く売ること",
-      "休日を増やすこと"
-    ],
-    "answer": 0,
-    "translation_id": "Apa arti dari \"Chuui Kanki\" (注意喚起)?",
-    "explanation_id": "Chuui Kanki adalah mengingatkan atau mengimbau agar berhati-hati supaya bahaya atau kesalahan tidak terjadi.",
-    "image": {
-      "required": false
-    }
-  },
-  {
-    "id": "mfg-bab9-18",
-    "number": 18,
-    "type": "multiple_choice",
-    "question_jp": "「段取り（だんどり）」とは何のことですか。",
-    "furigana": "「だんどり」とは なんのことですか。",
-    "options": [
-      "作業を始める前の準備や段取り替え（金型交換など）のこと",
-      "階段を走ること",
-      "昼食を食べること",
-      "帰りの挨拶"
-    ],
-    "answer": 0,
-    "translation_id": "Apa yang dimaksud dengan \"Dandori\" (段取り)?",
-    "explanation_id": "Dandori adalah persiapan sebelum pekerjaan dimulai, termasuk penyiapan bahan, alat, atau pergantian cetakan (段取り替え).",
-    "image": {
-      "required": false
-    }
-  },
-  {
-    "id": "mfg-bab9-19",
-    "number": 19,
-    "type": "multiple_choice",
-    "question_jp": "「改善（かいぜん）」の意味はどれですか。",
-    "furigana": "「かいぜん」の いみは どれですか。",
-    "options": [
-      "悪い点やムダを直して、より良くすること",
-      "ルールを無視すること",
-      "仕事を減らして休むこと",
-      "古い機械をそのまま放置すること"
-    ],
-    "answer": 0,
-    "translation_id": "Apa arti dari \"Kaizen\" (改善)?",
-    "explanation_id": "Kaizen adalah perbaikan terus-menerus untuk menghilangkan pemborosan dan meningkatkan keselamatan, kualitas, serta efisiensi.",
-    "image": {
-      "required": false
-    }
-  },
-  {
-    "id": "mfg-bab9-20",
-    "number": 20,
-    "type": "multiple_choice",
-    "question_jp": "上司に質問や相談をしたいとき、最初に言うべき一言として適切なのはどれですか。",
-    "furigana": "じょうしに しつもんや そうだんを したいとき、さいしょに いうべき ひとこととして てきせつなのは どれですか。",
-    "options": [
-      "「おい、ちょっと来て」",
-      "「すみません、今よろしいでしょうか。〇〇について相談があります」",
-      "「これ、やっといて」",
-      "何も言わずに後ろに立つ"
-    ],
-    "answer": 1,
-    "translation_id": "Saat ingin bertanya atau berkonsultasi ke atasan, kalimat pembuka mana yang tepat?",
-    "explanation_id": "Awali dengan sopan menanyakan kesediaan waktu atasan (\"Sumimasen, ima yoroshii deshou ka...\") lalu sampaikan inti topik.",
-    "image": {
-      "required": false
-    }
-  }
-]
+  ]
+}

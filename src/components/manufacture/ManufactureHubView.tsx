@@ -21,6 +21,8 @@ import {
   MANUFACTURE_CHAPTERS,
   MANUFACTURE_COVER_URL,
   getManufactureCorrectIndex,
+  getManufactureOptionKey,
+  getManufactureOptionLabel,
   getManufactureQuestions,
   isManufactureAnswerCorrect,
   loadManufactureProgress,
@@ -37,6 +39,7 @@ export interface ManufactureHubViewProps {
 }
 
 const OPTION_LETTERS = ['A', 'B', 'C', 'D'];
+void OPTION_LETTERS;
 
 export const ManufactureHubView: React.FC<ManufactureHubViewProps> = ({ onBack }) => {
   const [progressMap, setProgressMap] = useState<Record<number, ManufactureChapterProgress>>(() =>
@@ -438,7 +441,7 @@ export const ManufactureHubView: React.FC<ManufactureHubViewProps> = ({ onBack }
                       Jawaban Anda:
                     </div>
                     <div className="font-jp font-semibold text-rose-900 dark:text-rose-100 mt-0.5">
-                      {userIdx !== undefined ? q.options[userIdx] : 'Tidak dijawab'}
+                      {userIdx !== undefined ? getManufactureOptionLabel(q.options[userIdx]) : 'Tidak dijawab'}
                     </div>
                   </div>
 
@@ -447,7 +450,7 @@ export const ManufactureHubView: React.FC<ManufactureHubViewProps> = ({ onBack }
                       Jawaban Benar:
                     </div>
                     <div className="font-jp font-semibold text-emerald-900 dark:text-emerald-100 mt-0.5">
-                      {q.options[correctIdx]}
+                      {getManufactureOptionLabel(q.options[correctIdx])}
                     </div>
                   </div>
                 </div>
@@ -691,10 +694,10 @@ export const ManufactureHubView: React.FC<ManufactureHubViewProps> = ({ onBack }
                         : 'bg-[#F6F7F9] dark:bg-white/10 border-[#E5E7EB] dark:border-white/15 text-[#64748B] dark:text-zinc-300'
                     }`}
                   >
-                    {currentQuestion.type === 'boolean' ? (idx === 0 ? '○' : '×') : OPTION_LETTERS[idx]}
+                    {getManufactureOptionKey(opt, idx, currentQuestion.type)}
                   </span>
                   <span className="font-jp text-sm sm:text-base font-semibold leading-snug">
-                    {opt}
+                    {getManufactureOptionLabel(opt)}
                   </span>
                 </button>
               );

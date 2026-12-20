@@ -1,6 +1,8 @@
 import type {
+  ManufactureChapterFile,
   ManufactureChapterMeta,
   ManufactureChapterProgress,
+  ManufactureOption,
   ManufactureQuestion,
 } from '../../types/manufacture';
 import bab5 from './bab-5.json';
@@ -119,29 +121,56 @@ export const MANUFACTURE_CHAPTERS: ManufactureChapterMeta[] = [
   },
 ];
 
+function extractQuestions(
+  raw: ManufactureQuestion[] | ManufactureChapterFile,
+): ManufactureQuestion[] {
+  return Array.isArray(raw) ? raw : raw.questions || [];
+}
+
 const QUESTIONS_BY_BAB: Record<number, ManufactureQuestion[]> = {
-  5: bab5 as ManufactureQuestion[],
-  6: bab6 as ManufactureQuestion[],
-  7: bab7 as ManufactureQuestion[],
-  8: bab8 as ManufactureQuestion[],
-  9: bab9 as ManufactureQuestion[],
-  11: bab11 as ManufactureQuestion[],
-  12: bab12 as ManufactureQuestion[],
-  14: bab14 as ManufactureQuestion[],
-  16: bab16 as ManufactureQuestion[],
+  5: extractQuestions(bab5 as ManufactureQuestion[] | ManufactureChapterFile),
+  6: extractQuestions(bab6 as ManufactureQuestion[] | ManufactureChapterFile),
+  7: extractQuestions(bab7 as ManufactureQuestion[] | ManufactureChapterFile),
+  8: extractQuestions(bab8 as ManufactureQuestion[] | ManufactureChapterFile),
+  9: extractQuestions(bab9 as ManufactureQuestion[] | ManufactureChapterFile),
+  11: extractQuestions(bab11 as ManufactureQuestion[] | ManufactureChapterFile),
+  12: extractQuestions(bab12 as ManufactureQuestion[] | ManufactureChapterFile),
+  14: extractQuestions(bab14 as ManufactureQuestion[] | ManufactureChapterFile),
+  16: extractQuestions(bab16 as ManufactureQuestion[] | ManufactureChapterFile),
 };
 
 export function getManufactureQuestions(bab: number): ManufactureQuestion[] {
   return QUESTIONS_BY_BAB[bab] || [];
 }
 
+export function getManufactureOptionLabel(opt: ManufactureOption): string {
+  return typeof opt === 'string' ? opt : opt.label;
+}
+
+export function getManufactureOptionKey(
+  opt: ManufactureOption,
+  idx: number,
+  type: ManufactureQuestion['type'],
+): string {
+  if (typeof opt !== 'string' && opt.key) return opt.key;
+  if (type === 'boolean') return idx === 0 ? '○' : '×';
+  return ['A', 'B', 'C', 'D'][idx] || String(idx + 1);
+}
+
 export function getManufactureCorrectIndex(q: ManufactureQuestion): number {
   if (typeof q.answer === 'number' && Number.isInteger(q.answer)) {
     return q.answer;
   }
-  const idx = q.options.findIndex(
-    (opt) => opt.trim().toLowerCase() === String(q.answer).trim().toLowerCase(),
-  );
+  const ansStr = String(q.answer).trim().toLowerCase();
+  const idx = q.options.findIndex((opt) => {
+    if (typeof opt === 'string') {
+      return opt.trim().toLowerCase() === ansStr;
+    }
+    return (
+      opt.key.trim().toLowerCase() === ansStr ||
+      opt.label.trim().toLowerCase() === ansStr
+    );
+  });
   return idx >= 0 ? idx : 0;
 }
 

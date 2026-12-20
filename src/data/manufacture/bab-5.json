@@ -1,512 +1,458 @@
-[
-  {
-    "id": "mfg-bab5-01",
-    "number": 1,
-    "type": "boolean",
-    "question_jp": "工場では、作業前に必ず安全保護具を正しく着用しなければならない。",
-    "furigana": "こうじょうでは、さぎょうまえに かならず あんぜんほごぐを ただしく ちゃくようしなければならない。",
-    "options": [
-      "正しい (Benar)",
-      "誤り (Salah)"
-    ],
-    "answer": 0,
-    "translation_id": "Di pabrik, sebelum bekerja wajib mengenakan alat pelindung diri (APD) dengan benar.",
-    "explanation_id": "Benar. Memakai APD seperti helm, kacamata pelindung, dan sepatu keselamatan sesuai standar adalah kewajiban dasar sebelum memulai pekerjaan.",
-    "image": {
-      "required": false
+{
+  "chapter": 5,
+  "title": "Soal Teori (学科) 1",
+  "category": "teori",
+  "total_questions": 30,
+  "questions": [
+    {
+      "id": "ssw-mfg-001",
+      "number": 1,
+      "type": "boolean",
+      "question_jp": "ボール盤で作業するときは、けがをしないように軍手をはめる。",
+      "furigana": "ボールばんで さぎょう するときは、けがを しないように ぐんてを はめる。",
+      "options": [
+        { "key": "A", "label": "○ (benar)" },
+        { "key": "B", "label": "× (salah)" }
+      ],
+      "answer": "B",
+      "translation_id": "Saat bekerja dengan mesin bor, pakai sarung tangan kain supaya tidak luka.",
+      "explanation_id": "Di mesin berputar seperti ボール盤 (mesin bor), 軍手 (sarung tangan kain) bisa tergulung bersama tangan. Jangan pakai sarung tangan kain.",
+      "image": { "required": false }
+    },
+    {
+      "id": "ssw-mfg-002",
+      "number": 2,
+      "type": "boolean",
+      "question_jp": "機械を修理するときは、電源を切ってから作業する。",
+      "furigana": "きかいを しゅうり するときは、でんげんを きってから さぎょう する。",
+      "options": [
+        { "key": "A", "label": "○ (benar)" },
+        { "key": "B", "label": "× (salah)" }
+      ],
+      "answer": "A",
+      "translation_id": "Saat memperbaiki mesin, matikan listrik dulu baru bekerja.",
+      "explanation_id": "Saat memperbaiki mesin, matikan 電源 (sumber listrik) dulu dan pasang papan 「点検中」 (sedang dicek) supaya tidak dinyalakan orang lain.",
+      "image": { "required": false }
+    },
+    {
+      "id": "ssw-mfg-003",
+      "number": 3,
+      "type": "boolean",
+      "question_jp": "整理とは、必要なものと不要なものを分けて、不要なものを捨てることである。",
+      "furigana": "せいりとは、ひつようなものと ふようなものを わけて、ふようなものを すてることである。",
+      "options": [
+        { "key": "A", "label": "○ (benar)" },
+        { "key": "B", "label": "× (salah)" }
+      ],
+      "answer": "A",
+      "translation_id": "Seiri adalah memisahkan barang perlu dan tidak perlu, lalu membuang yang tidak perlu.",
+      "explanation_id": "整理 (seiri) = memisahkan barang perlu dan tidak perlu, lalu membuang yang tidak perlu.",
+      "image": { "required": false }
+    },
+    {
+      "id": "ssw-mfg-004",
+      "number": 4,
+      "type": "boolean",
+      "question_jp": "整頓とは、職場をほうきで掃くことである。",
+      "furigana": "せいとんとは、しょくばを ほうきで はくことである。",
+      "options": [
+        { "key": "A", "label": "○ (benar)" },
+        { "key": "B", "label": "× (salah)" }
+      ],
+      "answer": "B",
+      "translation_id": "Seiton adalah menyapu tempat kerja dengan sapu.",
+      "explanation_id": "Menyapu termasuk 清掃 (seisou). 整頓 (seiton) = menata barang supaya mudah diambil dan dikembalikan.",
+      "image": { "required": false }
+    },
+    {
+      "id": "ssw-mfg-005",
+      "number": 5,
+      "type": "boolean",
+      "question_jp": "ヒヤリハットは、けががなかったので報告しなくてもよい。",
+      "furigana": "ヒヤリハットは、けがが なかったので ほうこく しなくてもよい。",
+      "options": [
+        { "key": "A", "label": "○ (benar)" },
+        { "key": "B", "label": "× (salah)" }
+      ],
+      "answer": "B",
+      "translation_id": "Near miss tidak perlu dilaporkan karena tidak ada yang terluka.",
+      "explanation_id": "ヒヤリハット (near miss) justru harus dilaporkan, walau tidak ada yang luka, supaya kecelakaan besar bisa dicegah.",
+      "image": { "required": false }
+    },
+    {
+      "id": "ssw-mfg-006",
+      "number": 6,
+      "type": "boolean",
+      "question_jp": "指差し呼称は、確認のまちがいを減らすために行う。",
+      "furigana": "ゆびさしこしょうは、かくにんの まちがいを へらすために おこなう。",
+      "options": [
+        { "key": "A", "label": "○ (benar)" },
+        { "key": "B", "label": "× (salah)" }
+      ],
+      "answer": "A",
+      "translation_id": "Tunjuk dan sebut dilakukan untuk mengurangi kesalahan saat mengecek.",
+      "explanation_id": "指差し呼称 (tunjuk dan sebut) membuat mata, tangan, dan suara ikut bekerja, sehingga kesalahan saat mengecek berkurang.",
+      "image": { "required": false }
+    },
+    {
+      "id": "ssw-mfg-007",
+      "number": 7,
+      "type": "boolean",
+      "question_jp": "切りくずは、素手で取り除くのが一番早くて安全である。",
+      "furigana": "きりくずは、すでで とりのぞくのが いちばん はやくて あんぜんである。",
+      "options": [
+        { "key": "A", "label": "○ (benar)" },
+        { "key": "B", "label": "× (salah)" }
+      ],
+      "answer": "B",
+      "translation_id": "Serpihan logam paling cepat dan aman diambil dengan tangan kosong.",
+      "explanation_id": "切りくず (serpihan logam) tajam dan panas. Matikan mesin, lalu ambil dengan ブラシ (sikat) atau フック (pengait), jangan dengan tangan kosong.",
+      "image": { "required": false }
+    },
+    {
+      "id": "ssw-mfg-008",
+      "number": 8,
+      "type": "boolean",
+      "question_jp": "非常停止ボタンの場所は、作業を始める前に確認しておく。",
+      "furigana": "ひじょうていしボタンの ばしょは、さぎょうを はじめる まえに かくにん しておく。",
+      "options": [
+        { "key": "A", "label": "○ (benar)" },
+        { "key": "B", "label": "× (salah)" }
+      ],
+      "answer": "A",
+      "translation_id": "Letak tombol berhenti darurat dicek sebelum mulai kerja.",
+      "explanation_id": "Letak 非常停止ボタン (tombol berhenti darurat) dicek sebelum mulai kerja, supaya bisa langsung ditekan saat bahaya.",
+      "image": { "required": false }
+    },
+    {
+      "id": "ssw-mfg-009",
+      "number": 9,
+      "type": "boolean",
+      "question_jp": "フォークリフトは、資格がなくても会社の人に頼まれたら運転してよい。",
+      "furigana": "フォークリフトは、しかくが なくても かいしゃの ひとに たのまれたら うんてん してよい。",
+      "options": [
+        { "key": "A", "label": "○ (benar)" },
+        { "key": "B", "label": "× (salah)" }
+      ],
+      "answer": "B",
+      "translation_id": "Forklift boleh dikendarai tanpa sertifikat kalau diminta orang perusahaan.",
+      "explanation_id": "フォークリフト (forklift) hanya boleh dikendarai orang yang punya 資格 (kualifikasi), walau diminta orang perusahaan.",
+      "image": { "required": false }
+    },
+    {
+      "id": "ssw-mfg-010",
+      "number": 10,
+      "type": "boolean",
+      "question_jp": "クレーンでつっている荷物の下に入ってはいけない。",
+      "furigana": "クレーンで つっている にもつの したに はいってはいけない。",
+      "options": [
+        { "key": "A", "label": "○ (benar)" },
+        { "key": "B", "label": "× (salah)" }
+      ],
+      "answer": "A",
+      "translation_id": "Tidak boleh masuk ke bawah barang yang sedang diangkat crane.",
+      "explanation_id": "Jangan masuk ke bawah つり荷 (barang yang diangkat クレーン), karena bisa jatuh.",
+      "image": { "required": false }
+    },
+    {
+      "id": "ssw-mfg-011",
+      "number": 11,
+      "type": "boolean",
+      "question_jp": "ステンレスは、鉄よりもさびにくい。",
+      "furigana": "ステンレスは、てつよりも さびにくい。",
+      "options": [
+        { "key": "A", "label": "○ (benar)" },
+        { "key": "B", "label": "× (salah)" }
+      ],
+      "answer": "A",
+      "translation_id": "Stainless lebih sulit berkarat daripada besi.",
+      "explanation_id": "ステンレス (stainless) mengandung クロム (kromium) sehingga lebih sulit berkarat dari 鉄 (besi).",
+      "image": { "required": false }
+    },
+    {
+      "id": "ssw-mfg-012",
+      "number": 12,
+      "type": "boolean",
+      "question_jp": "アルミニウムは、鉄より重い金属である。",
+      "furigana": "アルミニウムは、てつより おもい きんぞくである。",
+      "options": [
+        { "key": "A", "label": "○ (benar)" },
+        { "key": "B", "label": "× (salah)" }
+      ],
+      "answer": "B",
+      "translation_id": "Aluminium adalah logam yang lebih berat dari besi.",
+      "explanation_id": "アルミニウム (aluminium) jauh lebih ringan dari besi. Berat jenisnya sekitar 2,7, besi sekitar 7,8.",
+      "image": { "required": false }
+    },
+    {
+      "id": "ssw-mfg-013",
+      "number": 13,
+      "type": "boolean",
+      "question_jp": "銅は電気をよく通すので、電線に使われる。",
+      "furigana": "どうは でんきを よく とおすので、でんせんに つかわれる。",
+      "options": [
+        { "key": "A", "label": "○ (benar)" },
+        { "key": "B", "label": "× (salah)" }
+      ],
+      "answer": "A",
+      "translation_id": "Tembaga menghantarkan listrik dengan baik, jadi dipakai untuk kabel.",
+      "explanation_id": "銅 (tembaga) menghantarkan listrik dengan baik, jadi dipakai untuk 電線 (kabel listrik).",
+      "image": { "required": false }
+    },
+    {
+      "id": "ssw-mfg-014",
+      "number": 14,
+      "type": "boolean",
+      "question_jp": "1mmは、100µmである。",
+      "furigana": "1mmは、100µmである。",
+      "options": [
+        { "key": "A", "label": "○ (benar)" },
+        { "key": "B", "label": "× (salah)" }
+      ],
+      "answer": "B",
+      "translation_id": "1 mm sama dengan 100 µm.",
+      "explanation_id": "1 mm = 1.000 µm (mikrometer), bukan 100 µm.",
+      "image": { "required": false }
+    },
+    {
+      "id": "ssw-mfg-015",
+      "number": 15,
+      "type": "boolean",
+      "question_jp": "ノギスでは、外側の寸法だけでなく、内側や深さも測ることができる。",
+      "furigana": "ノギスでは、そとがわの すんぽうだけでなく、うちがわや ふかさも はかることが できる。",
+      "options": [
+        { "key": "A", "label": "○ (benar)" },
+        { "key": "B", "label": "× (salah)" }
+      ],
+      "answer": "A",
+      "translation_id": "Dengan jangka sorong bisa mengukur bukan hanya ukuran luar, tapi juga dalam dan kedalaman.",
+      "explanation_id": "ノギス (jangka sorong) bisa mengukur 外側 (ukuran luar), 内側 (ukuran dalam), dan 深さ (kedalaman).",
+      "image": { "required": false }
+    },
+    {
+      "id": "ssw-mfg-016",
+      "number": 16,
+      "type": "boolean",
+      "question_jp": "マイクロメータは、ノギスより細かく測ることができる。",
+      "furigana": "マイクロメータは、ノギスより こまかく はかることが できる。",
+      "options": [
+        { "key": "A", "label": "○ (benar)" },
+        { "key": "B", "label": "× (salah)" }
+      ],
+      "answer": "A",
+      "translation_id": "Mikrometer bisa mengukur lebih teliti dari jangka sorong.",
+      "explanation_id": "マイクロメータ (mikrometer) umumnya teliti sampai 0,01 mm, sedangkan ノギス sampai 0,05 mm.",
+      "image": { "required": false }
+    },
+    {
+      "id": "ssw-mfg-017",
+      "number": 17,
+      "type": "boolean",
+      "question_jp": "測定する前に、測定器と品物をきれいにふく。",
+      "furigana": "そくてい するまえに、そくていきと しなものを きれいに ふく。",
+      "options": [
+        { "key": "A", "label": "○ (benar)" },
+        { "key": "B", "label": "× (salah)" }
+      ],
+      "answer": "A",
+      "translation_id": "Sebelum mengukur, lap alat ukur dan barangnya sampai bersih.",
+      "explanation_id": "Sebelum mengukur, lap 測定器 (alat ukur) dan barangnya. Debu dan minyak membuat hasil ukur salah.",
+      "image": { "required": false }
+    },
+    {
+      "id": "ssw-mfg-018",
+      "number": 18,
+      "type": "boolean",
+      "question_jp": "図面の「φ20」は、半径が20mmという意味である。",
+      "furigana": "ずめんの「φ20」は、はんけいが 20mmという いみである。",
+      "options": [
+        { "key": "A", "label": "○ (benar)" },
+        { "key": "B", "label": "× (salah)" }
+      ],
+      "answer": "B",
+      "translation_id": "「φ20」 di gambar berarti radius 20 mm.",
+      "explanation_id": "φ = diameter (直径). Radius (半径) ditulis dengan R, misalnya R20.",
+      "image": { "required": false }
+    },
+    {
+      "id": "ssw-mfg-019",
+      "number": 19,
+      "type": "boolean",
+      "question_jp": "旋盤は、品物を回転させて削る機械である。",
+      "furigana": "せんばんは、しなものを かいてん させて けずる きかいである。",
+      "options": [
+        { "key": "A", "label": "○ (benar)" },
+        { "key": "B", "label": "× (salah)" }
+      ],
+      "answer": "A",
+      "translation_id": "Mesin bubut adalah mesin yang memotong dengan memutar benda kerja.",
+      "explanation_id": "旋盤 (mesin bubut) memotong dengan memutar benda kerja, sedangkan pisaunya diam.",
+      "image": { "required": false }
+    },
+    {
+      "id": "ssw-mfg-020",
+      "number": 20,
+      "type": "boolean",
+      "question_jp": "ボール盤で穴をあけるときは、品物を手でしっかり押さえる。",
+      "furigana": "ボールばんで あなを あけるときは、しなものを てで しっかり おさえる。",
+      "options": [
+        { "key": "A", "label": "○ (benar)" },
+        { "key": "B", "label": "× (salah)" }
+      ],
+      "answer": "B",
+      "translation_id": "Saat melubangi dengan mesin bor, tahan benda kerja dengan tangan kuat-kuat.",
+      "explanation_id": "Benda kerja dijepit dengan 万力 (ragum), bukan ditahan tangan. Benda yang ikut berputar bisa melukai tangan.",
+      "image": { "required": false }
+    },
+    {
+      "id": "ssw-mfg-021",
+      "number": 21,
+      "type": "boolean",
+      "question_jp": "溶接の光を直接見ると、目をいためることがある。",
+      "furigana": "ようせつの ひかりを ちょくせつ みると、めを いためることが ある。",
+      "options": [
+        { "key": "A", "label": "○ (benar)" },
+        { "key": "B", "label": "× (salah)" }
+      ],
+      "answer": "A",
+      "translation_id": "Melihat langsung cahaya las bisa merusak mata.",
+      "explanation_id": "Cahaya 溶接 (las) mengandung sinar ultraviolet yang bisa merusak mata. Pakai 遮光面 (topeng las).",
+      "image": { "required": false }
+    },
+    {
+      "id": "ssw-mfg-022",
+      "number": 22,
+      "type": "boolean",
+      "question_jp": "グラインダーを使うときは、保護めがねをかける。",
+      "furigana": "グラインダーを つかうときは、ほごめがねを かける。",
+      "options": [
+        { "key": "A", "label": "○ (benar)" },
+        { "key": "B", "label": "× (salah)" }
+      ],
+      "answer": "A",
+      "translation_id": "Saat memakai gerinda, pakai kacamata pelindung.",
+      "explanation_id": "Saat memakai グラインダー (gerinda), pakai 保護めがね (kacamata pelindung), karena serpihan bisa terlempar ke mata.",
+      "image": { "required": false }
+    },
+    {
+      "id": "ssw-mfg-023",
+      "number": 23,
+      "type": "boolean",
+      "question_jp": "ぬれた手で電気のスイッチをさわってもよい。",
+      "furigana": "ぬれた てで でんきの スイッチを さわってもよい。",
+      "options": [
+        { "key": "A", "label": "○ (benar)" },
+        { "key": "B", "label": "× (salah)" }
+      ],
+      "answer": "B",
+      "translation_id": "Boleh menyentuh saklar listrik dengan tangan basah.",
+      "explanation_id": "Tangan basah membuat mudah 感電 (tersengat listrik). Keringkan tangan dulu sebelum menyentuh saklar.",
+      "image": { "required": false }
+    },
+    {
+      "id": "ssw-mfg-024",
+      "number": 24,
+      "type": "boolean",
+      "question_jp": "静電気は、電子部品をこわすことがある。",
+      "furigana": "せいでんきは、でんしぶひんを こわすことが ある。",
+      "options": [
+        { "key": "A", "label": "○ (benar)" },
+        { "key": "B", "label": "× (salah)" }
+      ],
+      "answer": "A",
+      "translation_id": "Listrik statis bisa merusak komponen elektronik.",
+      "explanation_id": "静電気 (listrik statis) bisa merusak 電子部品 (komponen elektronik). Pakai リストストラップ (gelang antistatis).",
+      "image": { "required": false }
+    },
+    {
+      "id": "ssw-mfg-025",
+      "number": 25,
+      "type": "boolean",
+      "question_jp": "不良品を見つけたら、良品の中に戻しておく。",
+      "furigana": "ふりょうひんを みつけたら、りょうひんの なかに もどしておく。",
+      "options": [
+        { "key": "A", "label": "○ (benar)" },
+        { "key": "B", "label": "× (salah)" }
+      ],
+      "answer": "B",
+      "translation_id": "Kalau menemukan produk cacat, kembalikan ke tumpukan produk bagus.",
+      "explanation_id": "不良品 (produk cacat) dipisahkan, diberi tanda, dan dilaporkan. Kalau dicampur dengan 良品 (produk bagus), bisa sampai ke pelanggan.",
+      "image": { "required": false }
+    },
+    {
+      "id": "ssw-mfg-026",
+      "number": 26,
+      "type": "boolean",
+      "question_jp": "先入れ先出しとは、先に入った材料から先に使うことである。",
+      "furigana": "さきいれさきだしとは、さきに はいった ざいりょうから さきに つかうことである。",
+      "options": [
+        { "key": "A", "label": "○ (benar)" },
+        { "key": "B", "label": "× (salah)" }
+      ],
+      "answer": "A",
+      "translation_id": "Masuk duluan keluar duluan berarti bahan yang masuk duluan dipakai duluan.",
+      "explanation_id": "先入れ先出し (FIFO) = bahan yang masuk duluan dipakai duluan, supaya bahan lama tidak rusak atau kedaluwarsa.",
+      "image": { "required": false }
+    },
+    {
+      "id": "ssw-mfg-027",
+      "number": 27,
+      "type": "boolean",
+      "question_jp": "作業手順書と違うやり方のほうが早ければ、自分の判断で変えてよい。",
+      "furigana": "さぎょうてじゅんしょと ちがう やりかたのほうが はやければ、じぶんの はんだんで かえてよい。",
+      "options": [
+        { "key": "A", "label": "○ (benar)" },
+        { "key": "B", "label": "× (salah)" }
+      ],
+      "answer": "B",
+      "translation_id": "Kalau cara lain lebih cepat dari SOP, boleh diganti sendiri.",
+      "explanation_id": "Ikuti 作業手順書 (SOP). Kalau punya cara lebih baik, ajukan lewat atasan sebagai 改善 (perbaikan), jangan diubah sendiri.",
+      "image": { "required": false }
+    },
+    {
+      "id": "ssw-mfg-028",
+      "number": 28,
+      "type": "boolean",
+      "question_jp": "有機溶剤を使う場所では、換気をよくする。",
+      "furigana": "ゆうきようざいを つかう ばしょでは、かんきを よくする。",
+      "options": [
+        { "key": "A", "label": "○ (benar)" },
+        { "key": "B", "label": "× (salah)" }
+      ],
+      "answer": "A",
+      "translation_id": "Di tempat memakai pelarut organik, ventilasi harus bagus.",
+      "explanation_id": "Uap 有機溶剤 (pelarut organik) beracun dan mudah terbakar, jadi 換気 (ventilasi) harus bagus.",
+      "image": { "required": false }
+    },
+    {
+      "id": "ssw-mfg-029",
+      "number": 29,
+      "type": "boolean",
+      "question_jp": "安全色の緑は、「禁止」を表す。",
+      "furigana": "あんぜんしょくの みどりは、「きんし」を あらわす。",
+      "options": [
+        { "key": "A", "label": "○ (benar)" },
+        { "key": "B", "label": "× (salah)" }
+      ],
+      "answer": "B",
+      "translation_id": "Warna keselamatan hijau berarti 'dilarang'.",
+      "explanation_id": "Hijau = aman / evakuasi. Merah = 禁止 (dilarang) atau alat pemadam. Kuning = hati-hati.",
+      "image": { "required": false }
+    },
+    {
+      "id": "ssw-mfg-030",
+      "number": 30,
+      "type": "boolean",
+      "question_jp": "機械の調子がおかしいときは、すぐに上司に報告する。",
+      "furigana": "きかいの ちょうしが おかしいときは、すぐに じょうしに ほうこく する。",
+      "options": [
+        { "key": "A", "label": "○ (benar)" },
+        { "key": "B", "label": "× (salah)" }
+      ],
+      "answer": "A",
+      "translation_id": "Kalau mesin terasa aneh, segera lapor atasan.",
+      "explanation_id": "Kalau mesin terasa aneh, segera lapor atasan. Ini bagian dari 報連相 (lapor, kabari, konsultasi).",
+      "image": { "required": false }
     }
-  },
-  {
-    "id": "mfg-bab5-02",
-    "number": 2,
-    "type": "boolean",
-    "question_jp": "回転している機械の清掃は、機械を動かしたまま手で行ってもよい。",
-    "furigana": "かいてんしている きかいの せいそうは、きかいを うごかしたまま てで おこなってもよい。",
-    "options": [
-      "正しい (Benar)",
-      "誤り (Salah)"
-    ],
-    "answer": 1,
-    "translation_id": "Membersihkan mesin yang sedang berputar boleh dilakukan dengan tangan selagi mesin masih menyala.",
-    "explanation_id": "Salah. Membersihkan atau menyentuh bagian mesin yang berputar saat menyala sangat berbahaya (risiko terlilit/terjepit). Mesin wajib dimatikan dan dipastikan berhenti total.",
-    "image": {
-      "required": false
-    }
-  },
-  {
-    "id": "mfg-bab5-03",
-    "number": 3,
-    "type": "boolean",
-    "question_jp": "5Sの「整理」とは、必要なものと不要なものを分け、不要なものを捨てることである。",
-    "furigana": "5Sの「せいり」とは、ひつようなものと ふようなものを わけ、ふようなものを すてることである。",
-    "options": [
-      "正しい (Benar)",
-      "誤り (Salah)"
-    ],
-    "answer": 0,
-    "translation_id": "Dalam 5S, \"Seiri\" (Ringkas) berarti memisahkan barang yang diperlukan dan tidak diperlukan, lalu membuang yang tidak diperlukan.",
-    "explanation_id": "Benar. Seiri (整理) berfokus pada pemilahan dan pembuangan barang yang tidak dipakai agar area kerja tidak penuh sesak.",
-    "image": {
-      "required": false
-    }
-  },
-  {
-    "id": "mfg-bab5-04",
-    "number": 4,
-    "type": "boolean",
-    "question_jp": "5Sの「整頓」とは、決まった場所に決まったものを置き、すぐに取り出せるようにすることである。",
-    "furigana": "5Sの「せいとん」とは、きまったばしょに きまったものを おき、すぐに とりだせるように することである。",
-    "options": [
-      "正しい (Benar)",
-      "誤り (Salah)"
-    ],
-    "answer": 0,
-    "translation_id": "Dalam 5S, \"Seiton\" (Rapi) berarti meletakkan barang di tempat yang sudah ditentukan agar mudah diambil.",
-    "explanation_id": "Benar. Seiton (整頓) memastikan setiap alat/barang punya tempat tetap, label jelas, dan mudah diambil serta dikembalikan.",
-    "image": {
-      "required": false
-    }
-  },
-  {
-    "id": "mfg-bab5-05",
-    "number": 5,
-    "type": "boolean",
-    "question_jp": "ボール盤や旋盤の作業では、手を守るために軍手を着用して作業するのが安全である。",
-    "furigana": "ボールばんや せんばんの さぎょうでは、てを まもるために ぐんてを ちゃくようして さぎょうするのが あんぜんである。",
-    "options": [
-      "正しい (Benar)",
-      "誤り (Salah)"
-    ],
-    "answer": 1,
-    "translation_id": "Pada pekerjaan mesin bor (drill press) atau bubut, aman mengenakan sarung tangan kain (gunted) untuk melindungi tangan.",
-    "explanation_id": "Salah. Sarung tangan kain mudah tersangkut/terlilit pada mata bor atau chuck yang berputar. Pekerjaan mesin berputar dilarang memakai sarung tangan kain.",
-    "image": {
-      "required": false
-    }
-  },
-  {
-    "id": "mfg-bab5-06",
-    "number": 6,
-    "type": "boolean",
-    "question_jp": "ヒヤリハットとは、事故には至らなかったが、ヒヤッとしたりハッとしたりした出来事のことである。",
-    "furigana": "ヒヤリハットとは、じこには いたらなかったが、ヒヤッとしたり ハッとしたりした できごとの ことである。",
-    "options": [
-      "正しい (Benar)",
-      "誤り (Salah)"
-    ],
-    "answer": 0,
-    "translation_id": "Hiyari Hatto adalah kejadian nyaris celaka yang belum sampai menjadi kecelakaan, tetapi membuat kaget/ngeri.",
-    "explanation_id": "Benar. Melaporkan Hiyari Hatto sangat penting untuk mencegah kecelakaan serius di kemudian hari (Hukum Heinrich 1:29:300).",
-    "image": {
-      "required": false
-    }
-  },
-  {
-    "id": "mfg-bab5-07",
-    "number": 7,
-    "type": "boolean",
-    "question_jp": "作業中に異常音や異臭に気づいたら、自分の判断でそのまま作業を続けてもよい。",
-    "furigana": "さぎょうちゅうに いじょうおんや いしゅうに きづいたら、じぶんの はんだんで そのまま さぎょうを つづけてもよい。",
-    "options": [
-      "正しい (Benar)",
-      "誤り (Salah)"
-    ],
-    "answer": 1,
-    "translation_id": "Jika menyadari suara aneh atau bau aneh saat bekerja, boleh melanjutkan pekerjaan atas penilaian sendiri.",
-    "explanation_id": "Salah. Jika terjadi keabnormalan (異常), segera hentikan mesin/pekerjaan dan lapor ke atasan atau penanggung jawab (報連相).",
-    "image": {
-      "required": false
-    }
-  },
-  {
-    "id": "mfg-bab5-08",
-    "number": 8,
-    "type": "boolean",
-    "question_jp": "安全靴は、重い物が足に落ちたときに足の指を守るために履く。",
-    "furigana": "あんぜんぐつは、おもいものが あしに おちたときに あしの ゆびを まもるために はく。",
-    "options": [
-      "正しい (Benar)",
-      "誤り (Salah)"
-    ],
-    "answer": 0,
-    "translation_id": "Sepatu keselamatan (safety shoes) dipakai untuk melindungi jari kaki saat benda berat jatuh ke kaki.",
-    "explanation_id": "Benar. Safety shoes memiliki pelindung besi/komposit di bagian ujung (toecap) dan sol anti-slip.",
-    "image": {
-      "required": false
-    }
-  },
-  {
-    "id": "mfg-bab5-09",
-    "number": 9,
-    "type": "boolean",
-    "question_jp": "ヘルメット（保護帽）は、あごひもを締めずに被っても効果は同じである。",
-    "furigana": "ヘルメット（ほごぼう）は、あごひもを しめずに かぶっても こうかは おなじである。",
-    "options": [
-      "正しい (Benar)",
-      "誤り (Salah)"
-    ],
-    "answer": 1,
-    "translation_id": "Helm pengaman memiliki efek yang sama meskipun dipakai tanpa mengencangkan tali dagu.",
-    "explanation_id": "Salah. Jika tali dagu tidak dikencangkan, helm akan mudah terlepas saat terjatuh atau terkena benturan.",
-    "image": {
-      "required": false
-    }
-  },
-  {
-    "id": "mfg-bab5-10",
-    "number": 10,
-    "type": "boolean",
-    "question_jp": "通路に製品や台車を置いたままにすると、つまずきや転倒の原因になる。",
-    "furigana": "つうろに せいひんや だいしゃを おいたままにすると、つまずきや てんとうの げんいんになる。",
-    "options": [
-      "正しい (Benar)",
-      "誤り (Salah)"
-    ],
-    "answer": 0,
-    "translation_id": "Membiarkan produk atau troli di jalur jalan dapat menyebabkan tersandung dan terjatuh.",
-    "explanation_id": "Benar. Jalur jalan (通路) harus selalu bebas dari hambatan agar aman saat berjalan maupun evakuasi darurat.",
-    "image": {
-      "required": false
-    }
-  },
-  {
-    "id": "mfg-bab5-11",
-    "number": 11,
-    "type": "boolean",
-    "question_jp": "重い荷物を持ち上げるときは、膝を伸ばしたまま腰だけで持ち上げるのが正しい。",
-    "furigana": "おもいにもつを もちあげるときは、ひざを のばしたまま こしだけで もちあげるのが ただしい。",
-    "options": [
-      "正しい (Benar)",
-      "誤り (Salah)"
-    ],
-    "answer": 1,
-    "translation_id": "Saat mengangkat barang berat, cara yang benar adalah meluruskan lutut dan mengangkat hanya dengan pinggang.",
-    "explanation_id": "Salah. Mengangkat dengan pinggang membungkuk berisiko cedera punggung (腰痛). Cara yang benar adalah menekuk lutut dan mendekatkan beban ke tubuh.",
-    "image": {
-      "required": false
-    }
-  },
-  {
-    "id": "mfg-bab5-12",
-    "number": 12,
-    "type": "boolean",
-    "question_jp": "保護メガネは、切粉や薬品などが目に入るのを防ぐために着用する。",
-    "furigana": "ほごメガネは、きりこや やくひんなどが めに はいるのを ふせぐために ちゃくようする。",
-    "options": [
-      "正しい (Benar)",
-      "誤り (Salah)"
-    ],
-    "answer": 0,
-    "translation_id": "Kacamata pelindung dipakai untuk mencegah serbuk logam atau bahan kimia masuk ke mata.",
-    "explanation_id": "Benar. Kacamata pelindung (保護メガネ) melindungi mata dari percikan geram, debu, maupun cairan kimia.",
-    "image": {
-      "required": false
-    }
-  },
-  {
-    "id": "mfg-bab5-13",
-    "number": 13,
-    "type": "boolean",
-    "question_jp": "作業手順書（マニュアル）は、慣れてきたら見ないで自己流の方法で作業してよい。",
-    "furigana": "さぎょうてじゅんしょ（マニュアル）は、なれてきたら みないで じこりゅうの ほうほうで さぎょうしてよい。",
-    "options": [
-      "正しい (Benar)",
-      "誤り (Salah)"
-    ],
-    "answer": 1,
-    "translation_id": "Jika sudah terbiasa, boleh bekerja dengan cara sendiri tanpa mengikuti SOP (manual prosedur kerja).",
-    "explanation_id": "Salah. Mengabaikan SOP adalah penyebab utama kecelakaan kerja dan cacat produk. Selalu patuhi SOP.",
-    "image": {
-      "required": false
-    }
-  },
-  {
-    "id": "mfg-bab5-14",
-    "number": 14,
-    "type": "boolean",
-    "question_jp": "機械の点検や修理をするときは、電源を切り、他の人が誤って入れないように表示やロックをする。",
-    "furigana": "きかいの てんけんや しゅうりを するときは、でんげんを きり、ほかのひとが あやまって いれないように ひょうじや ロックを する。",
-    "options": [
-      "正しい (Benar)",
-      "誤り (Salah)"
-    ],
-    "answer": 0,
-    "translation_id": "Saat memeriksa atau memperbaiki mesin, matikan daya dan pasang tanda atau kunci (lockout) agar orang lain tidak menyalakannya secara tidak sengaja.",
-    "explanation_id": "Benar. Ini adalah prosedur Lockout/Tagout (LOTO) untuk mencegah mesin menyala mendadak saat sedang diperbaiki.",
-    "image": {
-      "required": false
-    }
-  },
-  {
-    "id": "mfg-bab5-15",
-    "number": 15,
-    "type": "boolean",
-    "question_jp": "油や水が床にこぼれた場合は、後でまとめて拭けばよいのでそのままにしておく。",
-    "furigana": "あぶらや みずが ゆかに こぼれたばあいは、あとで まとめて ふけばよいので そのままにしておく。",
-    "options": [
-      "正しい (Benar)",
-      "誤り (Salah)"
-    ],
-    "answer": 1,
-    "translation_id": "Jika oli atau air tumpah ke lantai, biarkan saja karena bisa dilap nanti sekaligus.",
-    "explanation_id": "Salah. Tumpahan oli/air di lantai langsung menyebabkan risiko terpeleset (転倒). Harus segera dibersihkan saat itu juga.",
-    "image": {
-      "required": false
-    }
-  },
-  {
-    "id": "mfg-bab5-16",
-    "number": 16,
-    "type": "boolean",
-    "question_jp": "「報連相」とは、報告・連絡・相談のことである。",
-    "furigana": "「ほうれんそう」とは、ほうこく・れんらく・そうだんの ことである。",
-    "options": [
-      "正しい (Benar)",
-      "誤り (Salah)"
-    ],
-    "answer": 0,
-    "translation_id": "\"Horenso\" berarti Houkoku (lapor), Renraku (informasi), dan Soudan (konsultasi).",
-    "explanation_id": "Benar. Horenso (報・連・相) adalah prinsip komunikasi wajib di tempat kerja Jepang.",
-    "image": {
-      "required": false
-    }
-  },
-  {
-    "id": "mfg-bab5-17",
-    "number": 17,
-    "type": "boolean",
-    "question_jp": "消火器の使い方は、安全ピンを抜き、ホースを火元に向け、レバーを強く握る。",
-    "furigana": "しょうかきの つかいかたは、あんぜんピンを ぬき、ホースを ひもとに むけ、レバーを つよく にぎる。",
-    "options": [
-      "正しい (Benar)",
-      "誤り (Salah)"
-    ],
-    "answer": 0,
-    "translation_id": "Cara memakai APAR adalah cabut pin pengaman, arahkan selang ke sumber api, dan tekan tuas dengan kuat.",
-    "explanation_id": "Benar. Urutan standar penggunaan APAR di Jepang adalah Pin → Selang/Nozzle → Tuas (ピン・ノズル・レバー).",
-    "image": {
-      "required": false
-    }
-  },
-  {
-    "id": "mfg-bab5-18",
-    "number": 18,
-    "type": "boolean",
-    "question_jp": "油火災のときに、水をかけて消火するのは正しい方法である。",
-    "furigana": "あぶらかさいのときに、みずを かけて しょうかするのは ただしい ほうほうである。",
-    "options": [
-      "正しい (Benar)",
-      "誤り (Salah)"
-    ],
-    "answer": 1,
-    "translation_id": "Saat terjadi kebakaran minyak, menyiramnya dengan air adalah cara pemadaman yang benar.",
-    "explanation_id": "Salah. Menyiram api minyak dengan air justru membuat minyak menyebar dan api membesar. Gunakan APAR khusus (bubuk/CO2/busa).",
-    "image": {
-      "required": false
-    }
-  },
-  {
-    "id": "mfg-bab5-19",
-    "number": 19,
-    "type": "boolean",
-    "question_jp": "指差呼称（指差し確認）は、ミスや事故を減らすために有効な方法である。",
-    "furigana": "しさこしょう（ゆびさしかくにん）は、ミスや じこを へらすために ゆうこうな ほうほうである。",
-    "options": [
-      "正しい (Benar)",
-      "誤り (Salah)"
-    ],
-    "answer": 0,
-    "translation_id": "Shisa Kosho (menunjuk dan mengucapkan konfirmasi) adalah metode efektif untuk mengurangi kesalahan dan kecelakaan.",
-    "explanation_id": "Benar. Menunjuk objek dan mengucapkannya dengan suara jelas meningkatkan fokus otak hingga beberapa kali lipat.",
-    "image": {
-      "required": false
-    }
-  },
-  {
-    "id": "mfg-bab5-20",
-    "number": 20,
-    "type": "boolean",
-    "question_jp": "作業中に体調が悪くなっても、我慢して最後まで作業を続けるべきだ。",
-    "furigana": "さぎょうちゅうに たいちょうが わるくなっても、がまんして さいごまで さぎょうを つづけるべきだ。",
-    "options": [
-      "正しい (Benar)",
-      "誤り (Salah)"
-    ],
-    "answer": 1,
-    "translation_id": "Meskipun kondisi badan memburuk saat bekerja, sebaiknya menahan diri dan terus bekerja sampai selesai.",
-    "explanation_id": "Salah. Bekerja saat tidak enak badan berisiko tinggi menyebabkan kecelakaan. Segera lapor ke atasan dan istirahat.",
-    "image": {
-      "required": false
-    }
-  },
-  {
-    "id": "mfg-bab5-21",
-    "number": 21,
-    "type": "boolean",
-    "question_jp": "5Sの「清潔」とは、整理・整頓・清掃の状態を維持することである。",
-    "furigana": "5Sの「せいけつ」とは、せいり・せいとん・せいそうの じょうたいを いじすることである。",
-    "options": [
-      "正しい (Benar)",
-      "誤り (Salah)"
-    ],
-    "answer": 0,
-    "translation_id": "Dalam 5S, \"Seiketsu\" (Rawat) berarti mempertahankan kondisi Seiri, Seiton, dan Seiso.",
-    "explanation_id": "Benar. Seiketsu (清潔) menjaga agar kebersihan dan keteraturan tetap konsisten setiap hari.",
-    "image": {
-      "required": false
-    }
-  },
-  {
-    "id": "mfg-bab5-22",
-    "number": 22,
-    "type": "boolean",
-    "question_jp": "5Sの「躾」とは、決められたルールを習慣として守ることである。",
-    "furigana": "5Sの「しつけ」とは、きめられた ルールを しゅうかんとして まもることである。",
-    "options": [
-      "正しい (Benar)",
-      "誤り (Salah)"
-    ],
-    "answer": 0,
-    "translation_id": "Dalam 5S, \"Shitsuke\" (Rajin) berarti mematuhi aturan yang sudah ditetapkan sebagai kebiasaan.",
-    "explanation_id": "Benar. Shitsuke (躾) melatih kedisiplinan semua pekerja untuk menaati prosedur secara konsisten.",
-    "image": {
-      "required": false
-    }
-  },
-  {
-    "id": "mfg-bab5-23",
-    "number": 23,
-    "type": "boolean",
-    "question_jp": "脚立に乗るときは、一番上の天板に立って作業しても安全である。",
-    "furigana": "きゃたつに のるときは、いちばんうえの てんばんに たって さぎょうしても あんぜんである。",
-    "options": [
-      "正しい (Benar)",
-      "誤り (Salah)"
-    ],
-    "answer": 1,
-    "translation_id": "Saat menaiki tangga lipat (kyatatsu), aman berdiri di atas pijakan paling atas (tenban).",
-    "explanation_id": "Salah. Berdiri di pelat paling atas tangga lipat sangat tidak stabil dan berisiko jatuh. Dilarang berdiri di puncak tangga.",
-    "image": {
-      "required": false
-    }
-  },
-  {
-    "id": "mfg-bab5-24",
-    "number": 24,
-    "type": "boolean",
-    "question_jp": "非常口や消火設備の前には、物を置いてはいけない。",
-    "furigana": "ひじょうぐちや しょうかせつびの まえには、ものを おいてはいけない。",
-    "options": [
-      "正しい (Benar)",
-      "誤り (Salah)"
-    ],
-    "answer": 0,
-    "translation_id": "Di depan pintu darurat dan peralatan pemadam kebakaran tidak boleh meletakkan barang.",
-    "explanation_id": "Benar. Area di depan pintu darurat dan hidran/APAR harus selalu kosong agar dapat segera diakses saat darurat.",
-    "image": {
-      "required": false
-    }
-  },
-  {
-    "id": "mfg-bab5-25",
-    "number": 25,
-    "type": "boolean",
-    "question_jp": "コンベアの上をまたいで反対側へ渡るのは、近道になるので許可されている。",
-    "furigana": "コンベアの うえを またいで はんたいがわへ わたるのは、ちかみちに なるので きょかされている。",
-    "options": [
-      "正しい (Benar)",
-      "誤り (Salah)"
-    ],
-    "answer": 1,
-    "translation_id": "Melangkahi konveyor untuk menyeberang ke sisi seberang diperbolehkan karena menjadi jalan pintas.",
-    "explanation_id": "Salah. Melangkahi atau memanjat konveyor sangat berbahaya (risiko terseret/terjepit). Selalu gunakan jembatan penyeberangan atau jalur resmi.",
-    "image": {
-      "required": false
-    }
-  },
-  {
-    "id": "mfg-bab5-26",
-    "number": 26,
-    "type": "boolean",
-    "question_jp": "作業服の袖口や裾がめくれていたり、ボタンが外れていたりすると機械に巻き込まれやすい。",
-    "furigana": "さぎょうふくの そでぐちや すそが めくれていたり、ボタンが はずれていたりすると きかいに まきこまれやすい。",
-    "options": [
-      "正しい (Benar)",
-      "誤り (Salah)"
-    ],
-    "answer": 0,
-    "translation_id": "Jika ujung lengan atau ujung baju kerja longgar atau kancingnya lepas, mudah terlilit oleh mesin.",
-    "explanation_id": "Benar. Pakaian kerja harus rapi, kancing/resleting tertutup penuh agar tidak tersangkut bagian mesin yang bergerak.",
-    "image": {
-      "required": false
-    }
-  },
-  {
-    "id": "mfg-bab5-27",
-    "number": 27,
-    "type": "boolean",
-    "question_jp": "圧縮空気（エアブロー）を使って、自分の服や体についたほこりを飛ばすのは安全でよい方法だ。",
-    "furigana": "あっしゅくくうき（エアブロー）を つかって、じぶんの ふくや からだに ついた ほこりを とばすのは あんぜんで よい ほうほうだ。",
-    "options": [
-      "正しい (Benar)",
-      "誤り (Salah)"
-    ],
-    "answer": 1,
-    "translation_id": "Menggunakan udara bertekanan (air blow) untuk meniup debu di baju atau tubuh sendiri adalah cara yang aman dan baik.",
-    "explanation_id": "Salah. Udara bertekanan tinggi dapat menerbangkan serpihan ke mata/kulit atau bahkan menembus pembuluh darah jika mengenai luka.",
-    "image": {
-      "required": false
-    }
-  },
-  {
-    "id": "mfg-bab5-28",
-    "number": 28,
-    "type": "boolean",
-    "question_jp": "危険予知訓練（KYT）は、作業に潜む危険を事前に話し合って対策を立てる活動である。",
-    "furigana": "きけんよちくんれん（KYT）は、さぎょうに ひそむ きけんを じぜんに はなしあって たいさくを たてる かつどうである。",
-    "options": [
-      "正しい (Benar)",
-      "誤り (Salah)"
-    ],
-    "answer": 0,
-    "translation_id": "Pelatihan Prediksi Bahaya (KYT) adalah kegiatan mendiskusikan potensi bahaya sebelum bekerja dan menetapkan pencegahannya.",
-    "explanation_id": "Benar. KYT (Kiken Yochi Training) melatih kepekaan pekerja terhadap bahaya sebelum memulai pekerjaan.",
-    "image": {
-      "required": false
-    }
-  },
-  {
-    "id": "mfg-bab5-29",
-    "number": 29,
-    "type": "boolean",
-    "question_jp": "騒音の大きい作業場では、耳栓などの防音保護具を使用する必要がある。",
-    "furigana": "そうおんの おおきい さぎょうじょうでは、みみせんなどの ぼうおんほごぐを しようする ひつようが ある。",
-    "options": [
-      "正しい (Benar)",
-      "誤り (Salah)"
-    ],
-    "answer": 0,
-    "translation_id": "Di tempat kerja dengan kebisingan tinggi, perlu menggunakan pelindung telinga seperti earplug.",
-    "explanation_id": "Benar. Paparan suara bising terus-menerus dapat merusak pendengaran permanen sehingga wajib memakai earplug/earmuff.",
-    "image": {
-      "required": false
-    }
-  },
-  {
-    "id": "mfg-bab5-30",
-    "number": 30,
-    "type": "boolean",
-    "question_jp": "退社するときは、使っていた工具や機械をそのまま放置して帰ってもよい。",
-    "furigana": "たいしゃするときは、つかっていた こうぐや きかいを そのまま ほうちして かえってもよい。",
-    "options": [
-      "正しい (Benar)",
-      "誤り (Salah)"
-    ],
-    "answer": 1,
-    "translation_id": "Saat pulang kerja, boleh membiarkan perkakas dan mesin yang dipakai begitu saja tanpa dirapikan.",
-    "explanation_id": "Salah. Setelah selesai bekerja, wajib membersihkan, mematikan daya sesuai prosedur, dan mengembalikan alat ke tempat semula (後片付け).",
-    "image": {
-      "required": false
-    }
-  }
-]
+  ]
+}
