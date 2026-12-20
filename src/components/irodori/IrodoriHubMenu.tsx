@@ -37,6 +37,7 @@ import {
 } from '../../types/curriculum';
 import { PdfOriginalViewer } from '../PdfOriginalViewer';
 import { IrodoriA1Menu } from './IrodoriA1Menu';
+import { IrodoriRenshuuCbtView } from './IrodoriRenshuuCbtView';
 
 export interface IrodoriHubMenuProps {
   onBack: () => void;
@@ -359,6 +360,26 @@ export const IrodoriHubMenu: React.FC<IrodoriHubMenuProps> = ({
           onBack={() => {
             stopAudio();
             setSelectedCategory(null);
+          }}
+        />
+      );
+    }
+
+    // RENSHUU for A1 uses full CBT practice selector & runner synced with official answer keys
+    if (selectedLevel === 'A1' && selectedCategory === 'renshuu') {
+      return (
+        <IrodoriRenshuuCbtView
+          onBack={() => {
+            stopAudio();
+            setSelectedCategory(null);
+          }}
+          onChapterCompleted={(ch) => {
+            setCompletedIds(
+              toggleCurriculumItemCompleted(
+                `irodori-a1-renshuu-ch-${String(ch).padStart(2, '0')}`,
+                true,
+              ),
+            );
           }}
         />
       );
