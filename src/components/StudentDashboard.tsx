@@ -14,6 +14,7 @@ import {
   Download,
   Edit3,
   Eye,
+  Factory,
   FileUp,
   Flame,
   GraduationCap,
@@ -55,6 +56,7 @@ import { AdminStepPreview } from './AdminStepPreview';
 import { CurriculumImportPanel } from './CurriculumImportPanel';
 import { HostClassControlPanel } from './HostClassControlPanel';
 import { IrodoriHubMenu } from './irodori/IrodoriHubMenu';
+import { ManufactureHubView } from './manufacture/ManufactureHubView';
 import { PracticeHubView } from './PracticeHubView';
 import { RangkumanBunpou } from './RangkumanBunpou';
 import { StudentInsightsPanel } from './StudentInsightsPanel';
@@ -128,7 +130,7 @@ function BadgeIcon({ icon }: { icon: StudentBadge['icon'] }) {
 }
 
 type DashboardTab = 'beranda' | 'progres' | 'notifikasi' | 'profil';
-type HomeSubView = 'root' | 'irodori' | 'to-junbi' | 'to-materi' | 'to-import' | 'to-steps' | 'to-bunpou';
+type HomeSubView = 'root' | 'irodori' | 'to-junbi' | 'to-materi' | 'to-import' | 'to-steps' | 'to-bunpou' | 'manufacture';
 type StepFilterMode = 'all' | 'open' | 'crucial' | 'passed' | 'locked';
 
 export const StudentDashboard: React.FC<StudentDashboardProps> = ({
@@ -495,7 +497,7 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
             {homeSubView === 'root' && (
               <section
                 aria-label="Menu Utama Beranda"
-                className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5 pt-1"
+                className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5 pt-1"
               >
                 {/* Kontainer 1: いろどり (Locked by default unless approved by Admin) */}
                 <button
@@ -600,7 +602,45 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
                     <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
                   </div>
                 </button>
+
+                {/* Kontainer 3: Manufacture (SSW Manufaktur) */}
+                <button
+                  type="button"
+                  onClick={() => {
+                    setHomeSubView('manufacture');
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                  }}
+                  className="sm:col-span-2 lg:col-span-1 group bento-card-interactive rounded-3xl p-6 sm:p-7 text-left flex flex-col justify-between gap-6 min-h-[210px]"
+                >
+                  <div className="flex items-start justify-between gap-3 w-full">
+                    <div className="w-12 h-12 rounded-2xl bg-[#FFF7ED] dark:bg-orange-500/20 border border-[#FED7AA] dark:border-orange-400/35 text-[#EA580C] dark:text-orange-300 flex items-center justify-center shrink-0">
+                      <Factory className="w-6 h-6" />
+                    </div>
+                    <span className="px-3 py-1 rounded-full bg-[#FFF7ED] dark:bg-orange-500/15 border border-[#FED7AA] dark:border-orange-400/25 text-[#C2410C] dark:text-orange-200 text-xs font-extrabold font-mono-tabular">
+                      9 Bab · 210 Soal
+                    </span>
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <h2 className="text-2xl sm:text-3xl font-extrabold text-[#1E2238] dark:text-white tracking-tight">
+                      Manufacture
+                    </h2>
+                    <p className="text-sm font-medium text-[#64748B] dark:text-zinc-400">
+                      SSW Manufaktur · 工業製品製造業
+                    </p>
+                  </div>
+
+                  <div className="flex items-center justify-between pt-2 border-t border-[#E5E7EB]/80 dark:border-white/10 text-xs font-bold text-[#EA580C] dark:text-orange-300">
+                    <span>Teori, Praktik &amp; Bergambar</span>
+                    <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+                  </div>
+                </button>
               </section>
+            )}
+
+            {/* Submenu Manufacture: 9 Grid Bab SSW Manufaktur + Kuis */}
+            {homeSubView === 'manufacture' && (
+              <ManufactureHubView onBack={() => setHomeSubView('root')} />
             )}
 
             {/* Submenu いろどり: 3 Level Pastel + Cover Masing-masing */}

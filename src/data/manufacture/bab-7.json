@@ -1,0 +1,477 @@
+[
+  {
+    "id": "mfg-bab7-01",
+    "number": 1,
+    "type": "multiple_choice",
+    "question_jp": "作業を始める前に、まず何を確認すべきですか。",
+    "furigana": "さぎょうを はじめる まえに、まず なにを かくにんすべきですか。",
+    "options": [
+      "天気予報",
+      "作業手順書と機械の始業前点検",
+      "昼ご飯のメニュー",
+      "他の工場の生産数"
+    ],
+    "answer": 1,
+    "translation_id": "Sebelum memulai pekerjaan, apa yang harus diperiksa terlebih dahulu?",
+    "explanation_id": "Sebelum memulai kerja, wajib memeriksa SOP (作業手順書) dan melakukan pengecekan awal mesin (始業前点検) demi keselamatan dan mutu.",
+    "image": {
+      "required": false
+    }
+  },
+  {
+    "id": "mfg-bab7-02",
+    "number": 2,
+    "type": "multiple_choice",
+    "question_jp": "旋盤作業で、最も着用してはいけないものはどれですか。",
+    "furigana": "せんばんさぎょうで、もっとも ちゃくようしてはいけないものは どれですか。",
+    "options": [
+      "保護メガネ",
+      "安全靴",
+      "軍手（布製の手袋）",
+      "作業帽"
+    ],
+    "answer": 2,
+    "translation_id": "Dalam pekerjaan mesin bubut, manakah yang paling dilarang untuk dipakai?",
+    "explanation_id": "Sarung tangan kain (軍手) dilarang keras pada mesin berputar seperti bubut dan bor karena mudah terlilit ke dalam poros berputar.",
+    "image": {
+      "required": false
+    }
+  },
+  {
+    "id": "mfg-bab7-03",
+    "number": 3,
+    "type": "multiple_choice",
+    "question_jp": "ノギスの「デプスバー」は、どこを測るために使いますか。",
+    "furigana": "ノギスの「デプスバー」は、どこを はかるために つかいますか。",
+    "options": [
+      "外径",
+      "内径",
+      "深さ",
+      "重さ"
+    ],
+    "answer": 2,
+    "translation_id": "Bagian \"depth bar\" pada jangka sorong digunakan untuk mengukur apa?",
+    "explanation_id": "Depth bar (batang pengukur kedalaman) di ujung jangka sorong digunakan untuk mengukur kedalaman lubang atau celah (深さ).",
+    "image": {
+      "required": false
+    }
+  },
+  {
+    "id": "mfg-bab7-04",
+    "number": 4,
+    "type": "multiple_choice",
+    "question_jp": "機械から異常な音や煙が出たとき、最初に押すべきボタンはどれですか。",
+    "furigana": "きかいから いじょうな おとや けむりが でたとき、さいしょに おすべき ボタンは どれですか。",
+    "options": [
+      "スタートボタン",
+      "非常停止ボタン（EMG）",
+      "リセットボタン",
+      "照明スイッチ"
+    ],
+    "answer": 1,
+    "translation_id": "Ketika suara aneh atau asap keluar dari mesin, tombol mana yang harus ditekan pertama kali?",
+    "explanation_id": "Tekan tombol Emergency Stop (非常停止ボタン) segera untuk menghentikan mesin seketika dan mencegah bahaya lebih lanjut.",
+    "image": {
+      "required": false
+    }
+  },
+  {
+    "id": "mfg-bab7-05",
+    "number": 5,
+    "type": "multiple_choice",
+    "question_jp": "重い荷物を床から持ち上げるときの正しい姿勢はどれですか。",
+    "furigana": "おもい にもつを ゆかから もちあげるときの ただしい しせいは どれですか。",
+    "options": [
+      "腰を曲げて腕だけで持ち上げる",
+      "片手で勢いよく持ち上げる",
+      "膝を曲げてしゃがみ、荷物を体に近づけて持ち上げる",
+      "背中を丸めて遠くから引っ張る"
+    ],
+    "answer": 2,
+    "translation_id": "Manakah postur yang benar saat mengangkat barang berat dari lantai?",
+    "explanation_id": "Tekuk lutut (berjongkok), dekatkan beban ke pusat tubuh, lalu angkat menggunakan kekuatan otot kaki agar pinggang tidak cedera.",
+    "image": {
+      "required": false
+    }
+  },
+  {
+    "id": "mfg-bab7-06",
+    "number": 6,
+    "type": "multiple_choice",
+    "question_jp": "製品検査で「寸法が公差（許容範囲）から外れている」ものが見つかりました。どうしますか。",
+    "furigana": "せいひんけんさで「すんぽうが こうさ（きょようはんい）から はずれている」ものが みつかりました。どうしますか。",
+    "options": [
+      "そのまま良品箱に入れる",
+      "ハンマーで叩いて直す",
+      "不良品として隔離し、責任者に報告する",
+      "ゴミ箱にこっそり捨てる"
+    ],
+    "answer": 2,
+    "translation_id": "Dalam inspeksi produk, ditemukan barang yang ukurannya di luar toleransi. Apa yang harus dilakukan?",
+    "explanation_id": "Barang di luar toleransi adalah produk cacat (NG). Pisahkan di tempat khusus produk cacat dan segera laporkan ke penanggung jawab.",
+    "image": {
+      "required": false
+    }
+  },
+  {
+    "id": "mfg-bab7-07",
+    "number": 7,
+    "type": "multiple_choice",
+    "question_jp": "工場内で「黄色と黒のしま模様」のテープが貼られている場所は、何を示していますか。",
+    "furigana": "こうじょうないで「きいろと くろの しまもよう」の テープが はられている ばしょは、なにを しめしていますか。",
+    "options": [
+      "休憩スペース",
+      "危険箇所・注意が必要な場所",
+      "ゴミ置き場",
+      "製品の完成品置き場"
+    ],
+    "answer": 1,
+    "translation_id": "Di dalam pabrik, tempat yang ditempeli pita belang kuning-hitam menunjukkan apa?",
+    "explanation_id": "Warna kuning-hitam (トラテープ) secara standar menunjukkan area berbahaya atau butuh kewaspadaan tinggi (seperti tangga, sudut mesin, area bergerak).",
+    "image": {
+      "required": false
+    }
+  },
+  {
+    "id": "mfg-bab7-08",
+    "number": 8,
+    "type": "multiple_choice",
+    "question_jp": "「5S」に含まれないものはどれですか。",
+    "furigana": "「5S」に ふくまれないものは どれですか。",
+    "options": [
+      "整理",
+      "整頓",
+      "清掃",
+      "製造"
+    ],
+    "answer": 3,
+    "translation_id": "Manakah yang TIDAK termasuk dalam 5S?",
+    "explanation_id": "5S terdiri dari 整理 (Seiri), 整頓 (Seiton), 清掃 (Seiso), 清潔 (Seiketsu), dan 躾 (Shitsuke). 製造 (produksi) bukan bagian dari 5S.",
+    "image": {
+      "required": false
+    }
+  },
+  {
+    "id": "mfg-bab7-09",
+    "number": 9,
+    "type": "multiple_choice",
+    "question_jp": "機械の清掃時に、電源を切ったあとに「ロックアウト・タグアウト」をする理由は何ですか。",
+    "furigana": "きかいの せいそうじに、でんげんを きったあとに「ロックアウト・タグアウト」を する りゆうは なんですか。",
+    "options": [
+      "電気代を節約するため",
+      "他の作業員が誤って電源を入れないようにするため",
+      "機械を早く冷やすため",
+      "清掃時間を短くするため"
+    ],
+    "answer": 1,
+    "translation_id": "Apa alasan melakukan Lockout/Tagout setelah mematikan daya saat membersihkan mesin?",
+    "explanation_id": "Untuk mencegah pekerja lain menyalakan kembali sakelar daya secara tidak sengaja ketika teknisi/pekerja masih berada di area berbahaya mesin.",
+    "image": {
+      "required": false
+    }
+  },
+  {
+    "id": "mfg-bab7-10",
+    "number": 10,
+    "type": "multiple_choice",
+    "question_jp": "目視検査（外観検査）を行うときに最も大切なことは何ですか。",
+    "furigana": "もくしけんさ（がいかんけんさ）を おこなうときに もっとも たいせつなことは なんですか。",
+    "options": [
+      "できるだけ暗い部屋で行う",
+      "十分な明るさのもとで、検査基準（見本）と照らし合わせて確認する",
+      "見本は見ずに感覚で判断する",
+      "話をしながら急いで確認する"
+    ],
+    "answer": 1,
+    "translation_id": "Apa hal terpenting saat melakukan inspeksi visual (pemeriksaan tampilan luar)?",
+    "explanation_id": "Inspeksi visual harus dilakukan di pencahayaan yang cukup terang dan selalu membandingkan dengan sampel standar/limit sample (限度見本).",
+    "image": {
+      "required": false
+    }
+  },
+  {
+    "id": "mfg-bab7-11",
+    "number": 11,
+    "type": "multiple_choice",
+    "question_jp": "切りくず（切粉）を掃除するときに使う正しい道具はどれですか。",
+    "furigana": "きりくず（きりこ）を そうじするときに つかう ただしい どうぐは どれですか。",
+    "options": [
+      "素手",
+      "ブラシや専用のカギ棒（フック）",
+      "自分の作業服の袖",
+      "濡れた新聞紙"
+    ],
+    "answer": 1,
+    "translation_id": "Alat apa yang benar digunakan untuk membersihkan serpihan logam (kiriko)?",
+    "explanation_id": "Gunakan kuas/sikat atau pengait khusus (カギ棒) agar tangan tidak tergores atau terluka oleh serpihan tajam dan panas.",
+    "image": {
+      "required": false
+    }
+  },
+  {
+    "id": "mfg-bab7-12",
+    "number": 12,
+    "type": "multiple_choice",
+    "question_jp": "薬品が目に入った場合、最初にすべき応急処置は何ですか。",
+    "furigana": "やくひんが めに はいったばあい、さいしょに すべき おうきゅうしょちは なんですか。",
+    "options": [
+      "目を強くこする",
+      "すぐに大量のきれいな水（洗眼器）で15分以上洗い流し、医師の診察を受ける",
+      "目薬をさして様子を見る",
+      "タオルで拭いてそのまま仕事を続ける"
+    ],
+    "answer": 1,
+    "translation_id": "Jika bahan kimia masuk ke mata, pertolongan pertama apa yang harus dilakukan?",
+    "explanation_id": "Jangan mengucek mata! Segera bilas dengan air bersih mengalir (eye wash) minimal 15 menit lalu segera periksa ke dokter.",
+    "image": {
+      "required": false
+    }
+  },
+  {
+    "id": "mfg-bab7-13",
+    "number": 13,
+    "type": "multiple_choice",
+    "question_jp": "「安全帯（墜落制止用器具）」は、どのような作業のときに着用しますか。",
+    "furigana": "「あんぜんたい（ついらくせいしようきぐ）」は、どのような さぎょうのときに ちゃくようしますか。",
+    "options": [
+      "机の上での事務作業",
+      "高さ2メートル以上の高所作業",
+      "平らな床での梱包作業",
+      "製品の検品作業"
+    ],
+    "answer": 1,
+    "translation_id": "Sabuk pengaman (Full Body Harness / Anzentai) dipakai saat pekerjaan seperti apa?",
+    "explanation_id": "Sesuai aturan keselamatan kerja Jepang, pekerjaan di ketinggian 2 meter atau lebih wajib memakai alat pencegah jatuh (墜落制止用器具).",
+    "image": {
+      "required": false
+    }
+  },
+  {
+    "id": "mfg-bab7-14",
+    "number": 14,
+    "type": "multiple_choice",
+    "question_jp": "マイクロメータで測定物を挟むとき、最後は何を回して一定の力で締めますか。",
+    "furigana": "マイクロメータで そくていぶつを はさむとき、さいごは なにを まわして いっていの ちからで しめますか。",
+    "options": [
+      "シンブルを力いっぱい回す",
+      "ラチェットストップ（定圧装置）をカチカチと2〜3回鳴るまで回す",
+      "フレームを曲げて押さえる",
+      "スピンドルを直接ペンチで回す"
+    ],
+    "answer": 1,
+    "translation_id": "Saat menjepit benda ukur dengan mikrometer, bagian mana yang diputar terakhir agar tekanannya konstan?",
+    "explanation_id": "Putar Ratchet Stop sampai berbunyi klik 2–3 kali agar tekanan pengukuran seragam dan tidak merusak ulir mikrometer.",
+    "image": {
+      "required": false
+    }
+  },
+  {
+    "id": "mfg-bab7-15",
+    "number": 15,
+    "type": "multiple_choice",
+    "question_jp": "工場内でフォークリフトと交差しそうなときは、どう行動しますか。",
+    "furigana": "こうじょうないで フォークリフトと こうさしそうなときは、どう こうどうしますか。",
+    "options": [
+      "走って先に通り過ぎる",
+      "一度立ち止まり、運転手とアイコンタクトをとって安全を確認してから進む",
+      "フォークリフトの真後ろを通る",
+      "大声を出して止める"
+    ],
+    "answer": 1,
+    "translation_id": "Ketika hampir berpapasan dengan forklift di dalam pabrik, bagaimana Anda bertindak?",
+    "explanation_id": "Berhenti sejenak, pastikan kontak mata dengan operator forklift bahwa Anda terlihat, baru melintas dengan aman.",
+    "image": {
+      "required": false
+    }
+  },
+  {
+    "id": "mfg-bab7-16",
+    "number": 16,
+    "type": "multiple_choice",
+    "question_jp": "「緑十字」のマークは、日本の工場では何を表していますか。",
+    "furigana": "「みどりじゅうじ」の マークは、にほんの こうじょうでは なにを あらわしていますか。",
+    "options": [
+      "立入禁止",
+      "安全衛生（安全第一）のシンボル",
+      "高電圧注意",
+      "可燃物注意"
+    ],
+    "answer": 1,
+    "translation_id": "Tanda \"Palang Hijau\" (Midori Juuji) di pabrik Jepang melambangkan apa?",
+    "explanation_id": "Palang Hijau (緑十字) adalah simbol resmi Keselamatan dan Kesehatan Kerja (安全衛生) di Jepang, sering terlihat pada helm dan bendera keselamatan.",
+    "image": {
+      "required": false
+    }
+  },
+  {
+    "id": "mfg-bab7-17",
+    "number": 17,
+    "type": "multiple_choice",
+    "question_jp": "作業台に工具を並べる際、使いやすく間違いを防ぐ工夫はどれですか。",
+    "furigana": "さぎょうだいに こうぐを ならべるさい、つかいやすく まちがいを ふせぐ くふうは どれですか。",
+    "options": [
+      "一つの箱に全部まとめて入れる",
+      "工具の形に合わせた型抜き（姿置き）をして定位置を決める",
+      "毎日違う場所に置く",
+      "床に並べて置く"
+    ],
+    "answer": 1,
+    "translation_id": "Saat menata perkakas di meja kerja, cara apa yang memudahkan pemakaian dan mencegah kesalahan?",
+    "explanation_id": "Metode 姿置き (shadow board / cetakan bentuk alat) memudahkan mengetahui alat mana yang sedang dipakai atau hilang.",
+    "image": {
+      "required": false
+    }
+  },
+  {
+    "id": "mfg-bab7-18",
+    "number": 18,
+    "type": "multiple_choice",
+    "question_jp": "電気設備の火災に使うべき消火器はどれですか。",
+    "furigana": "でんきせつびの かさいに つかうべき しょうかきは どれですか。",
+    "options": [
+      "バケツの水",
+      "粉末消火器や二酸化炭素消火器（電気火災対応）",
+      "お湯",
+      "木製の棒"
+    ],
+    "answer": 1,
+    "translation_id": "APAR jenis apa yang harus digunakan untuk kebakaran peralatan listrik?",
+    "explanation_id": "Kebakaran listrik (Kategori C) tidak boleh disiram air karena menghantarkan listrik. Gunakan APAR bubuk (ABC) atau CO2.",
+    "image": {
+      "required": false
+    }
+  },
+  {
+    "id": "mfg-bab7-19",
+    "number": 19,
+    "type": "multiple_choice",
+    "question_jp": "熱中症（Heatstroke）を予防するために正しい行動はどれですか。",
+    "furigana": "ねっちゅうしょうを よぼうするために ただしい こうどうは どれですか。",
+    "options": [
+      "のどが渇くまで水を飲まない",
+      "こまめに水分と塩分を補給し、休憩をとる",
+      "暑い日は長袖を2枚重ねて着る",
+      "塩分は一切とらない"
+    ],
+    "answer": 1,
+    "translation_id": "Tindakan mana yang benar untuk mencegah heatstroke (serangan panas)?",
+    "explanation_id": "Minum air dan asupan garam/elektrolit secara berkala sebelum merasa haus, serta istirahat di tempat sejuk.",
+    "image": {
+      "required": false
+    }
+  },
+  {
+    "id": "mfg-bab7-20",
+    "number": 20,
+    "type": "multiple_choice",
+    "question_jp": "作業中に手袋が破れたり汚れたりしたときはどうしますか。",
+    "furigana": "さぎょうちゅうに てぶくろが やぶれたり よごれたりしたときは どうしますか。",
+    "options": [
+      "そのまま作業が終わるまで使い続ける",
+      "安全な場所で新しい手袋に交換する",
+      "手袋を外して素手で作業する",
+      "テープを巻いて使う"
+    ],
+    "answer": 1,
+    "translation_id": "Apa yang dilakukan jika sarung tangan robek atau kotor saat bekerja?",
+    "explanation_id": "Segera ganti dengan sarung tangan baru di tempat aman agar perlindungan tangan dan kebersihan produk tetap terjaga.",
+    "image": {
+      "required": false
+    }
+  },
+  {
+    "id": "mfg-bab7-21",
+    "number": 21,
+    "type": "multiple_choice",
+    "question_jp": "「立入禁止（たちいりきんし）」の掲示がある場所ではどうしますか。",
+    "furigana": "「たちいりきんし」の けいじが ある ばしょでは どうしますか。",
+    "options": [
+      "少しだけなら入ってもよい",
+      "許可なく絶対に入らない",
+      "急いでいるときだけ通る",
+      "他の人が入っていたら入る"
+    ],
+    "answer": 1,
+    "translation_id": "Di tempat yang ada papan tanda \"Tachiiri Kinshi\" (Dilarang Masuk), apa yang harus dilakukan?",
+    "explanation_id": "Dilarang keras masuk tanpa izin khusus karena area tersebut memiliki bahaya tinggi (mesin otomatis, tegangan tinggi, dll).",
+    "image": {
+      "required": false
+    }
+  },
+  {
+    "id": "mfg-bab7-22",
+    "number": 22,
+    "type": "multiple_choice",
+    "question_jp": "台車を使って荷物を運ぶときの正しい方法はどれですか。",
+    "furigana": "だいしゃを つかって にもつを はこぶときの ただしい ほうほうは どれですか。",
+    "options": [
+      "前が見えないほど高く荷物を積む",
+      "前方がよく見える高さに積み、ゆっくり押して運ぶ",
+      "坂道で台車に乗って下る",
+      "走って運ぶ"
+    ],
+    "answer": 1,
+    "translation_id": "Manakah cara yang benar saat memindahkan barang menggunakan troli?",
+    "explanation_id": "Susun barang tidak melebihi pandangan mata, dorong perlahan, dan pastikan jalur di depan terlihat jelas.",
+    "image": {
+      "required": false
+    }
+  },
+  {
+    "id": "mfg-bab7-23",
+    "number": 23,
+    "type": "multiple_choice",
+    "question_jp": "「先入れ先出し（FIFO）」を行う主な目的は何ですか。",
+    "furigana": "「さきいれさきだし（FIFO）」を おこなう おもな もくてきは なんですか。",
+    "options": [
+      "古い材料が劣化したり期限切れになったりするのを防ぐため",
+      "倉庫を広く見せるため",
+      "新しい材料をすぐに見るため",
+      "棚の掃除を減らすため"
+    ],
+    "answer": 0,
+    "translation_id": "Apa tujuan utama menerapkan sistem First-In First-Out (FIFO)?",
+    "explanation_id": "FIFO memastikan material atau bahan yang lebih lama masuk dipakai lebih dulu sehingga tidak kedaluwarsa, berkarat, atau menurun kualitasnya.",
+    "image": {
+      "required": false
+    }
+  },
+  {
+    "id": "mfg-bab7-24",
+    "number": 24,
+    "type": "multiple_choice",
+    "question_jp": "機械の「非常停止ボタン」の色は通常何色ですか。",
+    "furigana": "きかいの「ひじょうていしボタン」の いろは つうじょう なにいろですか。",
+    "options": [
+      "緑色",
+      "青色",
+      "赤色（背景が黄色の場合もある）",
+      "白色"
+    ],
+    "answer": 2,
+    "translation_id": "Apa warna umum tombol Emergency Stop pada mesin?",
+    "explanation_id": "Tombol berhenti darurat (非常停止ボタン) berwarna merah mencolok (sering dengan latar kuning) agar mudah dikenali seketika.",
+    "image": {
+      "required": false
+    }
+  },
+  {
+    "id": "mfg-bab7-25",
+    "number": 25,
+    "type": "multiple_choice",
+    "question_jp": "次のうち、「整理・整頓」の効果として正しくないものはどれですか。",
+    "furigana": "つぎのうち、「せいり・せいとん」の こうかとして ただしくないものは どれですか。",
+    "options": [
+      "探し物の時間が減る",
+      "ミスや事故が減る",
+      "不要な在庫が増えて作業スペースが狭くなる",
+      "作業効率が上がる"
+    ],
+    "answer": 2,
+    "translation_id": "Di antara berikut ini, manakah yang BUKAN merupakan manfaat dari Seiri dan Seiton?",
+    "explanation_id": "Seiri dan Seiton justru mengurangi stok tak terpakai dan memperluas ruang kerja, bukan mempersempitnya.",
+    "image": {
+      "required": false
+    }
+  }
+]

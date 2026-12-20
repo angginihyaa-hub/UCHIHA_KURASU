@@ -1,0 +1,427 @@
+[
+  {
+    "id": "mfg-bab11-01",
+    "number": 1,
+    "type": "boolean",
+    "question_jp": "濡れた手で電気機器のスイッチやコンセントに触ると、感電する危険が高い。",
+    "furigana": "ぬれた てで でんきききの スイッチや コンセントに さわると、かんでんする きけんが たかい。",
+    "options": [
+      "正しい (Benar)",
+      "誤り (Salah)"
+    ],
+    "answer": 0,
+    "translation_id": "Menyentuh sakelar atau stopkontak peralatan listrik dengan tangan basah memiliki risiko tinggi kesetrum.",
+    "explanation_id": "Benar. Air menurunkan hambatan kulit sehingga arus listrik mudah mengalir ke tubuh. Keringkan tangan terlebih dahulu.",
+    "image": {
+      "required": false
+    }
+  },
+  {
+    "id": "mfg-bab11-02",
+    "number": 2,
+    "type": "boolean",
+    "question_jp": "クレーンで重い荷物を吊り上げているとき、その荷物の真下を通っても安全である。",
+    "furigana": "クレーンで おもい にもつを つりあげているとき、その にもつの ましたを とおっても あんぜんである。",
+    "options": [
+      "正しい (Benar)",
+      "誤り (Salah)"
+    ],
+    "answer": 1,
+    "translation_id": "Saat crane sedang mengangkat beban berat, aman untuk melintas tepat di bawah beban yang tergantung.",
+    "explanation_id": "Salah. Berada di bawah beban yang diangkat crane (吊り荷の下) sangat dilarang karena berisiko tertimpa jika sling putus.",
+    "image": {
+      "required": false
+    }
+  },
+  {
+    "id": "mfg-bab11-03",
+    "number": 3,
+    "type": "boolean",
+    "question_jp": "有機溶剤（シンナーなど）を使う作業場では、局所排気装置を動かして換気を行う必要がある。",
+    "furigana": "ゆうきようざい（シンナーなど）を つかう さぎょうじょうでは、きょくしょはいきそうちを うごかして かんきを おこなう ひつようが ある。",
+    "options": [
+      "正しい (Benar)",
+      "誤り (Salah)"
+    ],
+    "answer": 0,
+    "translation_id": "Di tempat kerja yang menggunakan pelarut organik (seperti thinner), perlu menyalakan penghisap udara lokal untuk ventilasi.",
+    "explanation_id": "Benar. Uap pelarut organik beracun dan mudah terbakar sehingga ventilasi lokal dan masker respirator wajib digunakan.",
+    "image": {
+      "required": false
+    }
+  },
+  {
+    "id": "mfg-bab11-04",
+    "number": 4,
+    "type": "boolean",
+    "question_jp": "防じんマスクは、鼻と口を覆わずにあごに掛けておくだけでも十分な効果がある。",
+    "furigana": "ぼうじんマスクは、はなと くちを おおわずに あごに かけておくだけでも じゅうぶんな こうかが ある。",
+    "options": [
+      "正しい (Benar)",
+      "誤り (Salah)"
+    ],
+    "answer": 1,
+    "translation_id": "Masker anti-debu tetap efektif meski hanya dikaitkan di dagu tanpa menutupi hidung dan mulut.",
+    "explanation_id": "Salah. Masker harus menutup rapat hidung dan mulut tanpa celah agar debu halus tidak terhirup ke paru-paru.",
+    "image": {
+      "required": false
+    }
+  },
+  {
+    "id": "mfg-bab11-05",
+    "number": 5,
+    "type": "boolean",
+    "question_jp": "タコ足配線（1つのコンセントに多数のプラグを挿す）は、発熱や火災の原因になるため避けるべきだ。",
+    "furigana": "タコあしはいせん（1つの コンセントに たすうの プラグを さす）は、はつねつや かさいの げんいんに なるため さけるべきだ。",
+    "options": [
+      "正しい (Benar)",
+      "誤り (Salah)"
+    ],
+    "answer": 0,
+    "translation_id": "Penggunaan cabang colokan berlebihan (tako-ashi) harus dihindari karena dapat menyebabkan panas berlebih dan kebakaran.",
+    "explanation_id": "Benar. Beban arus melebihi kapasitas stopkontak memicu panas berlebih dan korsleting kebakaran.",
+    "image": {
+      "required": false
+    }
+  },
+  {
+    "id": "mfg-bab11-06",
+    "number": 6,
+    "type": "boolean",
+    "question_jp": "溶接作業では、強い光や火花から目と顔を守るために遮光保護面（溶接面）を使用する。",
+    "furigana": "ようせつさぎょうでは、つよい ひかりや ひばなから めと かおを まもるために しゃこうほごめん（ようせつめん）を しようする。",
+    "options": [
+      "正しい (Benar)",
+      "誤り (Salah)"
+    ],
+    "answer": 0,
+    "translation_id": "Dalam pekerjaan pengelasan, gunakan pelindung wajah gelap (kedok las) untuk melindungi mata dan wajah dari cahaya kuat dan percikan api.",
+    "explanation_id": "Benar. Sinar UV/IR dari busur las dapat merusak retina mata jika dilihat tanpa kaca pelindung las.",
+    "image": {
+      "required": false
+    }
+  },
+  {
+    "id": "mfg-bab11-07",
+    "number": 7,
+    "type": "boolean",
+    "question_jp": "フォークリフトの運転資格がなくても、工場内の短い距離なら運転してもよい。",
+    "furigana": "フォークリフトの うんてんしかくが なくても、こうじょうないの みじかい きょりなら うんてんしてもよい。",
+    "options": [
+      "正しい (Benar)",
+      "誤り (Salah)"
+    ],
+    "answer": 1,
+    "translation_id": "Meskipun tidak memiliki lisensi/sertifikat forklift, boleh mengemudikannya di dalam pabrik untuk jarak dekat.",
+    "explanation_id": "Salah. Mengoperasikan forklift tanpa lisensi resmi (運転技能講習修了証) melanggar hukum keselamatan kerja Jepang.",
+    "image": {
+      "required": false
+    }
+  },
+  {
+    "id": "mfg-bab11-08",
+    "number": 8,
+    "type": "boolean",
+    "question_jp": "酸とアルカリなど、混ぜると危険なガスが発生する薬品は近くに置かないように管理する。",
+    "furigana": "さんと アルカリなど、まぜると きけんな ガスが はっせいする やくひんは ちかくに おかないように かんりする。",
+    "options": [
+      "正しい (Benar)",
+      "誤り (Salah)"
+    ],
+    "answer": 0,
+    "translation_id": "Bahan kimia seperti asam dan basa yang dapat menghasilkan gas berbahaya jika tercampur harus disimpan terpisah.",
+    "explanation_id": "Benar. Pencampuran bahan kimia tak kompatibel (contoh: asam + pemutih/klorin) dapat menghasilkan gas beracun mematikan.",
+    "image": {
+      "required": false
+    }
+  },
+  {
+    "id": "mfg-bab11-09",
+    "number": 9,
+    "type": "boolean",
+    "question_jp": "アース（接地）線は、漏電したときに感電を防ぐ大切な役割がある。",
+    "furigana": "アース（せっち）せんは、ろうでんしたときに かんでんを ふせぐ たいせつな やくわりが ある。",
+    "options": [
+      "正しい (Benar)",
+      "誤り (Salah)"
+    ],
+    "answer": 0,
+    "translation_id": "Kabel grounding (earth) berperan penting mencegah sengatan listrik saat terjadi kebocoran arus.",
+    "explanation_id": "Benar. Kabel grounding mengalirkan arus bocor langsung ke tanah sehingga tubuh pekerja terlindungi.",
+    "image": {
+      "required": false
+    }
+  },
+  {
+    "id": "mfg-bab11-10",
+    "number": 10,
+    "type": "boolean",
+    "question_jp": "作業中に眼鏡が曇ってきた場合、機械を動かしたまま片手で眼鏡を拭いてもよい。",
+    "furigana": "さぎょうちゅうに めがねが くもってきた ばあい、きかいを うごかしたまま かたてで めがねを ふいてもよい。",
+    "options": [
+      "正しい (Benar)",
+      "誤り (Salah)"
+    ],
+    "answer": 1,
+    "translation_id": "Jika kacamata berembun saat bekerja, boleh mengelapnya dengan satu tangan selagi mesin tetap berjalan.",
+    "explanation_id": "Salah. Hentikan pekerjaan/mesin terlebih dahulu sebelum melepas atau membersihkan kacamata pelindung.",
+    "image": {
+      "required": false
+    }
+  },
+  {
+    "id": "mfg-bab11-11",
+    "number": 11,
+    "type": "boolean",
+    "question_jp": "熱中症の初期症状（めまい・立ちくらみ・筋肉のけいれん）が出たら、すぐ涼しい場所で休み連絡する。",
+    "furigana": "ねっちゅうしょうの しょきしょうじょう（めまい・たちくらみ・きんにくの けいれん）が でたら、すぐ すずしい ばしょで やすみ れんらくする。",
+    "options": [
+      "正しい (Benar)",
+      "誤り (Salah)"
+    ],
+    "answer": 0,
+    "translation_id": "Jika muncul gejala awal heatstroke (pusing, kunang-kunang, kram otot), segera istirahat di tempat sejuk dan lapor.",
+    "explanation_id": "Benar. Penanganan cepat saat gejala awal mencegah heatstroke berkembang menjadi kondisi darurat fatal.",
+    "image": {
+      "required": false
+    }
+  },
+  {
+    "id": "mfg-bab11-12",
+    "number": 12,
+    "type": "boolean",
+    "question_jp": "パレットを積み上げるときは、崩れないように水平で安定した場所に高く積みすぎないよう積む。",
+    "furigana": "パレットを つみあげるときは、くずれないように すいへいで あんていした ばしょに たかく つみすぎないよう つむ。",
+    "options": [
+      "正しい (Benar)",
+      "誤り (Salah)"
+    ],
+    "answer": 0,
+    "translation_id": "Saat menumpuk palet, susun di tempat rata dan stabil serta jangan terlalu tinggi agar tidak roboh.",
+    "explanation_id": "Benar. Tumpukan palet yang miring atau terlalu tinggi berisiko roboh menimpa pekerja.",
+    "image": {
+      "required": false
+    }
+  },
+  {
+    "id": "mfg-bab11-13",
+    "number": 13,
+    "type": "boolean",
+    "question_jp": "エアーホースが通路を横切っていても、踏んでも壊れないのでそのままにしてよい。",
+    "furigana": "エアーホースが つうろを よこぎっていても、ふんでも こわれないので そのままにしてよい。",
+    "options": [
+      "正しい (Benar)",
+      "誤り (Salah)"
+    ],
+    "answer": 1,
+    "translation_id": "Meskipun selang udara melintasi jalur jalan, biarkan saja karena tidak akan rusak jika terinjak.",
+    "explanation_id": "Salah. Selang di jalur jalan menyebabkan pekerja tersandung (つまずき) dan berisiko pecah jika terlindas troli.",
+    "image": {
+      "required": false
+    }
+  },
+  {
+    "id": "mfg-bab11-14",
+    "number": 14,
+    "type": "boolean",
+    "question_jp": "危険物や引火性液体の近くでは、静電気の発生にも注意する必要がある。",
+    "furigana": "きけんぶつや いんかせいえきたいの ちかくでは、せいでんきの はっせいにも ちゅういする ひつようが ある。",
+    "options": [
+      "正しい (Benar)",
+      "誤り (Salah)"
+    ],
+    "answer": 0,
+    "translation_id": "Di dekat bahan berbahaya atau cairan mudah terbakar, perlu juga mewaspadai timbulnya listrik statis.",
+    "explanation_id": "Benar. Percikan listrik statis sekecil apa pun dapat memicu ledakan atau kebakaran uap cairan mudah terbakar.",
+    "image": {
+      "required": false
+    }
+  },
+  {
+    "id": "mfg-bab11-15",
+    "number": 15,
+    "type": "boolean",
+    "question_jp": "グラインダーの砥石は、ヒビや割れがないか回転させる前に目視と打音で確認する。",
+    "furigana": "グラインダーの といしは、ヒビや われが ないか かいてんさせる まえに もくしと だおんで かくにんする。",
+    "options": [
+      "正しい (Benar)",
+      "誤り (Salah)"
+    ],
+    "answer": 0,
+    "translation_id": "Sebelum memutar batu gerinda, periksa apakah ada retakan secara visual dan uji ketuk suara.",
+    "explanation_id": "Benar. Batu gerinda yang retak dapat pecah berhamburan dengan kecepatan tinggi saat berputar.",
+    "image": {
+      "required": false
+    }
+  },
+  {
+    "id": "mfg-bab11-16",
+    "number": 16,
+    "type": "boolean",
+    "question_jp": "グラインダーの回転方向の前に立って作業するのが最も安全である。",
+    "furigana": "グラインダーの かいてんほうこうの まえに たって さぎょうするのが もっとも あんぜんである。",
+    "options": [
+      "正しい (Benar)",
+      "誤り (Salah)"
+    ],
+    "answer": 1,
+    "translation_id": "Berdiri tepat di depan arah putaran batu gerinda adalah posisi paling aman saat menggerinda.",
+    "explanation_id": "Salah. Saat menyalakan gerinda atau bekerja, jangan berdiri tepat di bidang arah putaran/percikan; berdirilah agak menyamping.",
+    "image": {
+      "required": false
+    }
+  },
+  {
+    "id": "mfg-bab11-17",
+    "number": 17,
+    "type": "boolean",
+    "question_jp": "AED（自動体外式除細動器）は、心停止の人に電気ショックを与える救命装置である。",
+    "furigana": "AED（じどうたいがいしきじょさいどうき）は、しんていしの ひとに でんきショックを あたえる きゅうめいそうちである。",
+    "options": [
+      "正しい (Benar)",
+      "誤り (Salah)"
+    ],
+    "answer": 0,
+    "translation_id": "AED adalah alat penyelamat nyawa yang memberikan kejutan listrik kepada orang yang mengalami henti jantung.",
+    "explanation_id": "Benar. AED memberikan panduan suara otomatis sehingga siapa pun dapat menolong korban henti jantung sebelum ambulans datang.",
+    "image": {
+      "required": false
+    }
+  },
+  {
+    "id": "mfg-bab11-18",
+    "number": 18,
+    "type": "boolean",
+    "question_jp": "作業服は汚れがひどくなっても、洗濯せずに1か月以上着続けてよい。",
+    "furigana": "さぎょうふくは よごれが ひどくなっても、せんたくせずに 1かげついじょう きつづけてよい。",
+    "options": [
+      "正しい (Benar)",
+      "誤り (Salah)"
+    ],
+    "answer": 1,
+    "translation_id": "Meskipun baju kerja sangat kotor, boleh terus dipakai lebih dari 1 bulan tanpa dicuci.",
+    "explanation_id": "Salah. Baju kerja yang penuh oli atau bahan kimia mudah terbakar dan menyebabkan iritasi kulit serta mengotori produk.",
+    "image": {
+      "required": false
+    }
+  },
+  {
+    "id": "mfg-bab11-19",
+    "number": 19,
+    "type": "boolean",
+    "question_jp": "高圧ガスボンベは「充てん（満タン）」と「空」を分けて保管し、表示を明確にする。",
+    "furigana": "こうあつガスボンベは「じゅうてん（まんタン）」と「から」を わけて ほかんし、ひょうじを めいかくにする。",
+    "options": [
+      "正しい (Benar)",
+      "誤り (Salah)"
+    ],
+    "answer": 0,
+    "translation_id": "Tabung gas bertekanan tinggi harus disimpan terpisah antara yang penuh dan yang kosong dengan label yang jelas.",
+    "explanation_id": "Benar. Pemisahan dan pelabelan mencegah kebingungan dan kecelakaan penggunaan gas.",
+    "image": {
+      "required": false
+    }
+  },
+  {
+    "id": "mfg-bab11-20",
+    "number": 20,
+    "type": "boolean",
+    "question_jp": "作業中に他の人へ工具を渡すときは、時間を節約するため投げて渡すのがよい。",
+    "furigana": "さぎょうちゅうに ほかのひとへ こうぐを わたすときは、じかんを せつやくするため なげて わたすのが よい。",
+    "options": [
+      "正しい (Benar)",
+      "誤り (Salah)"
+    ],
+    "answer": 1,
+    "translation_id": "Saat menyerahkan perkakas ke rekan kerja, sebaiknya dilempar untuk menghemat waktu.",
+    "explanation_id": "Salah. Melempar perkakas sangat berbahaya (bisa mengenai wajah/tubuh). Serahkan langsung dari tangan ke tangan.",
+    "image": {
+      "required": false
+    }
+  },
+  {
+    "id": "mfg-bab11-21",
+    "number": 21,
+    "type": "boolean",
+    "question_jp": "カッターナイフを使うときは、刃を出しすぎず、体の外側に向けて切るのが基本である。",
+    "furigana": "カッターナイフを つかうときは、はを だしすぎず、からだの そとがわに むけて きるのが きほんである。",
+    "options": [
+      "正しい (Benar)",
+      "誤り (Salah)"
+    ],
+    "answer": 0,
+    "translation_id": "Saat memakai cutter, jangan mengeluarkan mata pisau terlalu panjang dan potonglah ke arah menjauhi tubuh.",
+    "explanation_id": "Benar. Memotong ke arah luar menjauhi tubuh dan tangan kiri mencegah sayatan jika pisau tergelincir.",
+    "image": {
+      "required": false
+    }
+  },
+  {
+    "id": "mfg-bab11-22",
+    "number": 22,
+    "type": "boolean",
+    "question_jp": "火災報知器のベルが鳴ったら、誤作動だと思ってもすぐ確認・避難準備をする。",
+    "furigana": "かさいほうちきの ベルが なったら、ごさどうだと おもっても すぐ かくにん・ひなんじゅんびを する。",
+    "options": [
+      "正しい (Benar)",
+      "誤り (Salah)"
+    ],
+    "answer": 0,
+    "translation_id": "Jika bel alarm kebakaran berbunyi, meskipun mengira alarm palsu, segera konfirmasi dan bersiap evakuasi.",
+    "explanation_id": "Benar. Jangan pernah mengabaikan alarm darurat; selalu anggap darurat sungguhan sampai ada instruksi resmi.",
+    "image": {
+      "required": false
+    }
+  },
+  {
+    "id": "mfg-bab11-23",
+    "number": 23,
+    "type": "boolean",
+    "question_jp": "脚立の上で作業するときは、一人で乗ってはいけないので必ず下の人に支えてもらうとさらに安全だ。",
+    "furigana": "きゃたつの うえで さぎょうするときは、ひとりで のっては いけないので かならず したの ひとに ささえてもらうと さらに あんぜんだ。",
+    "options": [
+      "正しい (Benar)",
+      "誤り (Salah)"
+    ],
+    "answer": 0,
+    "translation_id": "Saat bekerja di atas tangga lipat, lebih aman jika ada rekan di bawah yang menahan/menjaga kestabilan tangga.",
+    "explanation_id": "Benar. Penjagaan di bawah dan tidak meraih terlalu jauh ke samping mencegah tangga terguling.",
+    "image": {
+      "required": false
+    }
+  },
+  {
+    "id": "mfg-bab11-24",
+    "number": 24,
+    "type": "boolean",
+    "question_jp": "機械の安全センサーにテープを貼って無効化すると、作業が止まらなくて便利になる。",
+    "furigana": "きかいの あんぜんセンサーに テープを はって むこうかすると、さぎょうが とまらなくて べんりに なる。",
+    "options": [
+      "正しい (Benar)",
+      "誤り (Salah)"
+    ],
+    "answer": 1,
+    "translation_id": "Menempelkan selotip pada sensor pengaman mesin untuk menonaktifkannya membuat kerja lancar dan praktis.",
+    "explanation_id": "Salah. Menonaktifkan sensor pengaman sangat dilarang dan menjadi penyebab utama kecelakaan fatal terjepit/terpotong.",
+    "image": {
+      "required": false
+    }
+  },
+  {
+    "id": "mfg-bab11-25",
+    "number": 25,
+    "type": "boolean",
+    "question_jp": "化学薬品が皮膚についた場合は、すぐに流水でよく洗い流し、必要に応じて医師の診察を受ける。",
+    "furigana": "かがくやくひんが ひふに ついたばあいは、すぐに りゅうすいで よく あらいながし、ひつように おじて いしの しんさつを うける。",
+    "options": [
+      "正しい (Benar)",
+      "誤り (Salah)"
+    ],
+    "answer": 0,
+    "translation_id": "Jika bahan kimia mengenai kulit, segera bilas dengan air mengalir yang banyak dan periksa ke dokter bila perlu.",
+    "explanation_id": "Benar. Bilas segera dengan air mengalir untuk mengencerkan dan menghilangkan bahan kimia sebelum merusak jaringan kulit.",
+    "image": {
+      "required": false
+    }
+  }
+]

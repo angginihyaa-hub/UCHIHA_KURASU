@@ -1,0 +1,302 @@
+[
+  {
+    "id": "mfg-bab12-01",
+    "number": 1,
+    "type": "multiple_choice",
+    "question_jp": "次の安全標識が示す意味として正しいものはどれですか。",
+    "furigana": "つぎの あんぜんひょうしきが しめす いみとして ただしいものは どれですか。",
+    "options": [
+      "保護帽（ヘルメット）着用",
+      "保護メガネ着用",
+      "耳栓着用",
+      "安全靴着用"
+    ],
+    "answer": 0,
+    "translation_id": "Apa arti rambu keselamatan berikut?",
+    "explanation_id": "Simbol helm menandakan kewajiban mengenakan pelindung kepala (保護帽着用) di area tersebut.",
+    "image": {
+      "required": true,
+      "src": "/images/manufacture/bab-12/soal-01.png"
+    }
+  },
+  {
+    "id": "mfg-bab12-02",
+    "number": 2,
+    "type": "multiple_choice",
+    "question_jp": "次の安全標識が示す意味として正しいものはどれですか。",
+    "furigana": "つぎの あんぜんひょうしきが しめす いみとして ただしいものは どれですか。",
+    "options": [
+      "火気厳禁",
+      "立入禁止",
+      "感電注意",
+      "頭上注意"
+    ],
+    "answer": 2,
+    "translation_id": "Apa arti rambu keselamatan berikut?",
+    "explanation_id": "Simbol petir dalam segitiga kuning menandakan bahaya sengatan listrik / tegangan tinggi (感電注意).",
+    "image": {
+      "required": true,
+      "src": "/images/manufacture/bab-12/soal-02.png"
+    }
+  },
+  {
+    "id": "mfg-bab12-03",
+    "number": 3,
+    "type": "multiple_choice",
+    "question_jp": "図のノギスの目盛りは、何mmを示していますか。（例題画像確認）",
+    "furigana": "ずの ノギスの めもりは、なんmmを しめしていますか。",
+    "options": [
+      "12.5 mm",
+      "15.2 mm",
+      "20.5 mm",
+      "25.0 mm"
+    ],
+    "answer": 0,
+    "translation_id": "Berapakah hasil pembacaan skala jangka sorong pada gambar?",
+    "explanation_id": "Baca skala utama sebelum angka 0 nonius, lalu tambahkan skala nonius yang segaris dengan skala utama.",
+    "image": {
+      "required": true,
+      "src": "/images/manufacture/bab-12/soal-03.png"
+    }
+  },
+  {
+    "id": "mfg-bab12-04",
+    "number": 4,
+    "type": "multiple_choice",
+    "question_jp": "図のマイクロメータの目盛りは、何mmを示していますか。",
+    "furigana": "ずの マイクロメータの めもりは、なんmmを しめしていますか。",
+    "options": [
+      "5.25 mm",
+      "5.75 mm",
+      "6.25 mm",
+      "7.15 mm"
+    ],
+    "answer": 1,
+    "translation_id": "Berapakah hasil pembacaan mikrometer pada gambar?",
+    "explanation_id": "Perhatikan garis 0.5 mm pada sleeve di bawah garis tengah sebelum menjumlahkan skala thimble.",
+    "image": {
+      "required": true,
+      "src": "/images/manufacture/bab-12/soal-04.png"
+    }
+  },
+  {
+    "id": "mfg-bab12-05",
+    "number": 5,
+    "type": "multiple_choice",
+    "question_jp": "図の警告マークが示す危険はどれですか。",
+    "furigana": "ずの けいこくマークが しめす きけんは どれですか。",
+    "options": [
+      "高温・火傷注意",
+      "挟まれ・巻き込まれ注意",
+      "酸欠注意",
+      "滑りやすい床注意"
+    ],
+    "answer": 1,
+    "translation_id": "Bahaya apakah yang ditunjukkan oleh simbol peringatan pada gambar?",
+    "explanation_id": "Simbol tangan di antara dua roda gigi/roller menandakan bahaya terjepit atau terlilit (挟まれ・巻き込まれ注意).",
+    "image": {
+      "required": true,
+      "src": "/images/manufacture/bab-12/soal-05.png"
+    }
+  },
+  {
+    "id": "mfg-bab12-06",
+    "number": 6,
+    "type": "multiple_choice",
+    "question_jp": "図の標識がある場所で必ず着用しなければならない保護具はどれですか。",
+    "furigana": "ずの ひょうしきが ある ばしょで かならず ちゃくようしなければならない ほごぐは どれですか。",
+    "options": [
+      "防じんマスク",
+      "耳栓・イヤーマフ",
+      "ゴム手袋",
+      "エプロン"
+    ],
+    "answer": 1,
+    "translation_id": "APD apakah yang wajib dipakai di area dengan rambu pada gambar?",
+    "explanation_id": "Simbol telinga/earmuff menandakan area kebisingan tinggi yang mewajibkan pelindung pendengaran.",
+    "image": {
+      "required": true,
+      "src": "/images/manufacture/bab-12/soal-06.png"
+    }
+  },
+  {
+    "id": "mfg-bab12-07",
+    "number": 7,
+    "type": "multiple_choice",
+    "question_jp": "図のイラストのうち、正しい荷物の持ち上げ方はどれですか。",
+    "furigana": "ずの イラストのうち、ただしい にもつの もちあげかたは どれですか。",
+    "options": [
+      "図A（膝を伸ばして腰を曲げる）",
+      "図B（膝を曲げてしゃがみ、背筋を伸ばす）",
+      "図C（片手で引きずる）",
+      "図D（体をひねりながら持ち上げる）"
+    ],
+    "answer": 1,
+    "translation_id": "Manakah ilustrasi cara mengangkat beban yang benar pada gambar?",
+    "explanation_id": "Gambar B menunjukkan lutut ditekuk dan punggung lurus sehingga beban bertumpu pada otot kaki, bukan pinggang.",
+    "image": {
+      "required": true,
+      "src": "/images/manufacture/bab-12/soal-07.png"
+    }
+  },
+  {
+    "id": "mfg-bab12-08",
+    "number": 8,
+    "type": "multiple_choice",
+    "question_jp": "図の標識が示す意味として正しいものはどれですか。",
+    "furigana": "ずの ひょうしきが しめす いみとして ただしいものは どれですか。",
+    "options": [
+      "非常口（避難口）",
+      "喫煙所",
+      "薬品庫",
+      "フォークリフト専用通路"
+    ],
+    "answer": 0,
+    "translation_id": "Apa arti rambu hijau pada gambar?",
+    "explanation_id": "Rambu orang berlari menuju pintu berwarna hijau adalah simbol standar Pintu Darurat (非常口).",
+    "image": {
+      "required": true,
+      "src": "/images/manufacture/bab-12/soal-08.png"
+    }
+  },
+  {
+    "id": "mfg-bab12-09",
+    "number": 9,
+    "type": "multiple_choice",
+    "question_jp": "図の作業風景で、危険な行動（不安全行動）をしているのはどれですか。",
+    "furigana": "ずの さぎょうふうけいで、きけんな こうどうを しているのは どれですか。",
+    "options": [
+      "保護メガネをかけて作業している",
+      "脚立の一番上の天板に立っている",
+      "指差呼称をしている",
+      "通路の白線の内側を歩いている"
+    ],
+    "answer": 1,
+    "translation_id": "Pada ilustrasi situasi kerja tersebut, manakah tindakan tidak aman?",
+    "explanation_id": "Berdiri di pelat paling atas tangga lipat (天板) sangat tidak stabil dan melanggar aturan keselamatan.",
+    "image": {
+      "required": true,
+      "src": "/images/manufacture/bab-12/soal-09.png"
+    }
+  },
+  {
+    "id": "mfg-bab12-10",
+    "number": 10,
+    "type": "multiple_choice",
+    "question_jp": "図の「炎」の警告マークは何を意味していますか。",
+    "furigana": "ずの「ほのお」の けいこくマークは なにを いみしていますか。",
+    "options": [
+      "引火性・可燃物注意",
+      "低温注意",
+      "放射線注意",
+      "水濡れ厳禁"
+    ],
+    "answer": 0,
+    "translation_id": "Apa arti tanda peringatan api (flame) pada gambar wadah?",
+    "explanation_id": "Simbol api pada label GHS menandakan bahan mudah terbakar (引火性・可燃物).",
+    "image": {
+      "required": true,
+      "src": "/images/manufacture/bab-12/soal-10.png"
+    }
+  },
+  {
+    "id": "mfg-bab12-11",
+    "number": 11,
+    "type": "multiple_choice",
+    "question_jp": "図の工具の名称として正しいものはどれですか。",
+    "furigana": "ずの こうぐの めいしょうとして ただしいものは どれですか。",
+    "options": [
+      "スパナ（レンチ）",
+      "ノギス",
+      "ペンチ",
+      "やすり"
+    ],
+    "answer": 0,
+    "translation_id": "Manakah nama perkakas yang tepat pada gambar?",
+    "explanation_id": "Perkakas kunci pas ujung terbuka digunakan untuk mengencangkan/mengendurkan baut dan mur ukuran tertentu.",
+    "image": {
+      "required": true,
+      "src": "/images/manufacture/bab-12/soal-11.png"
+    }
+  },
+  {
+    "id": "mfg-bab12-12",
+    "number": 12,
+    "type": "multiple_choice",
+    "question_jp": "図の矢印が示す機械の操作手順で、最初に押すボタンはどれですか。",
+    "furigana": "ずの やじるしが しめす きかいの そうさてじゅんで、さいしょに おす ボタンは どれですか。",
+    "options": [
+      "A（電源ON）",
+      "B（非常停止）",
+      "C（照明）",
+      "D（リセット）"
+    ],
+    "answer": 0,
+    "translation_id": "Berdasarkan diagram panel mesin pada gambar, tombol mana yang ditekan pertama kali?",
+    "explanation_id": "Ikuti urutan SOP pada panel: pastikan area aman lalu tekan tombol daya utama sesuai instruksi.",
+    "image": {
+      "required": true,
+      "src": "/images/manufacture/bab-12/soal-12.png"
+    }
+  },
+  {
+    "id": "mfg-bab12-13",
+    "number": 13,
+    "type": "multiple_choice",
+    "question_jp": "図のフォークリフト死角図で、運転手から最も見えにくい場所はどこですか。",
+    "furigana": "ずの フォークリフト しかくずで、うんてんしゅから もっとも みえにくい ばしょは どこですか。",
+    "options": [
+      "真正面の遠い場所",
+      "荷物の陰と車体の真後ろ",
+      "運転席の真横",
+      "天井の照明"
+    ],
+    "answer": 1,
+    "translation_id": "Pada diagram titik buta forklift, di mana posisi yang paling sulit terlihat oleh pengemudi?",
+    "explanation_id": "Bagian depan yang tertutup tumpukan barang dan tepat di belakang bodi forklift adalah titik buta utama (死角).",
+    "image": {
+      "required": true,
+      "src": "/images/manufacture/bab-12/soal-13.png"
+    }
+  },
+  {
+    "id": "mfg-bab12-14",
+    "number": 14,
+    "type": "multiple_choice",
+    "question_jp": "図のGHSマーク（感嘆符「！」）が示す意味はどれですか。",
+    "furigana": "ずの GHSマーク（かんたんふ「！」）が しめす いみは どれですか。",
+    "options": [
+      "爆発物",
+      "皮膚刺激性・有害性などの注意",
+      "安全で飲める",
+      "無臭"
+    ],
+    "answer": 1,
+    "translation_id": "Apa arti simbol GHS tanda seru (!) pada gambar label kimia?",
+    "explanation_id": "Simbol tanda seru menandakan bahaya iritasi kulit/mata atau toksisitas akut tingkat sedang.",
+    "image": {
+      "required": true,
+      "src": "/images/manufacture/bab-12/soal-14.png"
+    }
+  },
+  {
+    "id": "mfg-bab12-15",
+    "number": 15,
+    "type": "multiple_choice",
+    "question_jp": "図の電気配線チェックで、危険な状態（NG）はどれですか。",
+    "furigana": "ずの でんきはいせんチェックで、きけんな じょうたい（NG）は どれですか。",
+    "options": [
+      "コードがきれいに束ねられている",
+      "コードの被覆が破れて中の銅線が見えている",
+      "アース線が接続されている",
+      "ブレーカーカバーが閉まっている"
+    ],
+    "answer": 1,
+    "translation_id": "Pada gambar pemeriksaan kabel listrik, manakah kondisi berbahaya (NG)?",
+    "explanation_id": "Kabel yang kulit isolasinya terkelupas hingga kawat tembaga terlihat berisiko tinggi menyebabkan sengatan listrik dan kebakaran.",
+    "image": {
+      "required": true,
+      "src": "/images/manufacture/bab-12/soal-15.png"
+    }
+  }
+]

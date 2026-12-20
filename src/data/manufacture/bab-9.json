@@ -1,0 +1,382 @@
+[
+  {
+    "id": "mfg-bab9-01",
+    "number": 1,
+    "type": "multiple_choice",
+    "question_jp": "「安全第一（あんぜんだいいち）」の意味として正しいものはどれですか。",
+    "furigana": "「あんぜんだいいち」の いみとして ただしいものは どれですか。",
+    "options": [
+      "生産スピードを最優先にすること",
+      "何よりも安全を最も優先すること",
+      "コストを最優先に下げること",
+      "一番先に帰宅すること"
+    ],
+    "answer": 1,
+    "translation_id": "Apa arti dari istilah \"Anzen Daiichi\" (安全第一)?",
+    "explanation_id": "Anzen Daiichi berarti \"Keselamatan Nomor Satu\" — keselamatan selalu diutamakan di atas kecepatan maupun biaya.",
+    "image": {
+      "required": false
+    }
+  },
+  {
+    "id": "mfg-bab9-02",
+    "number": 2,
+    "type": "multiple_choice",
+    "question_jp": "「不良品（ふりょうひん）」の意味はどれですか。",
+    "furigana": "「ふりょうひん」の いみは どれですか。",
+    "options": [
+      "基準を満たした良品",
+      "基準を満たしていない欠陥のある製品",
+      "これから作る材料",
+      "試作品"
+    ],
+    "answer": 1,
+    "translation_id": "Apa arti dari \"Furyouhin\" (不良品)?",
+    "explanation_id": "Furyouhin adalah produk cacat / NG (Not Good) yang tidak memenuhi standar mutu.",
+    "image": {
+      "required": false
+    }
+  },
+  {
+    "id": "mfg-bab9-03",
+    "number": 3,
+    "type": "multiple_choice",
+    "question_jp": "「納期（のうき）」の意味はどれですか。",
+    "furigana": "「のうき」の いみは どれですか。",
+    "options": [
+      "製品をお客さまに届ける期限の日",
+      "工場の創業記念日",
+      "機械を修理する日",
+      "給料日"
+    ],
+    "answer": 0,
+    "translation_id": "Apa arti dari \"Nouki\" (納期)?",
+    "explanation_id": "Nouki adalah batas waktu penyerahan / pengiriman produk kepada pelanggan.",
+    "image": {
+      "required": false
+    }
+  },
+  {
+    "id": "mfg-bab9-04",
+    "number": 4,
+    "type": "multiple_choice",
+    "question_jp": "上司から「この部品を検品してください」と言われました。何をしますか。",
+    "furigana": "じょうしから「この ぶひんを けんぴんしてください」と いわれました。なにを しますか。",
+    "options": [
+      "部品を捨てる",
+      "部品の数量や品質に問題がないか検査する",
+      "部品を塗装する",
+      "部品を倉庫の奥に隠す"
+    ],
+    "answer": 1,
+    "translation_id": "Atasan berkata \"Kono buhin o kenpin shite kudasai\". Apa yang Anda lakukan?",
+    "explanation_id": "検品 (Kenpin) berarti memeriksa kesesuaian jumlah, jenis, dan kondisi/kualitas barang.",
+    "image": {
+      "required": false
+    }
+  },
+  {
+    "id": "mfg-bab9-05",
+    "number": 5,
+    "type": "multiple_choice",
+    "question_jp": "「作業手順書（さぎょうてじゅんしょ）」とは何ですか。",
+    "furigana": "「さぎょうてじゅんしょ」とは なんですか。",
+    "options": [
+      "作業の正しいやり方や順番が書かれた説明書",
+      "工場の案内地図",
+      "社員の出席簿",
+      "食堂のメニュー表"
+    ],
+    "answer": 0,
+    "translation_id": "Apa yang dimaksud dengan \"Sagyou Tejunsho\" (作業手順書)?",
+    "explanation_id": "Sagyou Tejunsho adalah dokumen SOP (Standard Operating Procedure) yang berisi urutan dan cara kerja yang benar.",
+    "image": {
+      "required": false
+    }
+  },
+  {
+    "id": "mfg-bab9-06",
+    "number": 6,
+    "type": "multiple_choice",
+    "question_jp": "「整理・整頓（せいり・せいとん）」のうち、「整理」の意味はどれですか。",
+    "furigana": "「せいり・せいとん」のうち、「せいり」の いみは どれですか。",
+    "options": [
+      "要るものと要らないものを分け、要らないものを処分すること",
+      "床を水で洗うこと",
+      "挨拶をすること",
+      "機械に油をさすこと"
+    ],
+    "answer": 0,
+    "translation_id": "Dari \"Seiri - Seiton\", apa arti dari \"Seiri\" (整理)?",
+    "explanation_id": "Seiri berarti memilah barang yang perlu dan tidak perlu, lalu membuang/menyingkirkan yang tidak perlu.",
+    "image": {
+      "required": false
+    }
+  },
+  {
+    "id": "mfg-bab9-07",
+    "number": 7,
+    "type": "multiple_choice",
+    "question_jp": "「巻き込まれ注意（まきこまれちゅうい）」の標識がある場所で気をつけることは何ですか。",
+    "furigana": "「まきこまれちゅうい」の ひょうしきが ある ばしょで きをつけることは なんですか。",
+    "options": [
+      "火傷に気をつける",
+      "回転部やローラーなどに手や服が挟まれないように気をつける",
+      "足元の段差に気をつける",
+      "感電に気をつける"
+    ],
+    "answer": 1,
+    "translation_id": "Apa yang harus diwaspadai di tempat bertanda \"Makikomare Chuui\" (巻き込まれ注意)?",
+    "explanation_id": "巻き込まれ berarti terlilit/tertarik masuk ke bagian mesin yang berputar seperti roller, gear, atau belt.",
+    "image": {
+      "required": false
+    }
+  },
+  {
+    "id": "mfg-bab9-08",
+    "number": 8,
+    "type": "multiple_choice",
+    "question_jp": "「感電注意（かんでんちゅうい）」の意味はどれですか。",
+    "furigana": "「かんでんちゅうい」の いみは どれですか。",
+    "options": [
+      "酸欠に注意",
+      "電気によるショック（感電）に注意",
+      "高所からの落下に注意",
+      "騒音に注意"
+    ],
+    "answer": 1,
+    "translation_id": "Apa arti dari \"Kanden Chuui\" (感電注意)?",
+    "explanation_id": "Kanden (感電) berarti tersengat listrik / kesetrum.",
+    "image": {
+      "required": false
+    }
+  },
+  {
+    "id": "mfg-bab9-09",
+    "number": 9,
+    "type": "multiple_choice",
+    "question_jp": "「保護具（ほごぐ）」の例として正しい組み合わせはどれですか。",
+    "furigana": "「ほごぐ」の れいとして ただしい くみあわせは どれですか。",
+    "options": [
+      "鉛筆・消しゴム・ノート",
+      "保護帽（ヘルメット）・保護メガネ・安全靴",
+      "箸・スプーン・フォーク",
+      "携帯電話・財布・鍵"
+    ],
+    "answer": 1,
+    "translation_id": "Manakah kombinasi yang tepat sebagai contoh \"Hogogu\" (保護具 / APD)?",
+    "explanation_id": "Hogogu adalah alat pelindung diri seperti helm (保護帽), kacamata pelindung (保護メガネ), dan sepatu safety (安全靴).",
+    "image": {
+      "required": false
+    }
+  },
+  {
+    "id": "mfg-bab9-10",
+    "number": 10,
+    "type": "multiple_choice",
+    "question_jp": "「在庫（ざいこ）」の意味はどれですか。",
+    "furigana": "「ざいこ」の いみは どれですか。",
+    "options": [
+      "倉庫などに保管されている材料や製品の数",
+      "壊れた機械のこと",
+      "工場の電気代",
+      "社員の人数"
+    ],
+    "answer": 0,
+    "translation_id": "Apa arti dari \"Zaiko\" (在庫)?",
+    "explanation_id": "Zaiko berarti stok/persediaan bahan baku, barang setengah jadi, maupun produk jadi di gudang.",
+    "image": {
+      "required": false
+    }
+  },
+  {
+    "id": "mfg-bab9-11",
+    "number": 11,
+    "type": "multiple_choice",
+    "question_jp": "「火気厳禁（かきげんきん）」が貼ってある場所では何をしてはいけませんか。",
+    "furigana": "「かきげんきん」が はってある ばしょでは なにを してはいけませんか。",
+    "options": [
+      "水を飲むこと",
+      "タバコを吸ったり、火や火花を出したりすること",
+      "大きな声で話すこと",
+      "台車を押すこと"
+    ],
+    "answer": 1,
+    "translation_id": "Di tempat yang tertempel tanda \"Kaki Genkin\" (火気厳禁), apa yang dilarang dilakukan?",
+    "explanation_id": "火気厳禁 berarti dilarang keras menggunakan api atau sumber percikan api (sering di area bahan mudah terbakar/pelarut).",
+    "image": {
+      "required": false
+    }
+  },
+  {
+    "id": "mfg-bab9-12",
+    "number": 12,
+    "type": "multiple_choice",
+    "question_jp": "「増し締め（ましじめ）」とはどのような作業ですか。",
+    "furigana": "「ましじめ」とは どのような さぎょうですか。",
+    "options": [
+      "緩んでいないか確認し、ボルトなどをもう一度締め直すこと",
+      "部品を壊すこと",
+      "製品を箱に詰めること",
+      "機械を分解すること"
+    ],
+    "answer": 0,
+    "translation_id": "Pekerjaan seperti apakah \"Mashijime\" (増し締め) itu?",
+    "explanation_id": "Mashijime adalah memeriksa dan mengencangkan kembali baut atau mur yang mungkin mengendur akibat getaran mesin.",
+    "image": {
+      "required": false
+    }
+  },
+  {
+    "id": "mfg-bab9-13",
+    "number": 13,
+    "type": "multiple_choice",
+    "question_jp": "「異音（いおん）」がしたと言われた場合、どのような音ですか。",
+    "furigana": "「いおん」が したと いわれた ばあい、どのような おとですか。",
+    "options": [
+      "とてもきれいな音楽",
+      "いつもと違う異常な音",
+      "とても静かな音",
+      "昼休みのチャイム"
+    ],
+    "answer": 1,
+    "translation_id": "Jika dikatakan terdengar \"Ion\" (異音), suara seperti apakah itu?",
+    "explanation_id": "Ion (異音) adalah suara tidak wajar / suara aneh yang menandakan keabnormalan atau kerusakan mesin.",
+    "image": {
+      "required": false
+    }
+  },
+  {
+    "id": "mfg-bab9-14",
+    "number": 14,
+    "type": "multiple_choice",
+    "question_jp": "「出荷（しゅっか）」の意味はどれですか。",
+    "furigana": "「しゅっか」の いみは どれですか。",
+    "options": [
+      "材料を工場に受け入れること",
+      "完成した製品を工場から取引先へ送り出すこと",
+      "機械を掃除すること",
+      "会議を始めること"
+    ],
+    "answer": 1,
+    "translation_id": "Apa arti dari \"Shukka\" (出荷)?",
+    "explanation_id": "Shukka adalah pengiriman produk jadi dari pabrik menuju pelanggan atau gudang distribusi.",
+    "image": {
+      "required": false
+    }
+  },
+  {
+    "id": "mfg-bab9-15",
+    "number": 15,
+    "type": "multiple_choice",
+    "question_jp": "「入荷（にゅうか）」の意味はどれですか。",
+    "furigana": "「にゅうか」の いみは どれですか。",
+    "options": [
+      "材料や部品が工場に届くこと",
+      "製品を捨てること",
+      "工場を見学すること",
+      "残業すること"
+    ],
+    "answer": 0,
+    "translation_id": "Apa arti dari \"Nyuuka\" (入荷)?",
+    "explanation_id": "Nyuuka adalah penerimaan/masuknya bahan baku atau barang kiriman ke dalam pabrik atau gudang.",
+    "image": {
+      "required": false
+    }
+  },
+  {
+    "id": "mfg-bab9-16",
+    "number": 16,
+    "type": "multiple_choice",
+    "question_jp": "「仕分け（しわけ）」の意味として正しいのはどれですか。",
+    "furigana": "「しわけ」の いみとして ただしいのは どれですか。",
+    "options": [
+      "種類やサイズ・行き先ごとに分けること",
+      "全部を1つの袋に混ぜること",
+      "機械を止めること",
+      "休憩をとること"
+    ],
+    "answer": 0,
+    "translation_id": "Apa arti yang benar dari \"Shiwake\" (仕分け)?",
+    "explanation_id": "Shiwake adalah menyortir/memilah barang berdasarkan jenis, ukuran, atau tujuan pengiriman.",
+    "image": {
+      "required": false
+    }
+  },
+  {
+    "id": "mfg-bab9-17",
+    "number": 17,
+    "type": "multiple_choice",
+    "question_jp": "「注意喚起（ちゅういかんき）」の意味はどれですか。",
+    "furigana": "「ちゅういかんき」の いみは どれですか。",
+    "options": [
+      "危険やミスが起きないようにみんなに気をつけるよう呼びかけること",
+      "作業をサボること",
+      "製品を安く売ること",
+      "休日を増やすこと"
+    ],
+    "answer": 0,
+    "translation_id": "Apa arti dari \"Chuui Kanki\" (注意喚起)?",
+    "explanation_id": "Chuui Kanki adalah mengingatkan atau mengimbau agar berhati-hati supaya bahaya atau kesalahan tidak terjadi.",
+    "image": {
+      "required": false
+    }
+  },
+  {
+    "id": "mfg-bab9-18",
+    "number": 18,
+    "type": "multiple_choice",
+    "question_jp": "「段取り（だんどり）」とは何のことですか。",
+    "furigana": "「だんどり」とは なんのことですか。",
+    "options": [
+      "作業を始める前の準備や段取り替え（金型交換など）のこと",
+      "階段を走ること",
+      "昼食を食べること",
+      "帰りの挨拶"
+    ],
+    "answer": 0,
+    "translation_id": "Apa yang dimaksud dengan \"Dandori\" (段取り)?",
+    "explanation_id": "Dandori adalah persiapan sebelum pekerjaan dimulai, termasuk penyiapan bahan, alat, atau pergantian cetakan (段取り替え).",
+    "image": {
+      "required": false
+    }
+  },
+  {
+    "id": "mfg-bab9-19",
+    "number": 19,
+    "type": "multiple_choice",
+    "question_jp": "「改善（かいぜん）」の意味はどれですか。",
+    "furigana": "「かいぜん」の いみは どれですか。",
+    "options": [
+      "悪い点やムダを直して、より良くすること",
+      "ルールを無視すること",
+      "仕事を減らして休むこと",
+      "古い機械をそのまま放置すること"
+    ],
+    "answer": 0,
+    "translation_id": "Apa arti dari \"Kaizen\" (改善)?",
+    "explanation_id": "Kaizen adalah perbaikan terus-menerus untuk menghilangkan pemborosan dan meningkatkan keselamatan, kualitas, serta efisiensi.",
+    "image": {
+      "required": false
+    }
+  },
+  {
+    "id": "mfg-bab9-20",
+    "number": 20,
+    "type": "multiple_choice",
+    "question_jp": "上司に質問や相談をしたいとき、最初に言うべき一言として適切なのはどれですか。",
+    "furigana": "じょうしに しつもんや そうだんを したいとき、さいしょに いうべき ひとこととして てきせつなのは どれですか。",
+    "options": [
+      "「おい、ちょっと来て」",
+      "「すみません、今よろしいでしょうか。〇〇について相談があります」",
+      "「これ、やっといて」",
+      "何も言わずに後ろに立つ"
+    ],
+    "answer": 1,
+    "translation_id": "Saat ingin bertanya atau berkonsultasi ke atasan, kalimat pembuka mana yang tepat?",
+    "explanation_id": "Awali dengan sopan menanyakan kesediaan waktu atasan (\"Sumimasen, ima yoroshii deshou ka...\") lalu sampaikan inti topik.",
+    "image": {
+      "required": false
+    }
+  }
+]

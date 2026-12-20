@@ -1,0 +1,771 @@
+import React, { useEffect, useMemo, useState } from 'react';
+import {
+  ArrowLeft,
+  ArrowRight,
+  Award,
+  CheckCircle2,
+  Eye,
+  EyeOff,
+  Factory,
+  Image as ImageIcon,
+  Languages,
+  LayoutGrid,
+  RotateCcw,
+  Sparkles,
+  Wrench,
+  X,
+  XCircle,
+  ZoomIn,
+} from 'lucide-react';
+import {
+  MANUFACTURE_CHAPTERS,
+  MANUFACTURE_COVER_URL,
+  getManufactureCorrectIndex,
+  getManufactureQuestions,
+  isManufactureAnswerCorrect,
+  loadManufactureProgress,
+  saveManufactureChapterScore,
+} from '../../data/manufacture';
+import type {
+  ManufactureChapterMeta,
+  ManufactureChapterProgress,
+  ManufactureQuestion,
+} from '../../types/manufacture';
+
+export interface ManufactureHubViewProps {
+  onBack: () => void;
+}
+
+const OPTION_LETTERS = ['A', 'B', 'C', 'D'];
+
+export const ManufactureHubView: React.FC<ManufactureHubViewProps> = ({ onBack }) => {
+  const [progressMap, setProgressMap] = useState<Record<number, ManufactureChapterProgress>>(() =>
+    loadManufactureProgress(),
+  );
+  const [activeBab, setActiveBab] = useState<number | null>(null);
+  const [currentIndex, setCurrentIndex] = useState(0);
+  const [answers, setAnswers] = useState<Record<string, number>>({});
+  const [showFurigana, setShowFurigana] = useState(true);
+  const [showNavGrid, setShowNavGrid] = useState(false);
+  const [submitted, setSubmitted] = useState(false);
+  const [lightboxSrc, setLightboxSrc] = useState<string | null>(null);
+  const [brokenImages, setBrokenImages] = useState<Record<string, boolean>>({});
+
+  const activeChapter: ManufactureChapterMeta | null = useMemo(
+    () => MANUFACTURE_CHAPTERS.find((c) => c.bab === activeBab) || null,
+    [activeBab],
+  );
+
+  const questions: ManufactureQuestion[] = useMemo(
+    () => (activeBab !== null ? getManufactureQuestions(activeBab) : []),
+    [activeBab],
+  );
+
+  const currentQuestion: ManufactureQuestion | null = questions[currentIndex] || null;
+
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, [activeBab, submitted]);
+
+  const startChapter = (bab: number) => {
+    setActiveBab(bab);
+    setCurrentIndex(0);
+    setAnswers({});
+    setSubmitted(false);
+    setShowNavGrid(false);
+    setLightboxSrc(null);
+  };
+
+  const handleSelectOption = (questionId: string, optionIdx: number) => {
+    if (submitted) return;
+    setAnswers((prev) => ({ ...prev, [questionId]: optionIdx }));
+  };
+
+  const handleSubmitQuiz = () => {
+    if (!activeChapter || questions.length === 0) return;
+    let correctCount = 0;
+    for (const q of questions) {
+      if (isManufactureAnswerCorrect(q, answers[q.id])) {
+        correctCount += 1;
+      }
+    }
+    const updated = saveManufactureChapterScore(
+      activeChapter.bab,
+      correctCount,
+      questions.length,
+    );
+    setProgressMap(updated);
+    setSubmitted(true);
+  };
+
+  const totalCompletedChapters = Object.keys(progressMap).length;
+  const totalBestPoints = Object.values(progressMap).reduce((sum, p) => sum + p.bestScore, 0);
+
+  // ==================== 1. DASHBOARD SUB-BAB (9 GRID CARDS) ====================
+  if (activeBab === null || !activeChapter) {
+    return (
+      <section aria-label="Menu Manufacture SSW" className="space-y-5 animate-fade-up">
+        {/* Top Header */}
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <button
+            type="button"
+            onClick={onBack}
+            className="min-h-[40px] px-3.5 py-2 rounded-2xl bg-white dark:bg-[#131722] border border-[#E5E7EB] dark:border-white/12 text-xs font-bold text-[#1E2238] dark:text-white inline-flex items-center gap-1.5 hover:bg-[#EEF0F4] dark:hover:bg-white/10 transition-colors"
+          >
+            <ArrowLeft className="w-4 h-4" />
+            <span>Kembali ke Beranda</span>
+          </button>
+
+          <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-orange-50 dark:bg-orange-500/15 border border-orange-200 dark:border-orange-400/30 text-orange-700 dark:text-orange-300 text-xs font-extrabold">
+            <Factory className="w-3.5 h-3.5" />
+            <span>SSW Manufaktur · 特定技能1号</span>
+          </div>
+        </div>
+
+        {/* Hero Cover Card */}
+        <div className="bento-card rounded-3xl overflow-hidden">
+          <div className="grid grid-cols-1 md:grid-cols-12 items-stretch">
+            <div className="md:col-span-5 relative bg-orange-50 dark:bg-[#181C2A] min-h-[210px] max-h-[280px] overflow-hidden">
+              <img
+                src={MANUFACTURE_COVER_URL}
+                alt="SSW Manufaktur - Anggi Sensei"
+                className="w-full h-full object-cover object-top"
+              />
+            </div>
+
+            <div className="md:col-span-7 p-5 sm:p-7 flex flex-col justify-between gap-4">
+              <div className="space-y-2">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#FFF7ED] dark:bg-orange-500/15 border border-[#FED7AA] dark:border-orange-400/30 text-[#C2410C] dark:text-orange-300 text-[11px] font-extrabold">
+                    <Wrench className="w-3 h-3" />
+                    <span>MANUFACTURE</span>
+                  </span>
+                  <span className="px-2.5 py-1 rounded-full bg-[#F6F7F9] dark:bg-white/10 border border-[#E5E7EB] dark:border-white/12 text-[#1E2238] dark:text-zinc-200 text-[11px] font-bold font-mono-tabular">
+                    9 Bab · 210 Soal
+                  </span>
+                </div>
+                <h1 className="text-xl sm:text-2xl font-extrabold text-[#1E2238] dark:text-white tracking-tight">
+                  Latihan Soal SSW Manufaktur
+                </h1>
+                <p className="font-jp text-sm font-semibold text-[#64748B] dark:text-zinc-400">
+                  工業製品製造業 対策問題集 · Kurikulum JAIM · アンギ先生
+                </p>
+              </div>
+
+              {/* Overview Strip */}
+              <div className="grid grid-cols-3 gap-2.5 pt-1">
+                <div className="rounded-2xl bg-[#F6F7F9] dark:bg-white/5 border border-[#E5E7EB] dark:border-white/10 p-3">
+                  <div className="text-[11px] font-semibold text-[#64748B] dark:text-zinc-400">
+                    Total Soal
+                  </div>
+                  <div className="text-lg font-extrabold text-[#1E2238] dark:text-white font-mono-tabular">
+                    210
+                  </div>
+                </div>
+                <div className="rounded-2xl bg-[#F6F7F9] dark:bg-white/5 border border-[#E5E7EB] dark:border-white/10 p-3">
+                  <div className="text-[11px] font-semibold text-[#64748B] dark:text-zinc-400">
+                    Bab Selesai
+                  </div>
+                  <div className="text-lg font-extrabold text-emerald-600 dark:text-emerald-400 font-mono-tabular">
+                    {totalCompletedChapters} / 9
+                  </div>
+                </div>
+                <div className="rounded-2xl bg-[#F6F7F9] dark:bg-white/5 border border-[#E5E7EB] dark:border-white/10 p-3">
+                  <div className="text-[11px] font-semibold text-[#64748B] dark:text-zinc-400">
+                    Skor Terbaik
+                  </div>
+                  <div className="text-lg font-extrabold text-[#FF4F38] font-mono-tabular">
+                    {totalBestPoints} pt
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* 9 Grid Cards Sub-bab */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          {MANUFACTURE_CHAPTERS.map((ch) => {
+            const prog = progressMap[ch.bab];
+            return (
+              <button
+                key={ch.bab}
+                type="button"
+                onClick={() => startChapter(ch.bab)}
+                className="group bento-card-interactive rounded-3xl p-5 text-left flex flex-col justify-between gap-4"
+              >
+                <div className="space-y-3 w-full">
+                  <div className="flex items-center justify-between gap-2">
+                    <span
+                      className={`px-3 py-1 rounded-full border text-xs font-extrabold font-mono-tabular ${ch.accentBg} ${ch.accentBorder} ${ch.accentText}`}
+                    >
+                      Bab {ch.bab}
+                    </span>
+                    <div className="flex items-center gap-1.5">
+                      {ch.hasImages && (
+                        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-purple-50 dark:bg-purple-500/15 border border-purple-200 dark:border-purple-400/30 text-purple-700 dark:text-purple-300 text-[11px] font-bold">
+                          <ImageIcon className="w-3 h-3" />
+                          <span>Bergambar</span>
+                        </span>
+                      )}
+                      <span className="px-2.5 py-1 rounded-full bg-[#F6F7F9] dark:bg-white/10 border border-[#E5E7EB] dark:border-white/12 text-[#1E2238] dark:text-zinc-200 text-[11px] font-bold font-mono-tabular">
+                        {ch.questionCount} Soal
+                      </span>
+                    </div>
+                  </div>
+
+                  <div>
+                    <h2 className="text-base font-extrabold text-[#1E2238] dark:text-white leading-snug">
+                      {ch.title}
+                    </h2>
+                    <p className="text-xs text-[#64748B] dark:text-zinc-400 mt-1 line-clamp-2">
+                      {ch.subtitle}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="w-full pt-3 border-t border-[#E5E7EB]/80 dark:border-white/10 flex items-center justify-between gap-2 text-xs font-bold">
+                  <div className="flex items-center gap-2">
+                    <span className="text-[#64748B] dark:text-zinc-400">
+                      {ch.questionTypeLabel}
+                    </span>
+                    {prog && (
+                      <span className="px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-500/15 border border-emerald-200 dark:border-emerald-400/30 text-emerald-700 dark:text-emerald-300 font-mono-tabular text-[11px]">
+                        {prog.bestScore}/{prog.totalQuestions} pt
+                      </span>
+                    )}
+                  </div>
+                  <span className="inline-flex items-center gap-1 text-[#FF4F38] group-hover:translate-x-0.5 transition-transform">
+                    <span>Mulai</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </span>
+                </div>
+              </button>
+            );
+          })}
+        </div>
+      </section>
+    );
+  }
+
+  // ==================== 2. HASIL & PEMBAHASAN SKOR AKHIR ====================
+  if (submitted) {
+    let correctCount = 0;
+    const wrongQuestions: Array<{
+      q: ManufactureQuestion;
+      userIdx: number | undefined;
+      correctIdx: number;
+    }> = [];
+
+    for (const q of questions) {
+      const userIdx = answers[q.id];
+      const correctIdx = getManufactureCorrectIndex(q);
+      if (userIdx === correctIdx) {
+        correctCount += 1;
+      } else {
+        wrongQuestions.push({ q, userIdx, correctIdx });
+      }
+    }
+
+    const totalPoints = correctCount; // 1 soal benar = 1 poin (bilangan bulat)
+    const maxPoints = questions.length;
+    const wrongCount = wrongQuestions.length;
+
+    return (
+      <section aria-label="Hasil Kuis Manufacture" className="space-y-5 animate-fade-up pb-10">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <button
+            type="button"
+            onClick={() => setActiveBab(null)}
+            className="min-h-[40px] px-3.5 py-2 rounded-2xl bg-white dark:bg-[#131722] border border-[#E5E7EB] dark:border-white/12 text-xs font-bold text-[#1E2238] dark:text-white inline-flex items-center gap-1.5 hover:bg-[#EEF0F4] dark:hover:bg-white/10 transition-colors"
+          >
+            <ArrowLeft className="w-4 h-4" />
+            <span>Daftar 9 Bab</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setShowFurigana((v) => !v)}
+            className={`min-h-[40px] px-3.5 py-2 rounded-2xl border text-xs font-bold inline-flex items-center gap-1.5 transition-colors ${
+              showFurigana
+                ? 'bg-indigo-50 dark:bg-indigo-500/20 border-indigo-200 dark:border-indigo-400/35 text-indigo-700 dark:text-indigo-200'
+                : 'bg-white dark:bg-[#131722] border-[#E5E7EB] dark:border-white/12 text-[#64748B] dark:text-zinc-300'
+            }`}
+          >
+            {showFurigana ? <Eye className="w-4 h-4" /> : <EyeOff className="w-4 h-4" />}
+            <span>Furigana: {showFurigana ? 'ON' : 'OFF'}</span>
+          </button>
+        </div>
+
+        {/* Score Summary Card */}
+        <div className="bento-card rounded-3xl p-6 sm:p-8 space-y-5">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="space-y-1">
+              <span
+                className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full border text-xs font-extrabold font-mono-tabular ${activeChapter.accentBg} ${activeChapter.accentBorder} ${activeChapter.accentText}`}
+              >
+                Bab {activeChapter.bab} · {activeChapter.title}
+              </span>
+              <h1 className="text-2xl sm:text-3xl font-extrabold text-[#1E2238] dark:text-white pt-1">
+                Ringkasan Skor Latihan
+              </h1>
+              <p className="text-xs text-[#64748B] dark:text-zinc-400">
+                Penilaian bilangan bulat: 1 soal benar = 1 poin.
+              </p>
+            </div>
+
+            <div className="rounded-3xl bg-[#1E2238] dark:bg-white/10 text-white px-6 py-4 text-center shrink-0">
+              <div className="text-[11px] uppercase tracking-wider text-zinc-300 font-bold">
+                Total Poin
+              </div>
+              <div className="text-3xl sm:text-4xl font-extrabold font-mono-tabular mt-0.5">
+                {totalPoints}{' '}
+                <span className="text-lg font-bold text-zinc-300">/ {maxPoints}</span>
+              </div>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+            <div className="rounded-2xl bg-emerald-50 dark:bg-emerald-500/15 border border-emerald-200 dark:border-emerald-400/30 p-3.5">
+              <div className="text-xs font-bold text-emerald-700 dark:text-emerald-300 flex items-center gap-1.5">
+                <CheckCircle2 className="w-4 h-4" />
+                <span>Jawaban Benar</span>
+              </div>
+              <div className="text-2xl font-extrabold text-emerald-800 dark:text-emerald-200 font-mono-tabular mt-1">
+                {correctCount} Poin
+              </div>
+            </div>
+
+            <div className="rounded-2xl bg-rose-50 dark:bg-rose-500/15 border border-rose-200 dark:border-rose-400/30 p-3.5">
+              <div className="text-xs font-bold text-rose-700 dark:text-rose-300 flex items-center gap-1.5">
+                <XCircle className="w-4 h-4" />
+                <span>Jawaban Salah / Kosong</span>
+              </div>
+              <div className="text-2xl font-extrabold text-rose-800 dark:text-rose-200 font-mono-tabular mt-1">
+                {wrongCount} Soal
+              </div>
+            </div>
+
+            <div className="col-span-2 sm:col-span-1 flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => startChapter(activeChapter.bab)}
+                className="w-full min-h-[48px] px-4 py-3 rounded-2xl bg-[#FF4F38] hover:bg-[#e5432e] text-white text-xs font-extrabold inline-flex items-center justify-center gap-2 transition-colors"
+              >
+                <RotateCcw className="w-4 h-4" />
+                <span>Ulangi Bab {activeChapter.bab}</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        {/* Pembahasan Soal yang Dijawab Salah */}
+        {wrongQuestions.length === 0 ? (
+          <div className="bento-card rounded-3xl p-8 text-center space-y-2">
+            <div className="w-12 h-12 rounded-2xl bg-emerald-100 dark:bg-emerald-500/20 text-emerald-600 dark:text-emerald-300 flex items-center justify-center mx-auto">
+              <Award className="w-6 h-6" />
+            </div>
+            <h2 className="text-lg font-extrabold text-[#1E2238] dark:text-white">
+              Sempurna! Semua Soal Dijawab Benar ({totalPoints}/{maxPoints})
+            </h2>
+            <p className="text-xs text-[#64748B] dark:text-zinc-400">
+              Tidak ada soal yang salah pada percobaan ini. Mantap, lanjutkan ke bab berikutnya!
+            </p>
+          </div>
+        ) : (
+          <div className="space-y-4">
+            <div className="flex items-center gap-2 px-1">
+              <Sparkles className="w-4 h-4 text-[#FF4F38]" />
+              <h2 className="text-base font-extrabold text-[#1E2238] dark:text-white">
+                Pembahasan & Terjemahan Soal yang Salah ({wrongQuestions.length} Soal)
+              </h2>
+            </div>
+
+            {wrongQuestions.map(({ q, userIdx, correctIdx }) => (
+              <article key={q.id} className="bento-card rounded-3xl p-5 sm:p-6 space-y-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="px-3 py-1 rounded-full bg-rose-50 dark:bg-rose-500/15 border border-rose-200 dark:border-rose-400/30 text-rose-700 dark:text-rose-300 text-xs font-extrabold font-mono-tabular">
+                    Soal #{q.number}
+                  </span>
+                  <span className="text-[11px] font-bold text-[#64748B] dark:text-zinc-400">
+                    {q.type === 'boolean' ? 'Benar / Salah' : 'Pilihan Ganda'}
+                  </span>
+                </div>
+
+                <div className="space-y-1.5">
+                  <p className="font-jp text-base sm:text-lg font-bold text-[#1E2238] dark:text-white leading-relaxed">
+                    {q.question_jp}
+                  </p>
+                  {showFurigana && q.furigana && (
+                    <p className="font-jp text-xs sm:text-sm text-indigo-600 dark:text-indigo-300 leading-relaxed">
+                      {q.furigana}
+                    </p>
+                  )}
+                </div>
+
+                {/* Image slot in review if required */}
+                {q.image.required && (
+                  <div className="rounded-2xl border border-[#E5E7EB] dark:border-white/12 bg-[#F6F7F9] dark:bg-white/5 p-3">
+                    {q.image.src && !brokenImages[q.id] ? (
+                      <div className="relative group">
+                        <img
+                          src={q.image.src}
+                          alt={`Ilustrasi Soal ${q.number}`}
+                          onError={() => setBrokenImages((p) => ({ ...p, [q.id]: true }))}
+                          className="max-h-[220px] mx-auto rounded-xl object-contain"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => setLightboxSrc(q.image.src!)}
+                          className="mt-2 mx-auto inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white dark:bg-[#131722] border border-[#E5E7EB] dark:border-white/15 text-xs font-bold text-[#1E2238] dark:text-white"
+                        >
+                          <ZoomIn className="w-3.5 h-3.5" />
+                          <span>Perbesar Gambar</span>
+                        </button>
+                      </div>
+                    ) : (
+                      <div className="text-xs text-[#64748B] dark:text-zinc-400 flex items-center gap-2 py-2">
+                        <ImageIcon className="w-4 h-4 shrink-0" />
+                        <span>Slot Gambar PDF Soal #{q.number} ({q.image.src || 'Belum diunggah'})</span>
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+                  <div className="rounded-2xl bg-rose-50 dark:bg-rose-500/15 border border-rose-200 dark:border-rose-400/30 p-3">
+                    <div className="font-bold text-rose-700 dark:text-rose-300">
+                      Jawaban Anda:
+                    </div>
+                    <div className="font-jp font-semibold text-rose-900 dark:text-rose-100 mt-0.5">
+                      {userIdx !== undefined ? q.options[userIdx] : 'Tidak dijawab'}
+                    </div>
+                  </div>
+
+                  <div className="rounded-2xl bg-emerald-50 dark:bg-emerald-500/15 border border-emerald-200 dark:border-emerald-400/30 p-3">
+                    <div className="font-bold text-emerald-700 dark:text-emerald-300">
+                      Jawaban Benar:
+                    </div>
+                    <div className="font-jp font-semibold text-emerald-900 dark:text-emerald-100 mt-0.5">
+                      {q.options[correctIdx]}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="rounded-2xl bg-[#F6F7F9] dark:bg-white/5 border border-[#E5E7EB] dark:border-white/10 p-4 space-y-2 text-xs leading-relaxed">
+                  <div>
+                    <span className="font-extrabold text-[#1E2238] dark:text-white inline-flex items-center gap-1">
+                      <Languages className="w-3.5 h-3.5 text-indigo-500" />
+                      <span>Terjemahan:</span>
+                    </span>{' '}
+                    <span className="text-[#475569] dark:text-zinc-300">{q.translation_id}</span>
+                  </div>
+                  <div className="pt-1 border-t border-[#E5E7EB]/80 dark:border-white/10">
+                    <span className="font-extrabold text-[#1E2238] dark:text-white">
+                      Pembahasan:
+                    </span>{' '}
+                    <span className="text-[#334155] dark:text-zinc-200">{q.explanation_id}</span>
+                  </div>
+                </div>
+              </article>
+            ))}
+          </div>
+        )}
+
+        {lightboxSrc && (
+          <div
+            role="dialog"
+            aria-modal="true"
+            onClick={() => setLightboxSrc(null)}
+            className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4"
+          >
+            <div
+              onClick={(e) => e.stopPropagation()}
+              className="relative max-w-4xl w-full bg-white dark:bg-[#131722] rounded-3xl p-3 sm:p-4 shadow-2xl"
+            >
+              <button
+                type="button"
+                onClick={() => setLightboxSrc(null)}
+                aria-label="Tutup perbesaran gambar"
+                className="absolute top-3 right-3 w-9 h-9 rounded-full bg-black/70 text-white flex items-center justify-center hover:bg-black"
+              >
+                <X className="w-5 h-5" />
+              </button>
+              <img
+                src={lightboxSrc}
+                alt="Perbesaran gambar soal"
+                className="max-h-[80vh] w-full object-contain rounded-2xl"
+              />
+            </div>
+          </div>
+        )}
+      </section>
+    );
+  }
+
+  // ==================== 3. KOMPONEN KUIS AKTIF ====================
+  const answeredCount = questions.filter((q) => answers[q.id] !== undefined).length;
+  const progressPct = questions.length > 0 ? Math.round(((currentIndex + 1) / questions.length) * 100) : 0;
+
+  return (
+    <section aria-label="Kuis Manufacture" className="space-y-4 animate-fade-up pb-24">
+      {/* Sticky Top Bar */}
+      <div className="sticky top-2 z-20 rounded-2xl bg-white/95 dark:bg-[#131722]/95 backdrop-blur-md border border-[#E5E7EB] dark:border-white/12 px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 shadow-sm">
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setActiveBab(null)}
+            className="min-h-[38px] px-3 py-1.5 rounded-xl bg-[#F6F7F9] dark:bg-white/10 text-xs font-bold text-[#1E2238] dark:text-white inline-flex items-center gap-1.5 hover:bg-[#E5E7EB] dark:hover:bg-white/15"
+          >
+            <ArrowLeft className="w-3.5 h-3.5" />
+            <span>Bab {activeChapter.bab}</span>
+          </button>
+          <span className="hidden sm:inline text-xs font-extrabold text-[#1E2238] dark:text-white">
+            {activeChapter.title}
+          </span>
+        </div>
+
+        <div className="flex items-center gap-2">
+          {/* Toggle Furigana */}
+          <button
+            type="button"
+            onClick={() => setShowFurigana((v) => !v)}
+            className={`min-h-[38px] px-3 py-1.5 rounded-xl border text-xs font-bold inline-flex items-center gap-1.5 transition-colors ${
+              showFurigana
+                ? 'bg-indigo-50 dark:bg-indigo-500/20 border-indigo-200 dark:border-indigo-400/35 text-indigo-700 dark:text-indigo-200'
+                : 'bg-[#F6F7F9] dark:bg-white/10 border-[#E5E7EB] dark:border-white/12 text-[#64748B] dark:text-zinc-300'
+            }`}
+          >
+            {showFurigana ? <Eye className="w-3.5 h-3.5" /> : <EyeOff className="w-3.5 h-3.5" />}
+            <span>ふりがな {showFurigana ? 'ON' : 'OFF'}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setShowNavGrid((v) => !v)}
+            className="min-h-[38px] px-3 py-1.5 rounded-xl bg-[#F6F7F9] dark:bg-white/10 border border-[#E5E7EB] dark:border-white/12 text-xs font-bold text-[#1E2238] dark:text-white inline-flex items-center gap-1.5 font-mono-tabular"
+          >
+            <LayoutGrid className="w-3.5 h-3.5" />
+            <span>
+              {currentIndex + 1} / {questions.length}
+            </span>
+          </button>
+        </div>
+      </div>
+
+      {/* Progress Bar */}
+      <div className="space-y-1">
+        <div className="h-2 rounded-full bg-[#E5E7EB] dark:bg-white/10 overflow-hidden">
+          <div
+            className="h-full bg-[#FF4F38] transition-all duration-300"
+            style={{ width: `${progressPct}%` }}
+          />
+        </div>
+        <div className="flex items-center justify-between text-[11px] font-semibold text-[#64748B] dark:text-zinc-400 font-mono-tabular">
+          <span>Terjawab: {answeredCount} / {questions.length}</span>
+          <span>1 Soal Benar = 1 Poin</span>
+        </div>
+      </div>
+
+      {/* Collapsible Question Number Grid */}
+      {showNavGrid && (
+        <div className="bento-card rounded-2xl p-4 grid grid-cols-5 sm:grid-cols-10 gap-2">
+          {questions.map((q, idx) => {
+            const isAnswered = answers[q.id] !== undefined;
+            const isCurrent = idx === currentIndex;
+            return (
+              <button
+                key={q.id}
+                type="button"
+                onClick={() => {
+                  setCurrentIndex(idx);
+                  setShowNavGrid(false);
+                }}
+                className={`h-9 rounded-xl text-xs font-extrabold font-mono-tabular border transition-colors ${
+                  isCurrent
+                    ? 'bg-[#FF4F38] border-[#FF4F38] text-white'
+                    : isAnswered
+                    ? 'bg-indigo-50 dark:bg-indigo-500/20 border-indigo-200 dark:border-indigo-400/35 text-indigo-700 dark:text-indigo-200'
+                    : 'bg-[#F6F7F9] dark:bg-white/5 border-[#E5E7EB] dark:border-white/12 text-[#64748B] dark:text-zinc-400'
+                }`}
+              >
+                {q.number}
+              </button>
+            );
+          })}
+        </div>
+      )}
+
+      {/* Active Question Card */}
+      {currentQuestion && (
+        <div className="bento-card rounded-3xl p-5 sm:p-7 space-y-5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="px-3 py-1 rounded-full bg-[#1E2238] dark:bg-white/15 text-white text-xs font-extrabold font-mono-tabular">
+              Soal #{currentQuestion.number}
+            </span>
+            <span className="px-3 py-1 rounded-full bg-[#F6F7F9] dark:bg-white/10 border border-[#E5E7EB] dark:border-white/12 text-[#64748B] dark:text-zinc-300 text-xs font-bold">
+              {currentQuestion.type === 'boolean' ? 'Benar / Salah (○ / ×)' : 'Pilihan Ganda'}
+            </span>
+          </div>
+
+          {/* Japanese Question + Optional Furigana */}
+          <div className="space-y-2">
+            <h2 className="font-jp text-lg sm:text-xl font-bold text-[#1E2238] dark:text-white leading-relaxed">
+              {currentQuestion.question_jp}
+            </h2>
+            {showFurigana && currentQuestion.furigana && (
+              <p className="font-jp text-xs sm:text-sm font-medium text-indigo-600 dark:text-indigo-300 bg-indigo-50/70 dark:bg-indigo-500/10 border border-indigo-100 dark:border-indigo-400/20 rounded-xl px-3.5 py-2 leading-relaxed">
+                {currentQuestion.furigana}
+              </p>
+            )}
+          </div>
+
+          {/* Image Slot when image.required === true */}
+          {currentQuestion.image.required && (
+            <div className="rounded-2xl border border-[#E5E7EB] dark:border-white/12 bg-[#F6F7F9] dark:bg-white/5 p-4 space-y-3">
+              <div className="flex items-center justify-between gap-2">
+                <span className="inline-flex items-center gap-1.5 text-xs font-bold text-purple-700 dark:text-purple-300">
+                  <ImageIcon className="w-4 h-4" />
+                  <span>Gambar Ilustrasi Soal #{currentQuestion.number}</span>
+                </span>
+                {currentQuestion.image.src && !brokenImages[currentQuestion.id] && (
+                  <button
+                    type="button"
+                    onClick={() => setLightboxSrc(currentQuestion.image.src!)}
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-white dark:bg-[#131722] border border-[#E5E7EB] dark:border-white/15 text-xs font-bold text-[#1E2238] dark:text-white hover:bg-[#EEF0F4]"
+                  >
+                    <ZoomIn className="w-3.5 h-3.5" />
+                    <span>Zoom</span>
+                  </button>
+                )}
+              </div>
+
+              {currentQuestion.image.src && !brokenImages[currentQuestion.id] ? (
+                <button
+                  type="button"
+                  onClick={() => setLightboxSrc(currentQuestion.image.src!)}
+                  className="block w-full overflow-hidden rounded-xl bg-white dark:bg-[#0D1017] p-2 cursor-zoom-in"
+                >
+                  <img
+                    src={currentQuestion.image.src}
+                    alt={`Gambar Soal ${currentQuestion.number}`}
+                    onError={() =>
+                      setBrokenImages((prev) => ({ ...prev, [currentQuestion.id]: true }))
+                    }
+                    className="max-h-[320px] w-full object-contain mx-auto rounded-lg"
+                  />
+                </button>
+              ) : (
+                <div className="rounded-xl border border-dashed border-purple-300 dark:border-purple-400/40 bg-white/80 dark:bg-black/20 p-6 text-center space-y-1.5">
+                  <ImageIcon className="w-7 h-7 mx-auto text-purple-500" />
+                  <p className="text-xs font-bold text-[#1E2238] dark:text-white">
+                    Slot Gambar Asli PDF (Bab {activeChapter.bab} — Soal #{currentQuestion.number})
+                  </p>
+                  <p className="text-[11px] text-[#64748B] dark:text-zinc-400 font-mono-tabular">
+                    Path: {currentQuestion.image.src || `/images/manufacture/bab-${activeChapter.bab}/soal-${String(currentQuestion.number).padStart(2, '0')}.png`}
+                  </p>
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* Answer Options */}
+          <div className="grid grid-cols-1 gap-2.5 pt-1">
+            {currentQuestion.options.map((opt, idx) => {
+              const selected = answers[currentQuestion.id] === idx;
+              return (
+                <button
+                  key={`${currentQuestion.id}-opt-${idx}`}
+                  type="button"
+                  onClick={() => handleSelectOption(currentQuestion.id, idx)}
+                  className={`w-full text-left rounded-2xl p-3.5 sm:p-4 border transition-all flex items-center gap-3 ${
+                    selected
+                      ? 'bg-[#EEF2FF] dark:bg-[#6366F1]/20 border-[#6366F1] ring-1 ring-[#6366F1] text-[#1E2238] dark:text-white'
+                      : 'bg-white dark:bg-[#0F131D] border-[#E5E7EB] dark:border-white/12 hover:border-[#CBD5E1] dark:hover:border-white/25 text-[#1E2238] dark:text-zinc-100'
+                  }`}
+                >
+                  <span
+                    className={`w-8 h-8 rounded-full border flex items-center justify-center text-xs font-extrabold font-mono-tabular shrink-0 ${
+                      selected
+                        ? 'bg-[#6366F1] border-[#6366F1] text-white'
+                        : 'bg-[#F6F7F9] dark:bg-white/10 border-[#E5E7EB] dark:border-white/15 text-[#64748B] dark:text-zinc-300'
+                    }`}
+                  >
+                    {currentQuestion.type === 'boolean' ? (idx === 0 ? '○' : '×') : OPTION_LETTERS[idx]}
+                  </span>
+                  <span className="font-jp text-sm sm:text-base font-semibold leading-snug">
+                    {opt}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
+      {/* Sticky Bottom Controls */}
+      <div className="fixed bottom-16 sm:bottom-4 left-0 right-0 z-20 px-4 pointer-events-none">
+        <div className="max-w-3xl mx-auto pointer-events-auto rounded-2xl bg-white/95 dark:bg-[#131722]/95 backdrop-blur-md border border-[#E5E7EB] dark:border-white/15 p-2.5 shadow-lg flex items-center justify-between gap-2">
+          <button
+            type="button"
+            disabled={currentIndex === 0}
+            onClick={() => setCurrentIndex((i) => Math.max(0, i - 1))}
+            className="min-h-[42px] px-4 py-2 rounded-xl bg-[#F6F7F9] dark:bg-white/10 text-xs font-bold text-[#1E2238] dark:text-white inline-flex items-center gap-1.5 disabled:opacity-40"
+          >
+            <ArrowLeft className="w-4 h-4" />
+            <span>Sebelumnya</span>
+          </button>
+
+          {currentIndex < questions.length - 1 ? (
+            <button
+              type="button"
+              onClick={() => setCurrentIndex((i) => Math.min(questions.length - 1, i + 1))}
+              className="min-h-[42px] px-5 py-2 rounded-xl bg-[#6366F1] hover:bg-[#4F46E5] text-white text-xs font-extrabold inline-flex items-center gap-1.5"
+            >
+              <span>Berikutnya</span>
+              <ArrowRight className="w-4 h-4" />
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={handleSubmitQuiz}
+              className="min-h-[42px] px-5 py-2 rounded-xl bg-[#FF4F38] hover:bg-[#e5432e] text-white text-xs font-extrabold inline-flex items-center gap-1.5"
+            >
+              <CheckCircle2 className="w-4 h-4" />
+              <span>Selesai &amp; Nilai</span>
+            </button>
+          )}
+        </div>
+      </div>
+
+      {/* Lightbox Modal */}
+      {lightboxSrc && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          onClick={() => setLightboxSrc(null)}
+          className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="relative max-w-4xl w-full bg-white dark:bg-[#131722] rounded-3xl p-3 sm:p-4 shadow-2xl"
+          >
+            <button
+              type="button"
+              onClick={() => setLightboxSrc(null)}
+              aria-label="Tutup perbesaran gambar"
+              className="absolute top-3 right-3 w-9 h-9 rounded-full bg-black/70 text-white flex items-center justify-center hover:bg-black"
+            >
+              <X className="w-5 h-5" />
+            </button>
+            <img
+              src={lightboxSrc}
+              alt="Perbesaran gambar soal"
+              className="max-h-[80vh] w-full object-contain rounded-2xl"
+            />
+          </div>
+        </div>
+      )}
+    </section>
+  );
+};
