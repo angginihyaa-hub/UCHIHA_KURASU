@@ -43,6 +43,7 @@ export interface DbStudentRow {
 
 export const IRODORI_APPROVAL_DRAFT_KEY = '__irodori_approved';
 export const MANUFACTURE_APPROVAL_DRAFT_KEY = '__manufacture_approved';
+export const TO_JUNBI_LOCKED_DRAFT_KEY = '__to_junbi_locked';
 
 export function extractIrodoriApproved(
   savedDrafts: Record<string, unknown> | null | undefined,
@@ -56,6 +57,13 @@ export function extractManufactureApproved(
 ): boolean {
   if (!savedDrafts || typeof savedDrafts !== 'object') return false;
   return savedDrafts[MANUFACTURE_APPROVAL_DRAFT_KEY] === true;
+}
+
+export function extractToJunbiApproved(
+  savedDrafts: Record<string, unknown> | null | undefined,
+): boolean {
+  if (!savedDrafts || typeof savedDrafts !== 'object') return true;
+  return savedDrafts[TO_JUNBI_LOCKED_DRAFT_KEY] !== true;
 }
 
 export interface DbSessionRow {

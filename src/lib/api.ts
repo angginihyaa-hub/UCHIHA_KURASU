@@ -330,6 +330,33 @@ export const api = {
         body: JSON.stringify({ approved }),
       },
     ),
+
+  updateStudentToJunbiAccess: (username: string, approved: boolean) =>
+    request<{ ok: boolean; toJunbiApproved: boolean; message: string }>(
+      `/api/admin/students/${encodeURIComponent(username)}/to-junbi-access`,
+      {
+        method: 'POST',
+        body: JSON.stringify({ approved }),
+      },
+    ),
+
+  submitManufactureScore: (payload: {
+    category: string;
+    bab: string;
+    title: string;
+    score: number;
+    maxScore: number;
+    kkm: number;
+    wrongCount: number;
+    submittedAt: string;
+  }) =>
+    request<{ ok: boolean; synced: boolean; error?: string }>(
+      '/api/manufacture/submit-score',
+      {
+        method: 'POST',
+        body: JSON.stringify(payload),
+      },
+    ),
   deleteStudent: (username: string) =>
     request<{
       ok: boolean;

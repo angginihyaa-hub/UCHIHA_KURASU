@@ -35,6 +35,7 @@ import {
   saveManufactureChapterScore,
   saveManufactureKotobaSetScore,
 } from '../../data/manufacture';
+import { api } from '../../lib/api';
 import type {
   ManufactureChapterMeta,
   ManufactureChapterProgress,
@@ -45,13 +46,21 @@ import type {
 
 export interface ManufactureHubViewProps {
   onBack: () => void;
+  studentName?: string;
+  studentUsername?: string;
 }
 
 const OPTION_LETTERS = ['A', 'B', 'C', 'D'];
 void OPTION_LETTERS;
 const MANUFACTURE_KKM_PERCENT = 80;
 
-export const ManufactureHubView: React.FC<ManufactureHubViewProps> = ({ onBack }) => {
+export const ManufactureHubView: React.FC<ManufactureHubViewProps> = ({
+  onBack,
+  studentName,
+  studentUsername,
+}) => {
+  void studentName;
+  void studentUsername;
   const [progressMap, setProgressMap] = useState<Record<number, ManufactureChapterProgress>>(() =>
     loadManufactureProgress(),
   );
@@ -68,6 +77,7 @@ export const ManufactureHubView: React.FC<ManufactureHubViewProps> = ({ onBack }
   const [submitted, setSubmitted] = useState(false);
   const [lightboxSrc, setLightboxSrc] = useState<string | null>(null);
   const [brokenImages, setBrokenImages] = useState<Record<string, boolean>>({});
+  const [syncStatus, setSyncStatus] = useState<'idle' | 'sending' | 'sent' | 'failed'>('idle');
 
   const activeChapter: ManufactureChapterMeta | null = useMemo(
     () => MANUFACTURE_CHAPTERS.find((c) => c.bab === activeBab) || null,
@@ -103,6 +113,7 @@ export const ManufactureHubView: React.FC<ManufactureHubViewProps> = ({ onBack }
     setSubmitted(false);
     setShowNavGrid(false);
     setLightboxSrc(null);
+    setSyncStatus('idle');
   };
 
   const openKotobaGroup = (groupId: string) => {
@@ -121,6 +132,7 @@ export const ManufactureHubView: React.FC<ManufactureHubViewProps> = ({ onBack }
     setSubmitted(false);
     setShowNavGrid(false);
     setLightboxSrc(null);
+    setSyncStatus('idle');
   };
 
   const exitActiveSession = () => {
@@ -155,6 +167,20 @@ export const ManufactureHubView: React.FC<ManufactureHubViewProps> = ({ onBack }
       );
       setKotobaProgressMap(updatedKotoba);
       setSubmitted(true);
+      setSyncStatus('sending');
+      void api
+        .submitManufactureScore({
+          category: 'kotoba',
+          bab: `${activeKotobaGroup.groupId}-set-${activeKotobaSetNum}`,
+          title: `${activeKotobaGroup.titleId} (Set ${activeKotobaSetNum}/${activeKotobaGroup.totalSets})`,
+          score: correctCount,
+          maxScore: questions.length,
+          kkm: MANUFACTURE_KKM_PERCENT,
+          wrongCount: questions.length - correctCount,
+          submittedAt: new Date().toISOString(),
+        })
+        .then((res) => setSyncStatus(res.synced ? 'sent' : 'failed'))
+        .catch(() => setSyncStatus('failed'));
       return;
     }
     if (!activeChapter) return;
@@ -165,6 +191,20 @@ export const ManufactureHubView: React.FC<ManufactureHubViewProps> = ({ onBack }
     );
     setProgressMap(updated);
     setSubmitted(true);
+    setSyncStatus('sending');
+    void api
+      .submitManufactureScore({
+        category: activeChapter.section,
+        bab: `Bab ${activeChapter.bab}`,
+        title: `Bab ${activeChapter.bab} · ${activeChapter.title}`,
+        score: correctCount,
+        maxScore: questions.length,
+        kkm: MANUFACTURE_KKM_PERCENT,
+        wrongCount: questions.length - correctCount,
+        submittedAt: new Date().toISOString(),
+      })
+      .then((res) => setSyncStatus(res.synced ? 'sent' : 'failed'))
+      .catch(() => setSyncStatus('failed'));
   };
 
   const totalChapterUnits =
@@ -752,6 +792,18 @@ export const ManufactureHubView: React.FC<ManufactureHubViewProps> = ({ onBack }
                 : `Skor ${scorePct}% (${totalPoints}/${maxPoints}) belum mencapai KKM ${MANUFACTURE_KKM_PERCENT}%. Minimal ${kkmMinPoints} jawaban benar untuk lulus.`}
             </span>
           </div>
+
+          {syncStatus !== 'idle' && (
+            <div className="text-[11px] font-semibold text-[#64748B] dark:text-zinc-400 flex items-center gap-1.5">
+              <span>
+                {syncStatus === 'sending'
+                  ? 'Mengirim hasil nilai ke rekap...'
+                  : syncStatus === 'sent'
+                  ? 'Hasil nilai terkirim ke rekap Google Sheet ✓'
+                  : 'Nilai tersimpan lokal (gagal mengirim ke rekap Google Sheet).'}
+              </span>
+            </div>
+          )}
 
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
             <div className="rounded-2xl bg-emerald-50 dark:bg-emerald-500/15 border border-emerald-200 dark:border-emerald-400/30 p-3.5">

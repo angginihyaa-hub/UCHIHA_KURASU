@@ -125,6 +125,23 @@ export const HostClassControlPanel: React.FC<HostClassControlPanelProps> = ({
     }
   };
 
+  const handleToggleToJunbi = async (username: string, approved: boolean) => {
+    setBusyKey(`tojunbi-${username}`);
+    setNotice(null);
+    try {
+      const res = await api.updateStudentToJunbiAccess(username, approved);
+      setNotice({ type: 'ok', text: res.message });
+      await onRefresh();
+    } catch (err) {
+      setNotice({
+        type: 'err',
+        text: err instanceof ApiError ? err.message : 'Gagal memperbarui akses TO 準備.',
+      });
+    } finally {
+      setBusyKey(null);
+    }
+  };
+
   const handleChangeStep = async (username: string, unlockedStep: number) => {
     setBusyKey(`step-${username}`);
     setNotice(null);
@@ -383,6 +400,24 @@ export const HostClassControlPanel: React.FC<HostClassControlPanelProps> = ({
               <Unlock className="w-3.5 h-3.5" />
               <span>Setujui Semua Manufacture</span>
             </button>
+            <button
+              type="button"
+              disabled={busyKey === 'tojunbi-__all__'}
+              onClick={() => void handleToggleToJunbi('__all__', false)}
+              className="min-h-[38px] px-3 py-1.5 rounded-xl bg-[#EEF2FF] dark:bg-indigo-500/15 border border-[#C7D2FE] dark:border-indigo-400/30 text-xs font-bold text-[#4338CA] dark:text-indigo-300 inline-flex items-center gap-1.5"
+            >
+              <Lock className="w-3.5 h-3.5" />
+              <span>Kunci Semua TO 準備</span>
+            </button>
+            <button
+              type="button"
+              disabled={busyKey === 'tojunbi-__all__'}
+              onClick={() => void handleToggleToJunbi('__all__', true)}
+              className="min-h-[38px] px-3 py-1.5 rounded-xl bg-[#ECFDF5] dark:bg-emerald-500/15 border border-[#A7F3D0] dark:border-emerald-400/30 text-xs font-bold text-[#059669] dark:text-emerald-300 inline-flex items-center gap-1.5"
+            >
+              <Unlock className="w-3.5 h-3.5" />
+              <span>Buka Semua TO 準備</span>
+            </button>
           </div>
         </div>
 
@@ -488,6 +523,25 @@ export const HostClassControlPanel: React.FC<HostClassControlPanelProps> = ({
                         <Lock className="w-3.5 h-3.5" />
                       )}
                       <span>{st.irodoriApproved ? 'Irodori: Buka' : 'Irodori: Terkunci'}</span>
+                    </button>
+
+                    {/* Toggle Akses TO 準備 */}
+                    <button
+                      type="button"
+                      disabled={busyKey === `tojunbi-${st.username}`}
+                      onClick={() => void handleToggleToJunbi(st.username, st.toJunbiApproved === false)}
+                      className={`min-h-[34px] px-2.5 py-1 rounded-xl border text-[11px] font-bold inline-flex items-center gap-1.5 transition-colors ${
+                        st.toJunbiApproved !== false
+                          ? 'bg-[#EEF2FF] dark:bg-indigo-500/15 border-[#C7D2FE] dark:border-indigo-400/35 text-[#4338CA] dark:text-indigo-300'
+                          : 'bg-[#FEF2F2] dark:bg-red-500/15 border-[#FECACA] dark:border-red-400/35 text-[#B91C1C] dark:text-red-300'
+                      }`}
+                    >
+                      {st.toJunbiApproved !== false ? (
+                        <Unlock className="w-3.5 h-3.5" />
+                      ) : (
+                        <Lock className="w-3.5 h-3.5" />
+                      )}
+                      <span>{st.toJunbiApproved !== false ? 'TO 準備: Buka' : 'TO 準備: Terkunci'}</span>
                     </button>
 
                     {/* Toggle Akses Manufacture */}

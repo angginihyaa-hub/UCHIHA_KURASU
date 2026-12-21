@@ -33,9 +33,11 @@ import {
   OPEN_CRUCIAL_STEP_MIN,
   IRODORI_APPROVAL_DRAFT_KEY,
   MANUFACTURE_APPROVAL_DRAFT_KEY,
+  TO_JUNBI_LOCKED_DRAFT_KEY,
   appendActivityEvent,
   extractIrodoriApproved,
   extractManufactureApproved,
+  extractToJunbiApproved,
   fetchAllRows,
   getSupabase,
   isOpenCrucialStep,
@@ -331,6 +333,7 @@ async function buildAdminLiveSnapshot(
         unlockedStep: s.unlocked_step,
         irodoriApproved: extractIrodoriApproved(s.saved_drafts),
         manufactureApproved: extractManufactureApproved(s.saved_drafts),
+        toJunbiApproved: extractToJunbiApproved(s.saved_drafts),
         status: getStudentStatus(s, active, onlineUsers.has(s.username)),
         activeStep,
         activeAnsweredCount: activeAnswered,
@@ -421,6 +424,7 @@ app.get('/api/auth/me', async (c) => {
         unlockedStep: 99,
         irodoriApproved: true,
         manufactureApproved: true,
+        toJunbiApproved: true,
       },
     });
   }
@@ -451,6 +455,7 @@ app.get('/api/auth/me', async (c) => {
       unlockedStep: student.unlocked_step,
       irodoriApproved: extractIrodoriApproved(student.saved_drafts),
       manufactureApproved: extractManufactureApproved(student.saved_drafts),
+      toJunbiApproved: extractToJunbiApproved(student.saved_drafts),
     },
   });
 });
@@ -591,6 +596,7 @@ app.post('/api/auth/register', async (c) => {
         unlockedStep,
         irodoriApproved: extractIrodoriApproved(targetPending?.saved_drafts),
         manufactureApproved: extractManufactureApproved(targetPending?.saved_drafts),
+        toJunbiApproved: extractToJunbiApproved(targetPending?.saved_drafts),
       },
     },
     201,
@@ -673,6 +679,7 @@ app.post('/api/auth/login', async (c) => {
       unlockedStep: student.unlocked_step,
       irodoriApproved: extractIrodoriApproved(student.saved_drafts),
       manufactureApproved: extractManufactureApproved(student.saved_drafts),
+      toJunbiApproved: extractToJunbiApproved(student.saved_drafts),
     },
   });
 });
@@ -1000,6 +1007,7 @@ app.get('/api/student/dashboard', requireAuth('student'), async (c) => {
       unlockedStep,
       irodoriApproved: extractIrodoriApproved(savedDrafts),
       manufactureApproved: extractManufactureApproved(savedDrafts),
+      toJunbiApproved: extractToJunbiApproved(savedDrafts),
     },
     steps,
     attempts,
@@ -1717,6 +1725,73 @@ app.post('/api/admin/students/:username/step', requireAuth('admin'), async (c) =
   });
 });
 
+const MANUFACTURE_SCORE_WEBHOOK_URL =
+  'https://script.google.com/macros/s/AKfycbzLMFqQLhFm55K709_Cvk-S5376uxonORGP9BRMU4MoBKcWsWr20im5QysjYQfOu0P9nw/exec';
+
+app.post('/api/manufacture/submit-score', requireAuth(), async (c) => {
+  const auth = c.get('auth');
+  const body = (await c.req.json().catch(() => ({}))) as Record<string, unknown>;
+  const supabase = getSupabase(c.env);
+
+  let fullName = auth.username;
+  if (auth.role === 'admin') {
+    fullName = 'Anggi Sensei (Host)';
+  } else {
+    const { data: student } = await supabase
+      .from('students')
+      .select('full_name')
+      .eq('username', auth.username)
+      .maybeSingle<{ full_name: string }>();
+    if (student?.full_name) {
+      fullName = student.full_name;
+    }
+  }
+
+  const score = Number(body.score ?? 0);
+  const maxScore = Number(body.maxScore ?? 0);
+  const percentage = maxScore > 0 ? Math.round((score / maxScore) * 100) : 0;
+  const kkm = Number(body.kkm ?? 80);
+  const passed = percentage >= kkm;
+
+  const payload = {
+    source: 'UCHIHA_KURASU_MANUFACTURE',
+    username: auth.username,
+    fullName,
+    name: fullName,
+    role: auth.role,
+    category: String(body.category ?? ''),
+    bab: String(body.bab ?? ''),
+    title: String(body.title ?? ''),
+    score,
+    maxScore,
+    percentage,
+    kkm,
+    passed,
+    status: passed ? 'LULUS' : 'BELUM LULUS',
+    wrongCount: Number(body.wrongCount ?? Math.max(0, maxScore - score)),
+    submittedAt: String(body.submittedAt ?? new Date().toISOString()),
+  };
+
+  try {
+    const res = await fetch(MANUFACTURE_SCORE_WEBHOOK_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+      redirect: 'follow',
+    });
+    if (!res.ok) {
+      return c.json({ ok: true, synced: false, statusCode: res.status });
+    }
+    return c.json({ ok: true, synced: true });
+  } catch (err) {
+    return c.json({
+      ok: true,
+      synced: false,
+      error: err instanceof Error ? err.message : 'Gagal mengirim ke Google Apps Script.',
+    });
+  }
+});
+
 app.post('/api/admin/students/:username/irodori-access', requireAuth('admin'), async (c) => {
   const rawParam = sanitizeUsername(c.req.param('username')).toLowerCase();
   const body = (await c.req.json().catch(() => ({}))) as Record<string, unknown>;
@@ -1860,6 +1935,79 @@ app.post('/api/admin/students/:username/manufacture-access', requireAuth('admin'
     message: approved
       ? `Akses menu Manufacture telah disetujui untuk ${student.full_name}.`
       : `Akses menu Manufacture untuk ${student.full_name} telah dikunci kembali.`,
+  });
+});
+
+app.post('/api/admin/students/:username/to-junbi-access', requireAuth('admin'), async (c) => {
+  const rawParam = sanitizeUsername(c.req.param('username')).toLowerCase();
+  const body = (await c.req.json().catch(() => ({}))) as Record<string, unknown>;
+  const approved = Boolean(body.approved);
+  const supabase = getSupabase(c.env);
+
+  if (rawParam === '__all__') {
+    const { data: allStudents, error: fetchErr } = await supabase
+      .from('students')
+      .select('username, saved_drafts');
+    if (fetchErr) {
+      return c.json({ error: fetchErr.message }, 500);
+    }
+    await Promise.all(
+      (allStudents || []).map((row) => {
+        const nextDrafts: Record<string, unknown> = {
+          ...((row as { saved_drafts: Record<string, unknown> | null }).saved_drafts || {}),
+        };
+        if (approved) {
+          delete nextDrafts[TO_JUNBI_LOCKED_DRAFT_KEY];
+        } else {
+          nextDrafts[TO_JUNBI_LOCKED_DRAFT_KEY] = true;
+        }
+        return supabase
+          .from('students')
+          .update({ saved_drafts: nextDrafts })
+          .eq('username', (row as { username: string }).username);
+      }),
+    );
+    return c.json({
+      ok: true,
+      toJunbiApproved: approved,
+      message: approved
+        ? 'Akses menu TO 準備 dibuka untuk seluruh peserta.'
+        : 'Akses menu TO 準備 dikunci untuk seluruh peserta.',
+    });
+  }
+
+  const { data: student } = await supabase
+    .from('students')
+    .select('username, full_name, saved_drafts')
+    .eq('username', rawParam)
+    .maybeSingle<{ username: string; full_name: string; saved_drafts: Record<string, unknown> | null }>();
+
+  if (!student) {
+    return c.json({ error: 'Siswa tidak ditemukan.' }, 404);
+  }
+
+  const nextDrafts: Record<string, unknown> = { ...(student.saved_drafts || {}) };
+  if (approved) {
+    delete nextDrafts[TO_JUNBI_LOCKED_DRAFT_KEY];
+  } else {
+    nextDrafts[TO_JUNBI_LOCKED_DRAFT_KEY] = true;
+  }
+
+  const { error: updateErr } = await supabase
+    .from('students')
+    .update({ saved_drafts: nextDrafts })
+    .eq('username', student.username);
+
+  if (updateErr) {
+    return c.json({ error: updateErr.message }, 500);
+  }
+
+  return c.json({
+    ok: true,
+    toJunbiApproved: approved,
+    message: approved
+      ? `Akses menu TO 準備 telah dibuka untuk ${student.full_name}.`
+      : `Akses menu TO 準備 untuk ${student.full_name} telah dikunci.`,
   });
 });
 

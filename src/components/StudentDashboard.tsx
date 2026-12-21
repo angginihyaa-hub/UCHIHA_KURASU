@@ -157,6 +157,7 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
   const [hostPreviewStep, setHostPreviewStep] = useState<number | null>(null);
   const [showIrodoriLockedModal, setShowIrodoriLockedModal] = useState(false);
   const [showManufactureLockedModal, setShowManufactureLockedModal] = useState(false);
+  const [showToJunbiLockedModal, setShowToJunbiLockedModal] = useState(false);
   const [activeTab, setActiveTab] = useState<DashboardTab>('beranda');
   const [homeSubView, setHomeSubView] = useState<HomeSubView>('root');
   const [irodoriInitialLevel, setIrodoriInitialLevel] = useState<IrodoriTrackLevelId | null>(null);
@@ -208,6 +209,7 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
 
   const isIrodoriApproved = Boolean(isHost || user.irodoriApproved || user.role === 'admin');
   const isManufactureApproved = Boolean(isHost || user.manufactureApproved || user.role === 'admin');
+  const isToJunbiApproved = Boolean(isHost || user.role === 'admin' || user.toJunbiApproved !== false);
 
   useEffect(() => {
     if (!isIrodoriApproved && homeSubView === 'irodori') {
@@ -216,7 +218,17 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
     if (!isManufactureApproved && homeSubView === 'manufacture') {
       setHomeSubView('root');
     }
-  }, [isIrodoriApproved, isManufactureApproved, homeSubView]);
+    if (
+      !isToJunbiApproved &&
+      (homeSubView === 'to-junbi' ||
+        homeSubView === 'to-materi' ||
+        homeSubView === 'to-import' ||
+        homeSubView === 'to-steps' ||
+        homeSubView === 'to-bunpou')
+    ) {
+      setHomeSubView('root');
+    }
+  }, [isIrodoriApproved, isManufactureApproved, isToJunbiApproved, homeSubView]);
 
   const earnedBadgesCount = useMemo(
     () => (gamification ? gamification.badges.filter((b) => b.earned).length : 0),
@@ -579,18 +591,41 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
                 <button
                   type="button"
                   onClick={() => {
+                    if (!isToJunbiApproved) {
+                      setShowToJunbiLockedModal(true);
+                      return;
+                    }
                     setHomeSubView('to-junbi');
                     window.scrollTo({ top: 0, behavior: 'smooth' });
                   }}
-                  className="group bento-card-interactive rounded-3xl p-6 sm:p-7 text-left flex flex-col justify-between gap-6 min-h-[210px]"
+                  className={`group bento-card-interactive rounded-3xl p-6 sm:p-7 text-left flex flex-col justify-between gap-6 min-h-[210px] ${
+                    !isToJunbiApproved ? 'opacity-90' : ''
+                  }`}
                 >
                   <div className="flex items-start justify-between gap-3 w-full">
-                    <div className="w-12 h-12 rounded-2xl bg-[#EEF2FF] dark:bg-[#6366F1]/20 border border-[#C7D2FE] dark:border-[#6366F1]/35 text-[#4F46E5] dark:text-indigo-300 flex items-center justify-center shrink-0">
-                      <Target className="w-6 h-6" />
+                    <div
+                      className={`w-12 h-12 rounded-2xl border flex items-center justify-center shrink-0 ${
+                        isToJunbiApproved
+                          ? 'bg-[#EEF2FF] dark:bg-[#6366F1]/20 border-[#C7D2FE] dark:border-[#6366F1]/35 text-[#4F46E5] dark:text-indigo-300'
+                          : 'bg-[#F6F7F9] dark:bg-white/10 border-[#E5E7EB] dark:border-white/15 text-[#64748B] dark:text-zinc-400'
+                      }`}
+                    >
+                      {isToJunbiApproved ? (
+                        <Target className="w-6 h-6" />
+                      ) : (
+                        <Lock className="w-5 h-5" />
+                      )}
                     </div>
-                    <span className="px-3 py-1 rounded-full bg-[#F6F7F9] dark:bg-white/10 border border-[#E5E7EB] dark:border-white/12 text-[#1E2238] dark:text-zinc-200 text-xs font-bold font-mono-tabular">
-                      {steps.length || 34} Step
-                    </span>
+                    {isToJunbiApproved ? (
+                      <span className="px-3 py-1 rounded-full bg-[#F6F7F9] dark:bg-white/10 border border-[#E5E7EB] dark:border-white/12 text-[#1E2238] dark:text-zinc-200 text-xs font-bold font-mono-tabular">
+                        {steps.length || 34} Step
+                      </span>
+                    ) : (
+                      <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FEF3C7] dark:bg-amber-500/15 border border-[#FDE68A] dark:border-amber-400/30 text-[#B45309] dark:text-amber-300 text-xs font-bold">
+                        <Lock className="w-3 h-3" />
+                        <span>Terkunci</span>
+                      </span>
+                    )}
                   </div>
 
                   <div className="space-y-1.5">
@@ -602,9 +637,25 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
                     </p>
                   </div>
 
-                  <div className="flex items-center justify-between pt-2 border-t border-[#E5E7EB]/80 dark:border-white/10 text-xs font-bold text-[#4F46E5] dark:text-indigo-300">
-                    <span>{activeExam ? `Lanjutkan Step ${activeExam.stepNumber}` : 'Simulasi CBT & Bunpou'}</span>
-                    <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+                  <div
+                    className={`flex items-center justify-between pt-2 border-t border-[#E5E7EB]/80 dark:border-white/10 text-xs font-bold ${
+                      isToJunbiApproved
+                        ? 'text-[#4F46E5] dark:text-indigo-300'
+                        : 'text-[#64748B] dark:text-zinc-400'
+                    }`}
+                  >
+                    <span>
+                      {isToJunbiApproved
+                        ? activeExam
+                          ? `Lanjutkan Step ${activeExam.stepNumber}`
+                          : 'Simulasi CBT & Bunpou'
+                        : 'Perlu Persetujuan Admin'}
+                    </span>
+                    {isToJunbiApproved ? (
+                      <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+                    ) : (
+                      <Lock className="w-4 h-4" />
+                    )}
                   </div>
                 </button>
 
@@ -682,7 +733,11 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
 
             {/* Submenu Manufacture: 9 Grid Bab SSW Manufaktur + Kuis */}
             {homeSubView === 'manufacture' && isManufactureApproved && (
-              <ManufactureHubView onBack={() => setHomeSubView('root')} />
+              <ManufactureHubView
+                onBack={() => setHomeSubView('root')}
+                studentName={user.fullName}
+                studentUsername={user.username}
+              />
             )}
 
             {/* Submenu いろどり: 3 Level Pastel + Cover Masing-masing */}
@@ -698,7 +753,7 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
             )}
 
             {/* Submenu TO 準備: Grid 2x2 dalam satu kontainer */}
-            {homeSubView === 'to-junbi' && (
+            {homeSubView === 'to-junbi' && isToJunbiApproved && (
               <section aria-label="Submenu TO 準備" className="space-y-4 animate-fade-up">
                 <div className="flex items-center justify-between gap-3">
                   <button
@@ -2559,6 +2614,38 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
                 className="min-h-[42px] px-4 py-2 rounded-xl bento-cta text-xs sm:text-sm font-bold"
               >
                 Buka TO 準備
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Locked TO 準備 Notice Modal */}
+      {showToJunbiLockedModal && (
+        <div className="fixed inset-0 z-50 bg-black/55 backdrop-blur-sm p-4 flex items-center justify-center">
+          <div className="w-full max-w-md bento-card rounded-3xl p-6 space-y-4">
+            <div className="flex items-start gap-3.5">
+              <div className="w-11 h-11 rounded-2xl bg-[#FEF3C7] dark:bg-amber-500/20 border border-[#FDE68A] dark:border-amber-400/35 text-[#D97706] dark:text-amber-300 flex items-center justify-center shrink-0">
+                <Lock className="w-5 h-5" />
+              </div>
+              <div className="space-y-1.5">
+                <h3 className="font-jp text-lg font-extrabold text-[#1E2238] dark:text-white">
+                  Menu TO 準備 Masih Dikunci
+                </h3>
+                <p className="text-sm text-[#64748B] dark:text-zinc-300 leading-relaxed">
+                  Akses ke menu <strong>TO 準備 (Simulasi CBT, Paket Step &amp; Bunpou)</strong> saat ini
+                  dikunci dan hanya dapat dibuka setelah mendapatkan persetujuan dari{' '}
+                  <strong className="text-[#1E2238] dark:text-white">Anggi Sensei (Admin)</strong>.
+                </p>
+              </div>
+            </div>
+            <div className="flex flex-wrap items-center justify-end gap-2.5 pt-2">
+              <button
+                type="button"
+                onClick={() => setShowToJunbiLockedModal(false)}
+                className="min-h-[42px] px-4 py-2 rounded-xl bento-cta text-xs sm:text-sm font-bold"
+              >
+                Mengerti
               </button>
             </div>
           </div>

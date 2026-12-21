@@ -159,6 +159,7 @@ export interface StudentSummary {
   unlockedStep: number;
   irodoriApproved?: boolean;
   manufactureApproved?: boolean;
+  toJunbiApproved?: boolean;
   status: StudentPresenceStatus;
   activeStep: number | null;
   activeAnsweredCount: number;
@@ -181,6 +182,7 @@ export interface AuthUser {
   unlockedStep: number;
   irodoriApproved?: boolean;
   manufactureApproved?: boolean;
+  toJunbiApproved?: boolean;
   firebaseUid?: string;
   cloudEmail?: string;
 }

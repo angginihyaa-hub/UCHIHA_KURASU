@@ -603,6 +603,31 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     }
   };
 
+  const handleToggleStudentToJunbi = async (username: string, approved: boolean) => {
+    try {
+      setData((prev) => {
+        if (!prev) return prev;
+        return {
+          ...prev,
+          students: prev.students.map((s) =>
+            username === '__all__' || s.username === username
+              ? { ...s, toJunbiApproved: approved }
+              : s,
+          ),
+        };
+      });
+      const res = await api.updateStudentToJunbiAccess(username, approved);
+      setFeedback({ type: 'ok', text: res.message });
+      await loadOverview(true);
+    } catch (err) {
+      setFeedback({
+        type: 'err',
+        text: err instanceof ApiError ? err.message : 'Gagal mengubah akses menu TO 準備.',
+      });
+      await loadOverview(true);
+    }
+  };
+
   const confirmDeleteStudent = async () => {
     if (!deleteTarget || deletingStudent) return;
     setDeletingStudent(true);
@@ -1348,6 +1373,24 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                       <Unlock className="w-3.5 h-3.5" />
                       <span>Setujui Semua Manufacture</span>
                     </button>
+                    <button
+                      type="button"
+                      onClick={() => handleToggleStudentToJunbi('__all__', false)}
+                      className="min-h-[34px] px-3 py-1.5 rounded-xl bg-zinc-900 border border-white/10 hover:border-indigo-500/40 text-xs font-semibold text-indigo-300 inline-flex items-center gap-1.5"
+                      title="Kunci akses menu TO 準備 untuk seluruh siswa"
+                    >
+                      <Lock className="w-3.5 h-3.5" />
+                      <span>Kunci Semua TO 準備</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleToggleStudentToJunbi('__all__', true)}
+                      className="min-h-[34px] px-3 py-1.5 rounded-xl bg-emerald-950/60 border border-emerald-500/30 hover:bg-emerald-900/50 text-xs font-semibold text-emerald-300 inline-flex items-center gap-1.5"
+                      title="Buka akses menu TO 準備 untuk seluruh siswa"
+                    >
+                      <Unlock className="w-3.5 h-3.5" />
+                      <span>Buka Semua TO 準備</span>
+                    </button>
                   </div>
                 </div>
 
@@ -1389,7 +1432,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                           <th className="py-3.5 px-4 font-semibold">Peserta</th>
                           <th className="py-3.5 px-4 font-semibold">Status Sesi</th>
                           <th className="py-3.5 px-4 font-semibold">Masuk / Daftar</th>
-                          <th className="py-3.5 px-4 font-semibold text-right">Akses Irodori</th>
+                          <th className="py-3.5 px-4 font-semibold text-right">Akses Menu</th>
                           <th className="py-3.5 px-4 font-semibold text-right">Step Terbuka</th>
                           <th className="py-3.5 px-4 font-semibold text-right">Skor Terakhir</th>
                           <th className="py-3.5 px-4 font-semibold text-right">Kontrol Host</th>
@@ -1512,6 +1555,34 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                                     <>
                                       <Lock className="w-3.5 h-3.5" />
                                       <span>Mfg: Terkunci</span>
+                                    </>
+                                  )}
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    handleToggleStudentToJunbi(s.username, s.toJunbiApproved === false)
+                                  }
+                                  title={
+                                    s.toJunbiApproved !== false
+                                      ? `Klik untuk mengunci akses TO 準備 bagi ${s.fullName}`
+                                      : `Klik untuk membuka akses TO 準備 bagi ${s.fullName}`
+                                  }
+                                  className={`ml-1.5 min-h-[36px] px-2.5 rounded-lg border text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap transition-colors ${
+                                    s.toJunbiApproved !== false
+                                      ? 'bg-indigo-950/70 border-indigo-500/40 text-indigo-300 hover:bg-indigo-900/70'
+                                      : 'bg-[#141519] border-white/15 text-red-300 hover:bg-white/10'
+                                  }`}
+                                >
+                                  {s.toJunbiApproved !== false ? (
+                                    <>
+                                      <Unlock className="w-3.5 h-3.5" />
+                                      <span>TO: Buka</span>
+                                    </>
+                                  ) : (
+                                    <>
+                                      <Lock className="w-3.5 h-3.5" />
+                                      <span>TO: Terkunci</span>
                                     </>
                                   )}
                                 </button>
