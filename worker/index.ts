@@ -1743,7 +1743,7 @@ async function loadMenuLocks(
     if (!parsed || typeof parsed !== 'object') return {};
     const result: Record<string, boolean> = {};
     for (const [k, v] of Object.entries(parsed as Record<string, unknown>)) {
-      if (v === true) result[k] = true;
+      if (typeof v === 'boolean') result[k] = v;
     }
     return result;
   } catch {
@@ -1787,11 +1787,7 @@ app.post('/api/admin/menu-locks', requireAuth('admin'), async (c) => {
   }
   const supabase = getSupabase(c.env);
   const locks = await loadMenuLocks(supabase);
-  if (locked) {
-    locks[key] = true;
-  } else {
-    delete locks[key];
-  }
+  locks[key] = locked;
   await saveMenuLocks(supabase, locks);
   return c.json({ ok: true, key, locked, locks });
 });

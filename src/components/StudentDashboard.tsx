@@ -267,19 +267,25 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
     const nextLocked = !currentLocked;
     const approveAll = !nextLocked;
     setLockBusyKey(key);
+    setMenuLocks((prev) => ({ ...prev, [key]: nextLocked }));
     try {
-      if (menu === 'irodori') {
-        await api.updateStudentIrodoriAccess('__all__', approveAll);
-      } else if (menu === 'manufacture') {
-        await api.updateStudentManufactureAccess('__all__', approveAll);
-      } else {
-        await api.updateStudentToJunbiAccess('__all__', approveAll);
-      }
-      const res = await api.setMenuLock(key, nextLocked);
-      if (res?.locks) setMenuLocks(res.locks);
-      if (onRefreshHostOverview) await onRefreshHostOverview();
-    } catch {
-      // ignore
+      const bulkPromise =
+        menu === 'irodori'
+          ? api.updateStudentIrodoriAccess('__all__', approveAll)
+          : menu === 'manufacture'
+          ? api.updateStudentManufactureAccess('__all__', approveAll)
+          : api.updateStudentToJunbiAccess('__all__', approveAll);
+      const [, lockRes] = await Promise.all([
+        bulkPromise,
+        api.setMenuLock(key, nextLocked),
+      ]);
+      if (lockRes?.locks) setMenuLocks(lockRes.locks);
+      if (onRefreshHostOverview) void onRefreshHostOverview();
+    } catch (err) {
+      setMenuLocks((prev) => ({ ...prev, [key]: currentLocked }));
+      setLockedNoticeMessage(
+        err instanceof Error ? err.message : 'Gagal mengubah status kunci menu utama.',
+      );
     } finally {
       setLockBusyKey(null);
     }
