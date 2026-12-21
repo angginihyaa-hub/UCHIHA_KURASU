@@ -2,6 +2,9 @@ import type {
   ManufactureChapterFile,
   ManufactureChapterMeta,
   ManufactureChapterProgress,
+  ManufactureKotobaGroupFile,
+  ManufactureKotobaGroupMeta,
+  ManufactureKotobaSetProgress,
   ManufactureOption,
   ManufactureQuestion,
 } from '../../types/manufacture';
@@ -14,14 +17,21 @@ import bab11 from './bab-11.json';
 import bab12 from './bab-12.json';
 import bab14 from './bab-14.json';
 import bab16 from './bab-16.json';
+import kotobaBab12 from './kotoba-bab-1-2.json';
+import kotobaBab34 from './kotoba-bab-3-4.json';
+import kotobaBab56 from './kotoba-bab-5-6.json';
+import kotobaBab78 from './kotoba-bab-7-8.json';
+import kotobaBab910 from './kotoba-bab-9-10.json';
 
 export const MANUFACTURE_COVER_URL = '/images/manufacture-cover.jpg';
 export const MANUFACTURE_PROGRESS_KEY = 'to_uchiha_manufacture_progress_v1';
+export const MANUFACTURE_KOTOBA_PROGRESS_KEY = 'to_uchiha_manufacture_kotoba_progress_v1';
 
 export const MANUFACTURE_CHAPTERS: ManufactureChapterMeta[] = [
   {
     bab: 5,
     slug: 'bab-5',
+    section: 'teori',
     title: 'Soal Teori 1',
     subtitle: 'Keselamatan Kerja, 5S, APD & Hiyari Hatto',
     questionCount: 30,
@@ -33,6 +43,7 @@ export const MANUFACTURE_CHAPTERS: ManufactureChapterMeta[] = [
   {
     bab: 6,
     slug: 'bab-6',
+    section: 'teori',
     title: 'Soal Teori 2',
     subtitle: 'Manajemen Mutu, Alat Ukur, Gambar & Bahan Kimia',
     questionCount: 30,
@@ -44,6 +55,7 @@ export const MANUFACTURE_CHAPTERS: ManufactureChapterMeta[] = [
   {
     bab: 7,
     slug: 'bab-7',
+    section: 'praktik',
     title: 'Soal Praktik 1',
     subtitle: 'Prosedur Mesin, Alat Ukur & Penanganan Darurat',
     questionCount: 25,
@@ -55,6 +67,7 @@ export const MANUFACTURE_CHAPTERS: ManufactureChapterMeta[] = [
   {
     bab: 8,
     slug: 'bab-8',
+    section: 'praktik',
     title: 'Soal Praktik 2',
     subtitle: 'Inspeksi Produk, Torsi, Poka-yoke & Pemeliharaan',
     questionCount: 25,
@@ -66,6 +79,7 @@ export const MANUFACTURE_CHAPTERS: ManufactureChapterMeta[] = [
   {
     bab: 9,
     slug: 'bab-9',
+    section: 'kotoba',
     title: 'Bahasa Jepang di Pabrik',
     subtitle: 'Kosakata Kerja, Rambu Keselamatan & 報連相',
     questionCount: 20,
@@ -77,6 +91,7 @@ export const MANUFACTURE_CHAPTERS: ManufactureChapterMeta[] = [
   {
     bab: 11,
     slug: 'bab-11',
+    section: 'teori',
     title: 'Tambahan Soal Teori 3',
     subtitle: 'Listrik, Crane/Forklift, Pelarut & Heatstroke',
     questionCount: 25,
@@ -88,6 +103,7 @@ export const MANUFACTURE_CHAPTERS: ManufactureChapterMeta[] = [
   {
     bab: 12,
     slug: 'bab-12',
+    section: 'praktik',
     title: 'Tambahan Soal Praktik 3 Bergambar',
     subtitle: 'Rambu JIS, Pembacaan Skala & Ilustrasi Keselamatan',
     questionCount: 15,
@@ -100,6 +116,7 @@ export const MANUFACTURE_CHAPTERS: ManufactureChapterMeta[] = [
   {
     bab: 14,
     slug: 'bab-14',
+    section: 'praktik',
     title: 'Kategori Listrik & Elektronik',
     subtitle: 'ESD, Solder (はんだ), PCB, Multimeter & Isolasi',
     questionCount: 20,
@@ -111,6 +128,7 @@ export const MANUFACTURE_CHAPTERS: ManufactureChapterMeta[] = [
   {
     bab: 16,
     slug: 'bab-16',
+    section: 'praktik',
     title: 'Kategori Permukaan Logam',
     subtitle: 'Plating (めっき), Anodizing, Pengecatan & Perlakuan Panas',
     questionCount: 20,
@@ -212,6 +230,187 @@ export function saveManufactureChapterScore(
   };
   try {
     window.localStorage.setItem(MANUFACTURE_PROGRESS_KEY, JSON.stringify(next));
+  } catch {
+    // ignore storage quota issues
+  }
+  return next;
+}
+
+export const MANUFACTURE_KOTOBA_GROUPS: ManufactureKotobaGroupMeta[] = [
+  {
+    groupId: 'bab-1-2',
+    chaptersLabel: 'Bab 1 & 2',
+    titleId: 'Kotoba Bab 1 & 2 (Gambaran Ujian & K3)',
+    titleJp: '試験の概要と学び方 ／ 安全衛生',
+    totalSets: 5,
+    questionsPerSet: 49,
+    totalQuestions: 245,
+    accentBg: 'bg-rose-50 dark:bg-rose-500/15',
+    accentBorder: 'border-rose-200 dark:border-rose-400/30',
+    accentText: 'text-rose-700 dark:text-rose-300',
+  },
+  {
+    groupId: 'bab-3-4',
+    chaptersLabel: 'Bab 3 & 4',
+    titleId: 'Kotoba Bab 3 & 4 (Pengendalian Mutu & Umum)',
+    titleJp: '品質管理 ／ 一般知識',
+    totalSets: 5,
+    questionsPerSet: 33,
+    totalQuestions: 165,
+    accentBg: 'bg-pink-50 dark:bg-pink-500/15',
+    accentBorder: 'border-pink-200 dark:border-pink-400/30',
+    accentText: 'text-pink-700 dark:text-pink-300',
+  },
+  {
+    groupId: 'bab-5-6',
+    chaptersLabel: 'Bab 5 & 6',
+    titleId: 'Kotoba Bab 5 & 6 (Inspeksi & Pengukuran)',
+    titleJp: '検査 ／ 測定',
+    totalSets: 5,
+    questionsPerSet: '41–42',
+    totalQuestions: 207,
+    accentBg: 'bg-fuchsia-50 dark:bg-fuchsia-500/15',
+    accentBorder: 'border-fuchsia-200 dark:border-fuchsia-400/30',
+    accentText: 'text-fuchsia-700 dark:text-fuchsia-300',
+  },
+  {
+    groupId: 'bab-7-8',
+    chaptersLabel: 'Bab 7 & 8',
+    titleId: 'Kotoba Bab 7 & 8 (Gambar Teknik & Operasi Mesin)',
+    titleJp: '製図 ／ 機械の操作・管理',
+    totalSets: 5,
+    questionsPerSet: 36,
+    totalQuestions: 180,
+    accentBg: 'bg-violet-50 dark:bg-violet-500/15',
+    accentBorder: 'border-violet-200 dark:border-violet-400/30',
+    accentText: 'text-violet-700 dark:text-violet-300',
+  },
+  {
+    groupId: 'bab-9-10',
+    chaptersLabel: 'Bab 9 & 10',
+    titleId: 'Kotoba Bab 9 & 10 (Logam, Listrik, Cetak, Cat & Kemas)',
+    titleJp: '金属材料、金属加工 ／ 電気機器、成形、塗装、包装、アルミニウム圧延、押出製品製造',
+    totalSets: 5,
+    questionsPerSet: 49,
+    totalQuestions: 245,
+    accentBg: 'bg-teal-50 dark:bg-teal-500/15',
+    accentBorder: 'border-teal-200 dark:border-teal-400/30',
+    accentText: 'text-teal-700 dark:text-teal-300',
+  },
+];
+
+const KOTOBA_GROUP_FILES: Record<string, ManufactureKotobaGroupFile> = {
+  'bab-1-2': kotobaBab12 as ManufactureKotobaGroupFile,
+  'bab-3-4': kotobaBab34 as ManufactureKotobaGroupFile,
+  'bab-5-6': kotobaBab56 as ManufactureKotobaGroupFile,
+  'bab-7-8': kotobaBab78 as ManufactureKotobaGroupFile,
+  'bab-9-10': kotobaBab910 as ManufactureKotobaGroupFile,
+};
+
+export function getManufactureKotobaGroupFile(
+  groupId: string,
+): ManufactureKotobaGroupFile | undefined {
+  return KOTOBA_GROUP_FILES[groupId];
+}
+
+export function parseManufactureKotobaTerm(rawKotoba: string): {
+  headword: string;
+  furigana?: string;
+} {
+  const match = rawKotoba.match(/^(.*)（([^（）]+)）$/);
+  if (!match) {
+    return { headword: rawKotoba };
+  }
+  const prefix = match[1].trim();
+  const reading = match[2].trim();
+  // Only split as furigana if trailing parentheses contain pure kana (and not just "な")
+  if (
+    reading !== 'な' &&
+    /^[\u3040-\u309F\u30A0-\u30FFー・\s]+$/.test(reading)
+  ) {
+    return { headword: prefix, furigana: reading };
+  }
+  return { headword: rawKotoba };
+}
+
+export function getManufactureKotobaSetQuestions(
+  groupId: string,
+  setNumber: number,
+): ManufactureQuestion[] {
+  const group = KOTOBA_GROUP_FILES[groupId];
+  if (!group) return [];
+  const setObj = group.sets.find((s) => s.set === setNumber);
+  if (!setObj) return [];
+  const keyArr = group.answerKey[`set-${setNumber}`] || [];
+
+  return setObj.questions.map((q, idx) => {
+    const { headword, furigana } = parseManufactureKotobaTerm(q.kotoba);
+    const ans1Based = keyArr[idx] ?? 1;
+    const correctIdx = Math.max(0, Math.min(q.options.length - 1, ans1Based - 1));
+    const correctLabel = q.options[correctIdx] || '';
+
+    return {
+      id: q.id,
+      number: q.number ?? idx + 1,
+      type: 'multiple_choice',
+      question_jp: headword,
+      furigana,
+      options: q.options.map((opt, optIdx) => ({
+        key: ['A', 'B', 'C', 'D'][optIdx] || String(optIdx + 1),
+        label: opt,
+      })),
+      answer: correctIdx,
+      translation_id: `${q.kotoba} = ${correctLabel}`,
+      explanation_id: `Arti yang tepat untuk kosakata 「${q.kotoba}」 adalah "${correctLabel}".`,
+      image: { required: false },
+    };
+  });
+}
+
+export function getKotobaSetKey(groupId: string, setNumber: number): string {
+  return `${groupId}:${setNumber}`;
+}
+
+export function loadManufactureKotobaProgress(): Record<
+  string,
+  ManufactureKotobaSetProgress
+> {
+  try {
+    const raw = window.localStorage.getItem(MANUFACTURE_KOTOBA_PROGRESS_KEY);
+    if (!raw) return {};
+    const parsed = JSON.parse(raw);
+    return parsed && typeof parsed === 'object' ? parsed : {};
+  } catch {
+    return {};
+  }
+}
+
+export function saveManufactureKotobaSetScore(
+  groupId: string,
+  setNumber: number,
+  score: number,
+  totalQuestions: number,
+): Record<string, ManufactureKotobaSetProgress> {
+  const current = loadManufactureKotobaProgress();
+  const setKey = getKotobaSetKey(groupId, setNumber);
+  const prev = current[setKey];
+  const intScore = Math.round(score);
+  const next: Record<string, ManufactureKotobaSetProgress> = {
+    ...current,
+    [setKey]: {
+      setKey,
+      groupId,
+      setNumber,
+      bestScore: prev ? Math.max(prev.bestScore, intScore) : intScore,
+      totalQuestions,
+      lastAttemptAt: new Date().toISOString(),
+    },
+  };
+  try {
+    window.localStorage.setItem(
+      MANUFACTURE_KOTOBA_PROGRESS_KEY,
+      JSON.stringify(next),
+    );
   } catch {
     // ignore storage quota issues
   }

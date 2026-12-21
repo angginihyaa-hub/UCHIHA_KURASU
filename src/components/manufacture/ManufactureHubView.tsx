@@ -3,6 +3,7 @@ import {
   ArrowLeft,
   ArrowRight,
   Award,
+  BookOpen,
   CheckCircle2,
   Eye,
   EyeOff,
@@ -20,17 +21,25 @@ import {
 import {
   MANUFACTURE_CHAPTERS,
   MANUFACTURE_COVER_URL,
+  MANUFACTURE_KOTOBA_GROUPS,
+  getKotobaSetKey,
   getManufactureCorrectIndex,
+  getManufactureKotobaGroupFile,
+  getManufactureKotobaSetQuestions,
   getManufactureOptionKey,
   getManufactureOptionLabel,
   getManufactureQuestions,
   isManufactureAnswerCorrect,
+  loadManufactureKotobaProgress,
   loadManufactureProgress,
   saveManufactureChapterScore,
+  saveManufactureKotobaSetScore,
 } from '../../data/manufacture';
 import type {
   ManufactureChapterMeta,
   ManufactureChapterProgress,
+  ManufactureKotobaGroupMeta,
+  ManufactureKotobaSetProgress,
   ManufactureQuestion,
 } from '../../types/manufacture';
 
@@ -46,7 +55,12 @@ export const ManufactureHubView: React.FC<ManufactureHubViewProps> = ({ onBack }
   const [progressMap, setProgressMap] = useState<Record<number, ManufactureChapterProgress>>(() =>
     loadManufactureProgress(),
   );
+  const [kotobaProgressMap, setKotobaProgressMap] = useState<
+    Record<string, ManufactureKotobaSetProgress>
+  >(() => loadManufactureKotobaProgress());
   const [activeBab, setActiveBab] = useState<number | null>(null);
+  const [activeKotobaGroupId, setActiveKotobaGroupId] = useState<string | null>(null);
+  const [activeKotobaSetNum, setActiveKotobaSetNum] = useState<number | null>(null);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [answers, setAnswers] = useState<Record<string, number>>({});
   const [showFurigana, setShowFurigana] = useState(true);
@@ -60,18 +74,29 @@ export const ManufactureHubView: React.FC<ManufactureHubViewProps> = ({ onBack }
     [activeBab],
   );
 
-  const questions: ManufactureQuestion[] = useMemo(
-    () => (activeBab !== null ? getManufactureQuestions(activeBab) : []),
-    [activeBab],
+  const activeKotobaGroup: ManufactureKotobaGroupMeta | null = useMemo(
+    () => MANUFACTURE_KOTOBA_GROUPS.find((g) => g.groupId === activeKotobaGroupId) || null,
+    [activeKotobaGroupId],
   );
+
+  const isKotobaSetSession = activeKotobaGroup !== null && activeKotobaSetNum !== null;
+
+  const questions: ManufactureQuestion[] = useMemo(() => {
+    if (activeKotobaGroupId !== null && activeKotobaSetNum !== null) {
+      return getManufactureKotobaSetQuestions(activeKotobaGroupId, activeKotobaSetNum);
+    }
+    return activeBab !== null ? getManufactureQuestions(activeBab) : [];
+  }, [activeBab, activeKotobaGroupId, activeKotobaSetNum]);
 
   const currentQuestion: ManufactureQuestion | null = questions[currentIndex] || null;
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
-  }, [activeBab, submitted]);
+  }, [activeBab, activeKotobaGroupId, activeKotobaSetNum, submitted]);
 
   const startChapter = (bab: number) => {
+    setActiveKotobaGroupId(null);
+    setActiveKotobaSetNum(null);
     setActiveBab(bab);
     setCurrentIndex(0);
     setAnswers({});
@@ -80,19 +105,59 @@ export const ManufactureHubView: React.FC<ManufactureHubViewProps> = ({ onBack }
     setLightboxSrc(null);
   };
 
+  const openKotobaGroup = (groupId: string) => {
+    setActiveBab(null);
+    setActiveKotobaGroupId(groupId);
+    setActiveKotobaSetNum(null);
+    setSubmitted(false);
+  };
+
+  const startKotobaSet = (groupId: string, setNum: number) => {
+    setActiveBab(null);
+    setActiveKotobaGroupId(groupId);
+    setActiveKotobaSetNum(setNum);
+    setCurrentIndex(0);
+    setAnswers({});
+    setSubmitted(false);
+    setShowNavGrid(false);
+    setLightboxSrc(null);
+  };
+
+  const exitActiveSession = () => {
+    if (isKotobaSetSession) {
+      setActiveKotobaSetNum(null);
+      setSubmitted(false);
+    } else {
+      setActiveBab(null);
+      setSubmitted(false);
+    }
+  };
+
   const handleSelectOption = (questionId: string, optionIdx: number) => {
     if (submitted) return;
     setAnswers((prev) => ({ ...prev, [questionId]: optionIdx }));
   };
 
   const handleSubmitQuiz = () => {
-    if (!activeChapter || questions.length === 0) return;
+    if (questions.length === 0) return;
     let correctCount = 0;
     for (const q of questions) {
       if (isManufactureAnswerCorrect(q, answers[q.id])) {
         correctCount += 1;
       }
     }
+    if (isKotobaSetSession && activeKotobaGroup && activeKotobaSetNum !== null) {
+      const updatedKotoba = saveManufactureKotobaSetScore(
+        activeKotobaGroup.groupId,
+        activeKotobaSetNum,
+        correctCount,
+        questions.length,
+      );
+      setKotobaProgressMap(updatedKotoba);
+      setSubmitted(true);
+      return;
+    }
+    if (!activeChapter) return;
     const updated = saveManufactureChapterScore(
       activeChapter.bab,
       correctCount,
@@ -102,15 +167,235 @@ export const ManufactureHubView: React.FC<ManufactureHubViewProps> = ({ onBack }
     setSubmitted(true);
   };
 
-  const totalPassedChapters = Object.values(progressMap).filter(
-    (p) =>
-      p.totalQuestions > 0 &&
-      Math.round((p.bestScore / p.totalQuestions) * 100) >= MANUFACTURE_KKM_PERCENT,
-  ).length;
-  const totalBestPoints = Object.values(progressMap).reduce((sum, p) => sum + p.bestScore, 0);
+  const totalChapterUnits =
+    MANUFACTURE_CHAPTERS.length +
+    MANUFACTURE_KOTOBA_GROUPS.reduce((sum, g) => sum + g.totalSets, 0);
+  const totalAllQuestions =
+    MANUFACTURE_CHAPTERS.reduce((sum, c) => sum + c.questionCount, 0) +
+    MANUFACTURE_KOTOBA_GROUPS.reduce((sum, g) => sum + g.totalQuestions, 0);
 
-  // ==================== 1. DASHBOARD SUB-BAB (9 GRID CARDS) ====================
-  if (activeBab === null || !activeChapter) {
+  const totalPassedChapters =
+    Object.values(progressMap).filter(
+      (p) =>
+        p.totalQuestions > 0 &&
+        Math.round((p.bestScore / p.totalQuestions) * 100) >= MANUFACTURE_KKM_PERCENT,
+    ).length +
+    Object.values(kotobaProgressMap).filter(
+      (p) =>
+        p.totalQuestions > 0 &&
+        Math.round((p.bestScore / p.totalQuestions) * 100) >= MANUFACTURE_KKM_PERCENT,
+    ).length;
+
+  const totalBestPoints =
+    Object.values(progressMap).reduce((sum, p) => sum + p.bestScore, 0) +
+    Object.values(kotobaProgressMap).reduce((sum, p) => sum + p.bestScore, 0);
+
+  // ==================== 1B. SUB-SCREEN PILIH SET KOTOBA (SET 1 / 5 s.d. SET 5 / 5) ====================
+  if (activeKotobaGroup && activeKotobaSetNum === null) {
+    const groupFile = getManufactureKotobaGroupFile(activeKotobaGroup.groupId);
+    const sets = groupFile?.sets || [];
+    const passedSetCount = sets.filter((s) => {
+      const p = kotobaProgressMap[getKotobaSetKey(activeKotobaGroup.groupId, s.set)];
+      return (
+        p &&
+        p.totalQuestions > 0 &&
+        Math.round((p.bestScore / p.totalQuestions) * 100) >= MANUFACTURE_KKM_PERCENT
+      );
+    }).length;
+
+    return (
+      <section aria-label="Pilih Set Soal Kotoba Manufacture" className="space-y-5 animate-fade-up pb-10">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <button
+            type="button"
+            onClick={() => setActiveKotobaGroupId(null)}
+            className="min-h-[40px] px-3.5 py-2 rounded-2xl bg-white dark:bg-[#131722] border border-[#E5E7EB] dark:border-white/12 text-xs font-bold text-[#1E2238] dark:text-white inline-flex items-center gap-1.5 hover:bg-[#EEF0F4] dark:hover:bg-white/10 transition-colors"
+          >
+            <ArrowLeft className="w-4 h-4" />
+            <span>Kembali ke Menu Manufacture</span>
+          </button>
+
+          <span className="px-3 py-1.5 rounded-full bg-emerald-50 dark:bg-emerald-500/15 border border-emerald-200 dark:border-emerald-400/30 text-emerald-700 dark:text-emerald-300 text-xs font-extrabold font-mono-tabular">
+            Set Lulus: {passedSetCount} / {activeKotobaGroup.totalSets} (KKM {MANUFACTURE_KKM_PERCENT}%)
+          </span>
+        </div>
+
+        <div className="bento-card rounded-3xl p-5 sm:p-7 space-y-2">
+          <div className="flex flex-wrap items-center gap-2">
+            <span
+              className={`px-3 py-1 rounded-full border text-xs font-extrabold font-mono-tabular ${activeKotobaGroup.accentBg} ${activeKotobaGroup.accentBorder} ${activeKotobaGroup.accentText}`}
+            >
+              {activeKotobaGroup.chaptersLabel}
+            </span>
+            <span className="px-2.5 py-1 rounded-full bg-[#F6F7F9] dark:bg-white/10 border border-[#E5E7EB] dark:border-white/12 text-[#1E2238] dark:text-zinc-200 text-xs font-bold font-mono-tabular">
+              {activeKotobaGroup.totalSets} Set · {activeKotobaGroup.totalQuestions} Soal
+            </span>
+          </div>
+          <h1 className="text-xl sm:text-2xl font-extrabold text-[#1E2238] dark:text-white">
+            {activeKotobaGroup.titleId}
+          </h1>
+          <p className="font-jp text-sm font-semibold text-[#64748B] dark:text-zinc-400">
+            {activeKotobaGroup.titleJp} · {activeKotobaGroup.questionsPerSet} Soal per Set
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          {sets.map((s) => {
+            const prog = kotobaProgressMap[getKotobaSetKey(activeKotobaGroup.groupId, s.set)];
+            const bestPct =
+              prog && prog.totalQuestions > 0
+                ? Math.round((prog.bestScore / prog.totalQuestions) * 100)
+                : 0;
+            const passed = prog ? bestPct >= MANUFACTURE_KKM_PERCENT : false;
+            const breakdownText = Object.entries(s.breakdown || {})
+              .map(([k, v]) => `${k.replace(/^bab/i, 'Bab ')}: ${v} soal`)
+              .join(' · ');
+
+            return (
+              <button
+                key={s.set}
+                type="button"
+                onClick={() => startKotobaSet(activeKotobaGroup.groupId, s.set)}
+                className="group bento-card-interactive rounded-3xl p-5 text-left flex flex-col justify-between gap-4"
+              >
+                <div className="space-y-2.5 w-full">
+                  <div className="flex items-center justify-between gap-2">
+                    <span
+                      className={`px-3 py-1 rounded-full border text-xs font-extrabold font-mono-tabular ${activeKotobaGroup.accentBg} ${activeKotobaGroup.accentBorder} ${activeKotobaGroup.accentText}`}
+                    >
+                      {s.label}
+                    </span>
+                    <span className="px-2.5 py-1 rounded-full bg-[#F6F7F9] dark:bg-white/10 border border-[#E5E7EB] dark:border-white/12 text-[#1E2238] dark:text-zinc-200 text-[11px] font-bold font-mono-tabular">
+                      {s.questions.length} Soal
+                    </span>
+                  </div>
+
+                  <div>
+                    <h2 className="text-base font-extrabold text-[#1E2238] dark:text-white">
+                      Latihan Kotoba {activeKotobaGroup.chaptersLabel} — Set {s.set}
+                    </h2>
+                    {breakdownText && (
+                      <p className="text-xs text-[#64748B] dark:text-zinc-400 mt-1">
+                        Komposisi: {breakdownText}
+                      </p>
+                    )}
+                  </div>
+                </div>
+
+                <div className="w-full pt-3 border-t border-[#E5E7EB]/80 dark:border-white/10 flex items-center justify-between gap-2 text-xs font-bold">
+                  <div>
+                    {prog ? (
+                      <span
+                        className={`px-2 py-0.5 rounded-full border font-mono-tabular text-[11px] ${
+                          passed
+                            ? 'bg-emerald-50 dark:bg-emerald-500/15 border-emerald-200 dark:border-emerald-400/30 text-emerald-700 dark:text-emerald-300'
+                            : 'bg-amber-50 dark:bg-amber-500/15 border-amber-200 dark:border-amber-400/30 text-amber-700 dark:text-amber-300'
+                        }`}
+                      >
+                        {passed ? 'Lulus' : 'Belum KKM'} · {prog.bestScore}/{prog.totalQuestions} ({bestPct}%)
+                      </span>
+                    ) : (
+                      <span className="text-[#64748B] dark:text-zinc-400">Pilihan Ganda</span>
+                    )}
+                  </div>
+                  <span className="inline-flex items-center gap-1 text-[#FF4F38] group-hover:translate-x-0.5 transition-transform">
+                    <span>Mulai</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </span>
+                </div>
+              </button>
+            );
+          })}
+        </div>
+      </section>
+    );
+  }
+
+  // ==================== 1. DASHBOARD SUB-BAB (3 GRID: SOAL TEORI, SOAL PRAKTIK, SOAL KOTOBA) ====================
+  if ((activeBab === null || !activeChapter) && !isKotobaSetSession) {
+    const teoriChapters = MANUFACTURE_CHAPTERS.filter((c) => c.section === 'teori');
+    const praktikChapters = MANUFACTURE_CHAPTERS.filter((c) => c.section === 'praktik');
+    const kotobaChapters = MANUFACTURE_CHAPTERS.filter((c) => c.section === 'kotoba');
+    const teoriTotalQuestions = teoriChapters.reduce((sum, c) => sum + c.questionCount, 0);
+    const praktikTotalQuestions = praktikChapters.reduce((sum, c) => sum + c.questionCount, 0);
+    const kotobaTotalQuestions =
+      kotobaChapters.reduce((sum, c) => sum + c.questionCount, 0) +
+      MANUFACTURE_KOTOBA_GROUPS.reduce((sum, g) => sum + g.totalQuestions, 0);
+    const kotobaUnitCount =
+      kotobaChapters.length + MANUFACTURE_KOTOBA_GROUPS.length;
+
+    const renderChapterCard = (ch: ManufactureChapterMeta) => {
+      const prog = progressMap[ch.bab];
+      return (
+        <button
+          key={ch.bab}
+          type="button"
+          onClick={() => startChapter(ch.bab)}
+          className="group bento-card-interactive rounded-3xl p-5 text-left flex flex-col justify-between gap-4"
+        >
+          <div className="space-y-3 w-full">
+            <div className="flex items-center justify-between gap-2">
+              <span
+                className={`px-3 py-1 rounded-full border text-xs font-extrabold font-mono-tabular ${ch.accentBg} ${ch.accentBorder} ${ch.accentText}`}
+              >
+                Bab {ch.bab}
+              </span>
+              <div className="flex items-center gap-1.5">
+                {ch.hasImages && (
+                  <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-purple-50 dark:bg-purple-500/15 border border-purple-200 dark:border-purple-400/30 text-purple-700 dark:text-purple-300 text-[11px] font-bold">
+                    <ImageIcon className="w-3 h-3" />
+                    <span>Bergambar</span>
+                  </span>
+                )}
+                <span className="px-2.5 py-1 rounded-full bg-[#F6F7F9] dark:bg-white/10 border border-[#E5E7EB] dark:border-white/12 text-[#1E2238] dark:text-zinc-200 text-[11px] font-bold font-mono-tabular">
+                  {ch.questionCount} Soal
+                </span>
+              </div>
+            </div>
+
+            <div>
+              <h3 className="text-base font-extrabold text-[#1E2238] dark:text-white leading-snug">
+                {ch.title}
+              </h3>
+              <p className="text-xs text-[#64748B] dark:text-zinc-400 mt-1 line-clamp-2">
+                {ch.subtitle}
+              </p>
+            </div>
+          </div>
+
+          <div className="w-full pt-3 border-t border-[#E5E7EB]/80 dark:border-white/10 flex items-center justify-between gap-2 text-xs font-bold">
+            <div className="flex items-center gap-2">
+              <span className="text-[#64748B] dark:text-zinc-400">
+                {ch.questionTypeLabel}
+              </span>
+              {prog && (() => {
+                const bestPct =
+                  prog.totalQuestions > 0
+                    ? Math.round((prog.bestScore / prog.totalQuestions) * 100)
+                    : 0;
+                const passed = bestPct >= MANUFACTURE_KKM_PERCENT;
+                return (
+                  <span
+                    className={`px-2 py-0.5 rounded-full border font-mono-tabular text-[11px] ${
+                      passed
+                        ? 'bg-emerald-50 dark:bg-emerald-500/15 border-emerald-200 dark:border-emerald-400/30 text-emerald-700 dark:text-emerald-300'
+                        : 'bg-amber-50 dark:bg-amber-500/15 border-amber-200 dark:border-amber-400/30 text-amber-700 dark:text-amber-300'
+                    }`}
+                  >
+                    {passed ? 'Lulus' : 'Belum KKM'} · {prog.bestScore}/{prog.totalQuestions} ({bestPct}%)
+                  </span>
+                );
+              })()}
+            </div>
+            <span className="inline-flex items-center gap-1 text-[#FF4F38] group-hover:translate-x-0.5 transition-transform">
+              <span>Mulai</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </span>
+          </div>
+        </button>
+      );
+    };
+
     return (
       <section aria-label="Menu Manufacture SSW" className="space-y-5 animate-fade-up">
         {/* Top Header */}
@@ -149,7 +434,7 @@ export const ManufactureHubView: React.FC<ManufactureHubViewProps> = ({ onBack }
                     <span>MANUFACTURE</span>
                   </span>
                   <span className="px-2.5 py-1 rounded-full bg-[#F6F7F9] dark:bg-white/10 border border-[#E5E7EB] dark:border-white/12 text-[#1E2238] dark:text-zinc-200 text-[11px] font-bold font-mono-tabular">
-                    9 Bab · 210 Soal
+                    3 Kategori · {totalAllQuestions} Soal
                   </span>
                   <span className="px-2.5 py-1 rounded-full bg-emerald-50 dark:bg-emerald-500/15 border border-emerald-200 dark:border-emerald-400/30 text-emerald-700 dark:text-emerald-300 text-[11px] font-extrabold font-mono-tabular">
                     KKM {MANUFACTURE_KKM_PERCENT}%
@@ -170,15 +455,15 @@ export const ManufactureHubView: React.FC<ManufactureHubViewProps> = ({ onBack }
                     Total Soal
                   </div>
                   <div className="text-lg font-extrabold text-[#1E2238] dark:text-white font-mono-tabular">
-                    210
+                    {totalAllQuestions}
                   </div>
                 </div>
                 <div className="rounded-2xl bg-[#F6F7F9] dark:bg-white/5 border border-[#E5E7EB] dark:border-white/10 p-3">
                   <div className="text-[11px] font-semibold text-[#64748B] dark:text-zinc-400">
-                    Bab Lulus (≥{MANUFACTURE_KKM_PERCENT}%)
+                    Lulus (≥{MANUFACTURE_KKM_PERCENT}%)
                   </div>
                   <div className="text-lg font-extrabold text-emerald-600 dark:text-emerald-400 font-mono-tabular">
-                    {totalPassedChapters} / 9
+                    {totalPassedChapters} / {totalChapterUnits}
                   </div>
                 </div>
                 <div className="rounded-2xl bg-[#F6F7F9] dark:bg-white/5 border border-[#E5E7EB] dark:border-white/10 p-3">
@@ -194,83 +479,169 @@ export const ManufactureHubView: React.FC<ManufactureHubViewProps> = ({ onBack }
           </div>
         </div>
 
-        {/* 9 Grid Cards Sub-bab */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          {MANUFACTURE_CHAPTERS.map((ch) => {
-            const prog = progressMap[ch.bab];
-            return (
-              <button
-                key={ch.bab}
-                type="button"
-                onClick={() => startChapter(ch.bab)}
-                className="group bento-card-interactive rounded-3xl p-5 text-left flex flex-col justify-between gap-4"
-              >
-                <div className="space-y-3 w-full">
-                  <div className="flex items-center justify-between gap-2">
-                    <span
-                      className={`px-3 py-1 rounded-full border text-xs font-extrabold font-mono-tabular ${ch.accentBg} ${ch.accentBorder} ${ch.accentText}`}
-                    >
-                      Bab {ch.bab}
-                    </span>
-                    <div className="flex items-center gap-1.5">
-                      {ch.hasImages && (
-                        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-purple-50 dark:bg-purple-500/15 border border-purple-200 dark:border-purple-400/30 text-purple-700 dark:text-purple-300 text-[11px] font-bold">
-                          <ImageIcon className="w-3 h-3" />
-                          <span>Bergambar</span>
+        {/* 3 Grid Kategori: Soal Teori, Soal Praktik & Soal Kotoba */}
+        <div className="space-y-6">
+          {/* Grid 1: SOAL TEORI */}
+          <div className="bento-card rounded-3xl p-4 sm:p-6 space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[#E5E7EB]/80 dark:border-white/10">
+              <div className="flex items-center gap-2.5">
+                <div className="w-9 h-9 rounded-2xl bg-orange-50 dark:bg-orange-500/15 border border-orange-200 dark:border-orange-400/30 text-orange-600 dark:text-orange-300 flex items-center justify-center">
+                  <BookOpen className="w-4 h-4" />
+                </div>
+                <div>
+                  <h2 className="text-base sm:text-lg font-extrabold text-[#1E2238] dark:text-white tracking-tight">
+                    SOAL TEORI
+                  </h2>
+                  <p className="text-xs text-[#64748B] dark:text-zinc-400">
+                    学科 · Pengetahuan Dasar, Keselamatan Kerja & Mutu
+                  </p>
+                </div>
+              </div>
+              <span className="px-3 py-1 rounded-full bg-orange-50 dark:bg-orange-500/15 border border-orange-200 dark:border-orange-400/30 text-orange-700 dark:text-orange-300 text-xs font-extrabold font-mono-tabular">
+                {teoriChapters.length} Bab · {teoriTotalQuestions} Soal
+              </span>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              {teoriChapters.map(renderChapterCard)}
+            </div>
+          </div>
+
+          {/* Grid 2: SOAL PRAKTIK */}
+          <div className="bento-card rounded-3xl p-4 sm:p-6 space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[#E5E7EB]/80 dark:border-white/10">
+              <div className="flex items-center gap-2.5">
+                <div className="w-9 h-9 rounded-2xl bg-indigo-50 dark:bg-indigo-500/15 border border-indigo-200 dark:border-indigo-400/30 text-indigo-600 dark:text-indigo-300 flex items-center justify-center">
+                  <Wrench className="w-4 h-4" />
+                </div>
+                <div>
+                  <h2 className="text-base sm:text-lg font-extrabold text-[#1E2238] dark:text-white tracking-tight">
+                    SOAL PRAKTIK
+                  </h2>
+                  <p className="text-xs text-[#64748B] dark:text-zinc-400">
+                    実技 · Prosedur Kerja, Soal Bergambar & Kategori Bidang Khusus
+                  </p>
+                </div>
+              </div>
+              <span className="px-3 py-1 rounded-full bg-indigo-50 dark:bg-indigo-500/15 border border-indigo-200 dark:border-indigo-400/30 text-indigo-700 dark:text-indigo-300 text-xs font-extrabold font-mono-tabular">
+                {praktikChapters.length} Bab · {praktikTotalQuestions} Soal
+              </span>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              {praktikChapters.map(renderChapterCard)}
+            </div>
+          </div>
+
+          {/* Grid 3: SOAL KOTOBA */}
+          <div className="bento-card rounded-3xl p-4 sm:p-6 space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[#E5E7EB]/80 dark:border-white/10">
+              <div className="flex items-center gap-2.5">
+                <div className="w-9 h-9 rounded-2xl bg-rose-50 dark:bg-rose-500/15 border border-rose-200 dark:border-rose-400/30 text-rose-600 dark:text-rose-300 flex items-center justify-center">
+                  <Languages className="w-4 h-4" />
+                </div>
+                <div>
+                  <h2 className="text-base sm:text-lg font-extrabold text-[#1E2238] dark:text-white tracking-tight">
+                    SOAL KOTOBA
+                  </h2>
+                  <p className="text-xs text-[#64748B] dark:text-zinc-400">
+                    ことば · Bahasa Jepang di Pabrik, Rambu Keselamatan & 報連相
+                  </p>
+                </div>
+              </div>
+              <span className="px-3 py-1 rounded-full bg-rose-50 dark:bg-rose-500/15 border border-rose-200 dark:border-rose-400/30 text-rose-700 dark:text-rose-300 text-xs font-extrabold font-mono-tabular">
+                {kotobaUnitCount} Paket · {kotobaTotalQuestions} Soal
+              </span>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              {MANUFACTURE_KOTOBA_GROUPS.map((grp) => {
+                const passedSets = Array.from({ length: grp.totalSets }, (_, idx) => idx + 1).filter(
+                  (setNo) => {
+                    const p = kotobaProgressMap[getKotobaSetKey(grp.groupId, setNo)];
+                    return (
+                      p &&
+                      p.totalQuestions > 0 &&
+                      Math.round((p.bestScore / p.totalQuestions) * 100) >= MANUFACTURE_KKM_PERCENT
+                    );
+                  },
+                ).length;
+
+                return (
+                  <button
+                    key={grp.groupId}
+                    type="button"
+                    onClick={() => openKotobaGroup(grp.groupId)}
+                    className="group bento-card-interactive rounded-3xl p-5 text-left flex flex-col justify-between gap-4"
+                  >
+                    <div className="space-y-3 w-full">
+                      <div className="flex items-center justify-between gap-2">
+                        <span
+                          className={`px-3 py-1 rounded-full border text-xs font-extrabold font-mono-tabular ${grp.accentBg} ${grp.accentBorder} ${grp.accentText}`}
+                        >
+                          {grp.chaptersLabel}
                         </span>
-                      )}
-                      <span className="px-2.5 py-1 rounded-full bg-[#F6F7F9] dark:bg-white/10 border border-[#E5E7EB] dark:border-white/12 text-[#1E2238] dark:text-zinc-200 text-[11px] font-bold font-mono-tabular">
-                        {ch.questionCount} Soal
+                        <span className="px-2.5 py-1 rounded-full bg-[#F6F7F9] dark:bg-white/10 border border-[#E5E7EB] dark:border-white/12 text-[#1E2238] dark:text-zinc-200 text-[11px] font-bold font-mono-tabular">
+                          {grp.totalSets} Set · {grp.totalQuestions} Soal
+                        </span>
+                      </div>
+
+                      <div>
+                        <h3 className="text-base font-extrabold text-[#1E2238] dark:text-white leading-snug">
+                          {grp.titleId}
+                        </h3>
+                        <p className="font-jp text-xs text-[#64748B] dark:text-zinc-400 mt-1 line-clamp-2">
+                          {grp.titleJp} ({grp.questionsPerSet} soal/set)
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="w-full pt-3 border-t border-[#E5E7EB]/80 dark:border-white/10 flex items-center justify-between gap-2 text-xs font-bold">
+                      <div className="flex items-center gap-2">
+                        {passedSets > 0 ? (
+                          <span className="px-2 py-0.5 rounded-full border bg-emerald-50 dark:bg-emerald-500/15 border-emerald-200 dark:border-emerald-400/30 text-emerald-700 dark:text-emerald-300 font-mono-tabular text-[11px]">
+                            Lulus {passedSets}/{grp.totalSets} Set
+                          </span>
+                        ) : (
+                          <span className="text-[#64748B] dark:text-zinc-400">
+                            Pilih Set 1–{grp.totalSets}
+                          </span>
+                        )}
+                      </div>
+                      <span className="inline-flex items-center gap-1 text-[#FF4F38] group-hover:translate-x-0.5 transition-transform">
+                        <span>Pilih Set</span>
+                        <ArrowRight className="w-3.5 h-3.5" />
                       </span>
                     </div>
-                  </div>
-
-                  <div>
-                    <h2 className="text-base font-extrabold text-[#1E2238] dark:text-white leading-snug">
-                      {ch.title}
-                    </h2>
-                    <p className="text-xs text-[#64748B] dark:text-zinc-400 mt-1 line-clamp-2">
-                      {ch.subtitle}
-                    </p>
-                  </div>
-                </div>
-
-                <div className="w-full pt-3 border-t border-[#E5E7EB]/80 dark:border-white/10 flex items-center justify-between gap-2 text-xs font-bold">
-                  <div className="flex items-center gap-2">
-                    <span className="text-[#64748B] dark:text-zinc-400">
-                      {ch.questionTypeLabel}
-                    </span>
-                    {prog && (() => {
-                      const bestPct =
-                        prog.totalQuestions > 0
-                          ? Math.round((prog.bestScore / prog.totalQuestions) * 100)
-                          : 0;
-                      const passed = bestPct >= MANUFACTURE_KKM_PERCENT;
-                      return (
-                        <span
-                          className={`px-2 py-0.5 rounded-full border font-mono-tabular text-[11px] ${
-                            passed
-                              ? 'bg-emerald-50 dark:bg-emerald-500/15 border-emerald-200 dark:border-emerald-400/30 text-emerald-700 dark:text-emerald-300'
-                              : 'bg-amber-50 dark:bg-amber-500/15 border-amber-200 dark:border-amber-400/30 text-amber-700 dark:text-amber-300'
-                          }`}
-                        >
-                          {passed ? 'Lulus' : 'Belum KKM'} · {prog.bestScore}/{prog.totalQuestions} ({bestPct}%)
-                        </span>
-                      );
-                    })()}
-                  </div>
-                  <span className="inline-flex items-center gap-1 text-[#FF4F38] group-hover:translate-x-0.5 transition-transform">
-                    <span>Mulai</span>
-                    <ArrowRight className="w-3.5 h-3.5" />
-                  </span>
-                </div>
-              </button>
-            );
-          })}
+                  </button>
+                );
+              })}
+              {kotobaChapters.map(renderChapterCard)}
+            </div>
+          </div>
         </div>
       </section>
     );
   }
+
+  const sessionBadgeText = isKotobaSetSession && activeKotobaGroup
+    ? `${activeKotobaGroup.chaptersLabel} · Set ${activeKotobaSetNum} / ${activeKotobaGroup.totalSets}`
+    : activeChapter
+    ? `Bab ${activeChapter.bab} · ${activeChapter.title}`
+    : '';
+  const sessionShortLabel = isKotobaSetSession && activeKotobaGroup
+    ? `${activeKotobaGroup.chaptersLabel} · Set ${activeKotobaSetNum}`
+    : activeChapter
+    ? `Bab ${activeChapter.bab}`
+    : 'Kembali';
+  const sessionTitleText = isKotobaSetSession && activeKotobaGroup
+    ? activeKotobaGroup.titleId
+    : activeChapter?.title || '';
+  const sessionAccentClasses = isKotobaSetSession && activeKotobaGroup
+    ? `${activeKotobaGroup.accentBg} ${activeKotobaGroup.accentBorder} ${activeKotobaGroup.accentText}`
+    : activeChapter
+    ? `${activeChapter.accentBg} ${activeChapter.accentBorder} ${activeChapter.accentText}`
+    : '';
 
   // ==================== 2. HASIL & PEMBAHASAN SKOR AKHIR ====================
   if (submitted) {
@@ -303,11 +674,11 @@ export const ManufactureHubView: React.FC<ManufactureHubViewProps> = ({ onBack }
         <div className="flex flex-wrap items-center justify-between gap-3">
           <button
             type="button"
-            onClick={() => setActiveBab(null)}
+            onClick={exitActiveSession}
             className="min-h-[40px] px-3.5 py-2 rounded-2xl bg-white dark:bg-[#131722] border border-[#E5E7EB] dark:border-white/12 text-xs font-bold text-[#1E2238] dark:text-white inline-flex items-center gap-1.5 hover:bg-[#EEF0F4] dark:hover:bg-white/10 transition-colors"
           >
             <ArrowLeft className="w-4 h-4" />
-            <span>Daftar 9 Bab</span>
+            <span>{isKotobaSetSession ? 'Daftar Set Kotoba' : 'Menu Manufacture'}</span>
           </button>
 
           <button
@@ -329,9 +700,9 @@ export const ManufactureHubView: React.FC<ManufactureHubViewProps> = ({ onBack }
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="space-y-1">
               <span
-                className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full border text-xs font-extrabold font-mono-tabular ${activeChapter.accentBg} ${activeChapter.accentBorder} ${activeChapter.accentText}`}
+                className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full border text-xs font-extrabold font-mono-tabular ${sessionAccentClasses}`}
               >
-                Bab {activeChapter.bab} · {activeChapter.title}
+                {sessionBadgeText}
               </span>
               <h1 className="text-2xl sm:text-3xl font-extrabold text-[#1E2238] dark:text-white pt-1">
                 Ringkasan Skor Latihan
@@ -406,11 +777,21 @@ export const ManufactureHubView: React.FC<ManufactureHubViewProps> = ({ onBack }
             <div className="col-span-2 sm:col-span-1 flex items-center gap-2">
               <button
                 type="button"
-                onClick={() => startChapter(activeChapter.bab)}
+                onClick={() => {
+                  if (isKotobaSetSession && activeKotobaGroup && activeKotobaSetNum !== null) {
+                    startKotobaSet(activeKotobaGroup.groupId, activeKotobaSetNum);
+                  } else if (activeChapter) {
+                    startChapter(activeChapter.bab);
+                  }
+                }}
                 className="w-full min-h-[48px] px-4 py-3 rounded-2xl bg-[#FF4F38] hover:bg-[#e5432e] text-white text-xs font-extrabold inline-flex items-center justify-center gap-2 transition-colors"
               >
                 <RotateCcw className="w-4 h-4" />
-                <span>Ulangi Bab {activeChapter.bab}</span>
+                <span>
+                  {isKotobaSetSession
+                    ? `Ulangi Set ${activeKotobaSetNum}`
+                    : `Ulangi Bab ${activeChapter?.bab ?? ''}`}
+                </span>
               </button>
             </div>
           </div>
@@ -571,14 +952,14 @@ export const ManufactureHubView: React.FC<ManufactureHubViewProps> = ({ onBack }
         <div className="flex items-center gap-2">
           <button
             type="button"
-            onClick={() => setActiveBab(null)}
+            onClick={exitActiveSession}
             className="min-h-[38px] px-3 py-1.5 rounded-xl bg-[#F6F7F9] dark:bg-white/10 text-xs font-bold text-[#1E2238] dark:text-white inline-flex items-center gap-1.5 hover:bg-[#E5E7EB] dark:hover:bg-white/15"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
-            <span>Bab {activeChapter.bab}</span>
+            <span>{sessionShortLabel}</span>
           </button>
           <span className="hidden sm:inline text-xs font-extrabold text-[#1E2238] dark:text-white">
-            {activeChapter.title}
+            {sessionTitleText}
           </span>
         </div>
 
@@ -667,7 +1048,16 @@ export const ManufactureHubView: React.FC<ManufactureHubViewProps> = ({ onBack }
 
           {/* Japanese Question + Optional Furigana */}
           <div className="space-y-2">
-            <h2 className="font-jp text-lg sm:text-xl font-bold text-[#1E2238] dark:text-white leading-relaxed">
+            {isKotobaSetSession && (
+              <p className="text-xs font-bold text-[#64748B] dark:text-zinc-400">
+                Pilih arti Bahasa Indonesia yang tepat untuk kosakata berikut:
+              </p>
+            )}
+            <h2
+              className={`font-jp font-bold text-[#1E2238] dark:text-white leading-relaxed ${
+                isKotobaSetSession ? 'text-2xl sm:text-3xl font-extrabold' : 'text-lg sm:text-xl'
+              }`}
+            >
               {currentQuestion.question_jp}
             </h2>
             {showFurigana && currentQuestion.furigana && (
@@ -716,10 +1106,10 @@ export const ManufactureHubView: React.FC<ManufactureHubViewProps> = ({ onBack }
                 <div className="rounded-xl border border-dashed border-purple-300 dark:border-purple-400/40 bg-white/80 dark:bg-black/20 p-6 text-center space-y-1.5">
                   <ImageIcon className="w-7 h-7 mx-auto text-purple-500" />
                   <p className="text-xs font-bold text-[#1E2238] dark:text-white">
-                    Slot Gambar Asli PDF (Bab {activeChapter.bab} — Soal #{currentQuestion.number})
+                    Slot Gambar Asli PDF (Bab {activeChapter?.bab ?? ''} — Soal #{currentQuestion.number})
                   </p>
                   <p className="text-[11px] text-[#64748B] dark:text-zinc-400 font-mono-tabular">
-                    Path: {currentQuestion.image.src || `/images/manufacture/bab-${activeChapter.bab}/soal-${String(currentQuestion.number).padStart(2, '0')}.png`}
+                    Path: {currentQuestion.image.src || `/images/manufacture/bab-${activeChapter?.bab ?? ''}/soal-${String(currentQuestion.number).padStart(2, '0')}.png`}
                   </p>
                 </div>
               )}
