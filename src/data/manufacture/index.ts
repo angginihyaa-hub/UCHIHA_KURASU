@@ -26,6 +26,7 @@ import kotobaBab910 from './kotoba-bab-9-10.json';
 export const MANUFACTURE_COVER_URL = '/images/manufacture-cover.jpg';
 export const MANUFACTURE_PROGRESS_KEY = 'to_uchiha_manufacture_progress_v1';
 export const MANUFACTURE_KOTOBA_PROGRESS_KEY = 'to_uchiha_manufacture_kotoba_progress_v1';
+export const MANUFACTURE_KOTOBA_MASTERED_KEY = 'to_uchiha_manufacture_kotoba_mastered_v1';
 
 export const MANUFACTURE_CHAPTERS: ManufactureChapterMeta[] = [
   {
@@ -409,6 +410,83 @@ export function saveManufactureKotobaSetScore(
   try {
     window.localStorage.setItem(
       MANUFACTURE_KOTOBA_PROGRESS_KEY,
+      JSON.stringify(next),
+    );
+  } catch {
+    // ignore storage quota issues
+  }
+  return next;
+}
+
+export interface ManufactureKotobaFlashcardItem {
+  id: string;
+  groupId: string;
+  setNumber: number;
+  number: number;
+  headword: string;
+  furigana?: string;
+  meaningId: string;
+}
+
+export function getManufactureKotobaFlashcards(
+  groupId: string,
+  setNumber?: number,
+): ManufactureKotobaFlashcardItem[] {
+  const group = KOTOBA_GROUP_FILES[groupId];
+  if (!group) return [];
+  const targetSets =
+    setNumber !== undefined
+      ? group.sets.filter((s) => s.set === setNumber)
+      : group.sets;
+
+  const cards: ManufactureKotobaFlashcardItem[] = [];
+  for (const s of targetSets) {
+    const questions = getManufactureKotobaSetQuestions(groupId, s.set);
+    for (const q of questions) {
+      const correctIdx = getManufactureCorrectIndex(q);
+      const meaningId = getManufactureOptionLabel(q.options[correctIdx]);
+      cards.push({
+        id: q.id,
+        groupId,
+        setNumber: s.set,
+        number: q.number,
+        headword: q.question_jp,
+        furigana: q.furigana,
+        meaningId,
+      });
+    }
+  }
+  return cards;
+}
+
+export function loadMasteredManufactureKotobaIds(): string[] {
+  try {
+    const raw = window.localStorage.getItem(MANUFACTURE_KOTOBA_MASTERED_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed)
+      ? parsed.filter((x): x is string => typeof x === 'string')
+      : [];
+  } catch {
+    return [];
+  }
+}
+
+export function toggleMasteredManufactureKotobaId(
+  id: string,
+  forceValue?: boolean,
+): string[] {
+  const current = new Set(loadMasteredManufactureKotobaIds());
+  const nextVal = forceValue !== undefined ? forceValue : !current.has(id);
+  if (nextVal) {
+    current.add(id);
+  } else {
+    current.delete(id);
+  }
+  const next = Array.from(current);
+  try {
+    window.localStorage.setItem(
+      MANUFACTURE_KOTOBA_MASTERED_KEY,
       JSON.stringify(next),
     );
   } catch {

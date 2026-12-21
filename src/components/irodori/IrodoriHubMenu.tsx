@@ -36,6 +36,7 @@ import {
   type CurriculumItem,
 } from '../../types/curriculum';
 import { PdfOriginalViewer } from '../PdfOriginalViewer';
+import { MenuLockButton } from '../MenuLockButton';
 import { IrodoriA1Menu } from './IrodoriA1Menu';
 import { IrodoriRenshuuCbtView } from './IrodoriRenshuuCbtView';
 import { IrodoriA1KotobaView } from './IrodoriA1KotobaView';
@@ -44,6 +45,9 @@ export interface IrodoriHubMenuProps {
   onBack: () => void;
   initialLevel?: 'A1' | 'A2-1' | 'A2-2' | null;
   role?: AppRole;
+  menuLocks?: Record<string, boolean>;
+  lockBusyKey?: string | null;
+  onToggleMenuLock?: (key: string) => void;
 }
 
 type IrodoriLevelView = 'A1' | 'A2-1' | 'A2-2';
@@ -183,8 +187,12 @@ export const IrodoriHubMenu: React.FC<IrodoriHubMenuProps> = ({
   onBack,
   initialLevel = null,
   role = 'member',
+  menuLocks = {},
+  lockBusyKey,
+  onToggleMenuLock,
 }) => {
   const isHost = role === 'host';
+  const [lockedNotice, setLockedNotice] = useState<string | null>(null);
   const [selectedLevel, setSelectedLevel] = useState<IrodoriLevelView | null>(initialLevel);
   const [selectedCategory, setSelectedCategory] = useState<IrodoriLevelCategory | null>(null);
   const [selectedA2Kai, setSelectedA2Kai] = useState<number | null>(null);
@@ -969,19 +977,36 @@ export const IrodoriHubMenu: React.FC<IrodoriHubMenuProps> = ({
             <button
               type="button"
               onClick={() => {
+                const catKey = `irodori:cat:${selectedLevel}:kotoba`;
+                if (!isHost && menuLocks[catKey]) {
+                  setLockedNotice(`Menu Kosakata (${selectedLevel}) sedang dikunci oleh Admin.`);
+                  return;
+                }
                 setChapterFilter('all');
                 setSearchText('');
                 setSelectedCategory('kotoba');
               }}
-              className="group rounded-2xl p-4 sm:p-5 text-left bg-[#F6F7F9] dark:bg-white/[0.04] hover:bg-white dark:hover:bg-white/[0.08] border border-[#E5E7EB] dark:border-white/10 hover:border-[#CBD5E1] transition-all flex flex-col justify-between gap-4 min-h-[156px]"
+              className={`group rounded-2xl p-4 sm:p-5 text-left bg-[#F6F7F9] dark:bg-white/[0.04] hover:bg-white dark:hover:bg-white/[0.08] border border-[#E5E7EB] dark:border-white/10 hover:border-[#CBD5E1] transition-all flex flex-col justify-between gap-4 min-h-[156px] ${
+                !isHost && menuLocks[`irodori:cat:${selectedLevel}:kotoba`] ? 'opacity-75' : ''
+              }`}
             >
               <div className="flex items-center justify-between gap-2 w-full">
                 <div className="w-10 h-10 rounded-xl bg-[#ECFDF5] dark:bg-emerald-500/20 border border-[#A7F3D0] dark:border-emerald-400/30 text-[#059669] dark:text-emerald-300 flex items-center justify-center shrink-0">
                   <Languages className="w-5 h-5" />
                 </div>
-                <span className="px-2 py-0.5 rounded-full bg-white dark:bg-white/10 border border-[#E5E7EB] dark:border-white/12 text-[10px] font-bold font-mono-tabular text-[#1E2238] dark:text-zinc-200">
-                  {counts.kotoba}
-                </span>
+                <div className="flex items-center gap-1.5">
+                  {onToggleMenuLock && (
+                    <MenuLockButton
+                      isHost={isHost}
+                      locked={Boolean(menuLocks[`irodori:cat:${selectedLevel}:kotoba`])}
+                      busy={lockBusyKey === `irodori:cat:${selectedLevel}:kotoba`}
+                      onToggle={() => onToggleMenuLock(`irodori:cat:${selectedLevel}:kotoba`)}
+                    />
+                  )}
+                  <span className="px-2 py-0.5 rounded-full bg-white dark:bg-white/10 border border-[#E5E7EB] dark:border-white/12 text-[10px] font-bold font-mono-tabular text-[#1E2238] dark:text-zinc-200">
+                    {!isHost && menuLocks[`irodori:cat:${selectedLevel}:kotoba`] ? 'Terkunci' : counts.kotoba}
+                  </span>
+                </div>
               </div>
               <div className="space-y-1">
                 <div className="font-jp text-sm sm:text-base font-extrabold text-[#1E2238] dark:text-white">
@@ -997,19 +1022,36 @@ export const IrodoriHubMenu: React.FC<IrodoriHubMenuProps> = ({
             <button
               type="button"
               onClick={() => {
+                const catKey = `irodori:cat:${selectedLevel}:bunpou`;
+                if (!isHost && menuLocks[catKey]) {
+                  setLockedNotice(`Menu Pola Kalimat (${selectedLevel}) sedang dikunci oleh Admin.`);
+                  return;
+                }
                 setChapterFilter('all');
                 setSearchText('');
                 setSelectedCategory('bunpou');
               }}
-              className="group rounded-2xl p-4 sm:p-5 text-left bg-[#F6F7F9] dark:bg-white/[0.04] hover:bg-white dark:hover:bg-white/[0.08] border border-[#E5E7EB] dark:border-white/10 hover:border-[#CBD5E1] transition-all flex flex-col justify-between gap-4 min-h-[156px]"
+              className={`group rounded-2xl p-4 sm:p-5 text-left bg-[#F6F7F9] dark:bg-white/[0.04] hover:bg-white dark:hover:bg-white/[0.08] border border-[#E5E7EB] dark:border-white/10 hover:border-[#CBD5E1] transition-all flex flex-col justify-between gap-4 min-h-[156px] ${
+                !isHost && menuLocks[`irodori:cat:${selectedLevel}:bunpou`] ? 'opacity-75' : ''
+              }`}
             >
               <div className="flex items-center justify-between gap-2 w-full">
                 <div className="w-10 h-10 rounded-xl bg-[#EEF2FF] dark:bg-[#6366F1]/20 border border-[#C7D2FE] dark:border-[#6366F1]/30 text-[#4F46E5] dark:text-indigo-300 flex items-center justify-center shrink-0">
                   <BookText className="w-5 h-5" />
                 </div>
-                <span className="px-2 py-0.5 rounded-full bg-white dark:bg-white/10 border border-[#E5E7EB] dark:border-white/12 text-[10px] font-bold font-mono-tabular text-[#1E2238] dark:text-zinc-200">
-                  {counts.bunpou}
-                </span>
+                <div className="flex items-center gap-1.5">
+                  {onToggleMenuLock && (
+                    <MenuLockButton
+                      isHost={isHost}
+                      locked={Boolean(menuLocks[`irodori:cat:${selectedLevel}:bunpou`])}
+                      busy={lockBusyKey === `irodori:cat:${selectedLevel}:bunpou`}
+                      onToggle={() => onToggleMenuLock(`irodori:cat:${selectedLevel}:bunpou`)}
+                    />
+                  )}
+                  <span className="px-2 py-0.5 rounded-full bg-white dark:bg-white/10 border border-[#E5E7EB] dark:border-white/12 text-[10px] font-bold font-mono-tabular text-[#1E2238] dark:text-zinc-200">
+                    {!isHost && menuLocks[`irodori:cat:${selectedLevel}:bunpou`] ? 'Terkunci' : counts.bunpou}
+                  </span>
+                </div>
               </div>
               <div className="space-y-1">
                 <div className="font-jp text-sm sm:text-base font-extrabold text-[#1E2238] dark:text-white">
@@ -1025,18 +1067,35 @@ export const IrodoriHubMenu: React.FC<IrodoriHubMenuProps> = ({
             <button
               type="button"
               onClick={() => {
+                const catKey = `irodori:cat:${selectedLevel}:materi`;
+                if (!isHost && menuLocks[catKey]) {
+                  setLockedNotice(`Menu MATERI (${selectedLevel}) sedang dikunci oleh Admin.`);
+                  return;
+                }
                 setSelectedA2Kai(null);
                 setSelectedCategory('materi');
               }}
-              className="group rounded-2xl p-4 sm:p-5 text-left bg-[#F6F7F9] dark:bg-white/[0.04] hover:bg-white dark:hover:bg-white/[0.08] border border-[#E5E7EB] dark:border-white/10 hover:border-[#CBD5E1] transition-all flex flex-col justify-between gap-4 min-h-[156px]"
+              className={`group rounded-2xl p-4 sm:p-5 text-left bg-[#F6F7F9] dark:bg-white/[0.04] hover:bg-white dark:hover:bg-white/[0.08] border border-[#E5E7EB] dark:border-white/10 hover:border-[#CBD5E1] transition-all flex flex-col justify-between gap-4 min-h-[156px] ${
+                !isHost && menuLocks[`irodori:cat:${selectedLevel}:materi`] ? 'opacity-75' : ''
+              }`}
             >
               <div className="flex items-center justify-between gap-2 w-full">
                 <div className="w-10 h-10 rounded-xl bg-[#FFF1F2] dark:bg-red-500/20 border border-[#FECDD3] dark:border-red-400/30 text-[#FF4F38] dark:text-red-300 flex items-center justify-center shrink-0">
                   <Headphones className="w-5 h-5" />
                 </div>
-                <span className="px-2 py-0.5 rounded-full bg-white dark:bg-white/10 border border-[#E5E7EB] dark:border-white/12 text-[10px] font-bold font-mono-tabular text-[#1E2238] dark:text-zinc-200">
-                  {counts.materi} Bab
-                </span>
+                <div className="flex items-center gap-1.5">
+                  {onToggleMenuLock && (
+                    <MenuLockButton
+                      isHost={isHost}
+                      locked={Boolean(menuLocks[`irodori:cat:${selectedLevel}:materi`])}
+                      busy={lockBusyKey === `irodori:cat:${selectedLevel}:materi`}
+                      onToggle={() => onToggleMenuLock(`irodori:cat:${selectedLevel}:materi`)}
+                    />
+                  )}
+                  <span className="px-2 py-0.5 rounded-full bg-white dark:bg-white/10 border border-[#E5E7EB] dark:border-white/12 text-[10px] font-bold font-mono-tabular text-[#1E2238] dark:text-zinc-200">
+                    {!isHost && menuLocks[`irodori:cat:${selectedLevel}:materi`] ? 'Terkunci' : `${counts.materi} Bab`}
+                  </span>
+                </div>
               </div>
               <div className="space-y-1">
                 <div className="text-sm sm:text-base font-extrabold text-[#1E2238] dark:text-white">
@@ -1052,19 +1111,36 @@ export const IrodoriHubMenu: React.FC<IrodoriHubMenuProps> = ({
             <button
               type="button"
               onClick={() => {
+                const catKey = `irodori:cat:${selectedLevel}:renshuu`;
+                if (!isHost && menuLocks[catKey]) {
+                  setLockedNotice(`Menu Latihan Soal (${selectedLevel}) sedang dikunci oleh Admin.`);
+                  return;
+                }
                 setChapterFilter('all');
                 setSearchText('');
                 setSelectedCategory('renshuu');
               }}
-              className="group rounded-2xl p-4 sm:p-5 text-left bg-[#F6F7F9] dark:bg-white/[0.04] hover:bg-white dark:hover:bg-white/[0.08] border border-[#E5E7EB] dark:border-white/10 hover:border-[#CBD5E1] transition-all flex flex-col justify-between gap-4 min-h-[156px]"
+              className={`group rounded-2xl p-4 sm:p-5 text-left bg-[#F6F7F9] dark:bg-white/[0.04] hover:bg-white dark:hover:bg-white/[0.08] border border-[#E5E7EB] dark:border-white/10 hover:border-[#CBD5E1] transition-all flex flex-col justify-between gap-4 min-h-[156px] ${
+                !isHost && menuLocks[`irodori:cat:${selectedLevel}:renshuu`] ? 'opacity-75' : ''
+              }`}
             >
               <div className="flex items-center justify-between gap-2 w-full">
                 <div className="w-10 h-10 rounded-xl bg-[#FFF7ED] dark:bg-amber-500/20 border border-[#FED7AA] dark:border-amber-400/30 text-[#D97706] dark:text-amber-300 flex items-center justify-center shrink-0">
                   <PencilRuler className="w-5 h-5" />
                 </div>
-                <span className="px-2 py-0.5 rounded-full bg-white dark:bg-white/10 border border-[#E5E7EB] dark:border-white/12 text-[10px] font-bold font-mono-tabular text-[#1E2238] dark:text-zinc-200">
-                  {counts.renshuu}
-                </span>
+                <div className="flex items-center gap-1.5">
+                  {onToggleMenuLock && (
+                    <MenuLockButton
+                      isHost={isHost}
+                      locked={Boolean(menuLocks[`irodori:cat:${selectedLevel}:renshuu`])}
+                      busy={lockBusyKey === `irodori:cat:${selectedLevel}:renshuu`}
+                      onToggle={() => onToggleMenuLock(`irodori:cat:${selectedLevel}:renshuu`)}
+                    />
+                  )}
+                  <span className="px-2 py-0.5 rounded-full bg-white dark:bg-white/10 border border-[#E5E7EB] dark:border-white/12 text-[10px] font-bold font-mono-tabular text-[#1E2238] dark:text-zinc-200">
+                    {!isHost && menuLocks[`irodori:cat:${selectedLevel}:renshuu`] ? 'Terkunci' : counts.renshuu}
+                  </span>
+                </div>
               </div>
               <div className="space-y-1">
                 <div className="font-jp text-sm sm:text-base font-extrabold text-[#1E2238] dark:text-white">
@@ -1132,16 +1208,24 @@ export const IrodoriHubMenu: React.FC<IrodoriHubMenuProps> = ({
           ] as const
         ).map((card) => {
           const cfg = LEVEL_META[card.id];
+          const levelLockKey = `irodori:level:${card.id}`;
+          const isLevelLocked = Boolean(menuLocks[levelLockKey]);
           return (
             <button
               key={card.id}
               type="button"
               onClick={() => {
+                if (!isHost && isLevelLocked) {
+                  setLockedNotice(`Level ${cfg.titleJp} sedang dikunci oleh Admin.`);
+                  return;
+                }
                 setSelectedCategory(null);
                 setSelectedA2Kai(null);
                 setSelectedLevel(card.id);
               }}
-              className={`group w-full rounded-3xl overflow-hidden text-left border ${cfg.accentBorder} bg-gradient-to-b ${cfg.cardGradient} shadow-2xs hover:shadow-md hover:-translate-y-0.5 transition-all flex flex-col justify-between`}
+              className={`group w-full rounded-3xl overflow-hidden text-left border ${cfg.accentBorder} bg-gradient-to-b ${cfg.cardGradient} shadow-2xs hover:shadow-md hover:-translate-y-0.5 transition-all flex flex-col justify-between ${
+                !isHost && isLevelLocked ? 'opacity-75' : ''
+              }`}
             >
               {/* Cover Buku Asli Level (Utuh Tanpa Terpotong, Tanpa Footer Badge/Logo Lembaga) */}
               <div className={`relative w-full aspect-[16/9] overflow-hidden border-b ${cfg.accentBorder} ${cfg.coverFrameBg} flex items-center justify-center`}>
@@ -1150,6 +1234,16 @@ export const IrodoriHubMenu: React.FC<IrodoriHubMenuProps> = ({
                   alt={`${cfg.coverTitle} — アンギ先生`}
                   className="w-full h-full object-contain group-hover:scale-[1.02] transition-transform duration-300"
                 />
+                {isHost && onToggleMenuLock && (
+                  <div className="absolute top-3 right-3 z-10">
+                    <MenuLockButton
+                      isHost={isHost}
+                      locked={isLevelLocked}
+                      busy={lockBusyKey === levelLockKey}
+                      onToggle={() => onToggleMenuLock(levelLockKey)}
+                    />
+                  </div>
+                )}
               </div>
 
               <div className="p-4 sm:p-5 flex items-center justify-between gap-3 w-full">
@@ -1183,6 +1277,22 @@ export const IrodoriHubMenu: React.FC<IrodoriHubMenuProps> = ({
           );
         })}
       </div>
+      {lockedNotice && (
+        <div className="fixed inset-0 z-50 bg-black/55 backdrop-blur-sm p-4 flex items-center justify-center">
+          <div className="w-full max-w-sm bento-card rounded-3xl p-5 space-y-4">
+            <p className="text-sm font-semibold text-[#1E2238] dark:text-white">{lockedNotice}</p>
+            <div className="flex justify-end">
+              <button
+                type="button"
+                onClick={() => setLockedNotice(null)}
+                className="px-4 py-2 rounded-xl bento-cta text-xs font-bold"
+              >
+                Mengerti
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </section>
   );
 };

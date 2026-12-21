@@ -1725,6 +1725,69 @@ app.post('/api/admin/students/:username/step', requireAuth('admin'), async (c) =
   });
 });
 
+const MENU_LOCKS_STORAGE_PATH = 'config/menu-locks.json';
+
+async function loadMenuLocks(
+  supabase: ReturnType<typeof getSupabase>,
+): Promise<Record<string, boolean>> {
+  try {
+    const { data, error } = await supabase.storage
+      .from('exam-media')
+      .download(MENU_LOCKS_STORAGE_PATH);
+    if (error || !data) return {};
+    const text = await data.text();
+    const parsed = JSON.parse(text);
+    if (!parsed || typeof parsed !== 'object') return {};
+    const result: Record<string, boolean> = {};
+    for (const [k, v] of Object.entries(parsed as Record<string, unknown>)) {
+      if (v === true) result[k] = true;
+    }
+    return result;
+  } catch {
+    return {};
+  }
+}
+
+async function saveMenuLocks(
+  supabase: ReturnType<typeof getSupabase>,
+  locks: Record<string, boolean>,
+): Promise<void> {
+  const bytes = new TextEncoder().encode(JSON.stringify(locks));
+  const { error } = await supabase.storage
+    .from('exam-media')
+    .upload(MENU_LOCKS_STORAGE_PATH, bytes, {
+      contentType: 'application/json',
+      upsert: true,
+    });
+  if (error) {
+    throw new Error(`Gagal menyimpan kunci menu: ${error.message}`);
+  }
+}
+
+app.get('/api/menu-locks', requireAuth(), async (c) => {
+  const supabase = getSupabase(c.env);
+  const locks = await loadMenuLocks(supabase);
+  return c.json({ locks });
+});
+
+app.post('/api/admin/menu-locks', requireAuth('admin'), async (c) => {
+  const body = (await c.req.json().catch(() => ({}))) as Record<string, unknown>;
+  const key = typeof body.key === 'string' ? body.key.trim() : '';
+  const locked = Boolean(body.locked);
+  if (!key) {
+    return c.json({ error: 'Key menu tidak valid.' }, 400);
+  }
+  const supabase = getSupabase(c.env);
+  const locks = await loadMenuLocks(supabase);
+  if (locked) {
+    locks[key] = true;
+  } else {
+    delete locks[key];
+  }
+  await saveMenuLocks(supabase, locks);
+  return c.json({ ok: true, key, locked, locks });
+});
+
 const MANUFACTURE_SCORE_WEBHOOK_URL =
   'https://script.google.com/macros/s/AKfycbzLMFqQLhFm55K709_Cvk-S5376uxonORGP9BRMU4MoBKcWsWr20im5QysjYQfOu0P9nw/exec';
 

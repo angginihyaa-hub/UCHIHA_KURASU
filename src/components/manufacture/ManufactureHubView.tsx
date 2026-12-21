@@ -10,7 +10,9 @@ import {
   Factory,
   Image as ImageIcon,
   Languages,
+  Layers,
   LayoutGrid,
+  Lock,
   RotateCcw,
   Sparkles,
   Wrench,
@@ -42,12 +44,19 @@ import type {
   ManufactureKotobaGroupMeta,
   ManufactureKotobaSetProgress,
   ManufactureQuestion,
+  ManufactureSectionCategory,
 } from '../../types/manufacture';
+import { MenuLockButton } from '../MenuLockButton';
+import { ManufactureKotobaFlashcardView } from './ManufactureKotobaFlashcardView';
 
 export interface ManufactureHubViewProps {
   onBack: () => void;
   studentName?: string;
   studentUsername?: string;
+  isHost?: boolean;
+  menuLocks?: Record<string, boolean>;
+  lockBusyKey?: string | null;
+  onToggleMenuLock?: (key: string) => void;
 }
 
 const OPTION_LETTERS = ['A', 'B', 'C', 'D'];
@@ -58,6 +67,10 @@ export const ManufactureHubView: React.FC<ManufactureHubViewProps> = ({
   onBack,
   studentName,
   studentUsername,
+  isHost,
+  menuLocks = {},
+  lockBusyKey,
+  onToggleMenuLock,
 }) => {
   void studentName;
   void studentUsername;
@@ -68,6 +81,7 @@ export const ManufactureHubView: React.FC<ManufactureHubViewProps> = ({
     Record<string, ManufactureKotobaSetProgress>
   >(() => loadManufactureKotobaProgress());
   const [activeBab, setActiveBab] = useState<number | null>(null);
+  const [activeMenu, setActiveMenu] = useState<ManufactureSectionCategory | 'flashcard' | null>(null);
   const [activeKotobaGroupId, setActiveKotobaGroupId] = useState<string | null>(null);
   const [activeKotobaSetNum, setActiveKotobaSetNum] = useState<number | null>(null);
   const [currentIndex, setCurrentIndex] = useState(0);
@@ -78,6 +92,7 @@ export const ManufactureHubView: React.FC<ManufactureHubViewProps> = ({
   const [lightboxSrc, setLightboxSrc] = useState<string | null>(null);
   const [brokenImages, setBrokenImages] = useState<Record<string, boolean>>({});
   const [syncStatus, setSyncStatus] = useState<'idle' | 'sending' | 'sent' | 'failed'>('idle');
+  const [lockedAlert, setLockedAlert] = useState<string | null>(null);
 
   const activeChapter: ManufactureChapterMeta | null = useMemo(
     () => MANUFACTURE_CHAPTERS.find((c) => c.bab === activeBab) || null,
@@ -230,6 +245,19 @@ export const ManufactureHubView: React.FC<ManufactureHubViewProps> = ({
     Object.values(progressMap).reduce((sum, p) => sum + p.bestScore, 0) +
     Object.values(kotobaProgressMap).reduce((sum, p) => sum + p.bestScore, 0);
 
+  // ==================== 1C. SUB-SCREEN FLASHCARD KOTOBA ====================
+  if (activeMenu === 'flashcard' && !isKotobaSetSession && activeBab === null) {
+    return (
+      <ManufactureKotobaFlashcardView
+        onBack={() => setActiveMenu(null)}
+        isHost={isHost}
+        menuLocks={menuLocks}
+        lockBusyKey={lockBusyKey}
+        onToggleMenuLock={onToggleMenuLock}
+      />
+    );
+  }
+
   // ==================== 1B. SUB-SCREEN PILIH SET KOTOBA (SET 1 / 5 s.d. SET 5 / 5) ====================
   if (activeKotobaGroup && activeKotobaSetNum === null) {
     const groupFile = getManufactureKotobaGroupFile(activeKotobaGroup.groupId);
@@ -252,7 +280,7 @@ export const ManufactureHubView: React.FC<ManufactureHubViewProps> = ({
             className="min-h-[40px] px-3.5 py-2 rounded-2xl bg-white dark:bg-[#131722] border border-[#E5E7EB] dark:border-white/12 text-xs font-bold text-[#1E2238] dark:text-white inline-flex items-center gap-1.5 hover:bg-[#EEF0F4] dark:hover:bg-white/10 transition-colors"
           >
             <ArrowLeft className="w-4 h-4" />
-            <span>Kembali ke Menu Manufacture</span>
+            <span>Kembali ke Soal Kotoba</span>
           </button>
 
           <span className="px-3 py-1.5 rounded-full bg-emerald-50 dark:bg-emerald-500/15 border border-emerald-200 dark:border-emerald-400/30 text-emerald-700 dark:text-emerald-300 text-xs font-extrabold font-mono-tabular">
@@ -295,8 +323,19 @@ export const ManufactureHubView: React.FC<ManufactureHubViewProps> = ({
               <button
                 key={s.set}
                 type="button"
-                onClick={() => startKotobaSet(activeKotobaGroup.groupId, s.set)}
-                className="group bento-card-interactive rounded-3xl p-5 text-left flex flex-col justify-between gap-4"
+                onClick={() => {
+                  const setLockKey = `manufacture:kotoba-set:${activeKotobaGroup.groupId}:${s.set}`;
+                  if (!isHost && menuLocks[setLockKey]) {
+                    setLockedAlert(`Latihan Kotoba ${activeKotobaGroup.chaptersLabel} Set ${s.set} sedang dikunci oleh Admin.`);
+                    return;
+                  }
+                  startKotobaSet(activeKotobaGroup.groupId, s.set);
+                }}
+                className={`group bento-card-interactive rounded-3xl p-5 text-left flex flex-col justify-between gap-4 ${
+                  !isHost && menuLocks[`manufacture:kotoba-set:${activeKotobaGroup.groupId}:${s.set}`]
+                    ? 'opacity-75'
+                    : ''
+                }`}
               >
                 <div className="space-y-2.5 w-full">
                   <div className="flex items-center justify-between gap-2">
@@ -305,9 +344,28 @@ export const ManufactureHubView: React.FC<ManufactureHubViewProps> = ({
                     >
                       {s.label}
                     </span>
-                    <span className="px-2.5 py-1 rounded-full bg-[#F6F7F9] dark:bg-white/10 border border-[#E5E7EB] dark:border-white/12 text-[#1E2238] dark:text-zinc-200 text-[11px] font-bold font-mono-tabular">
-                      {s.questions.length} Soal
-                    </span>
+                    <div className="flex items-center gap-1.5">
+                      {onToggleMenuLock && (
+                        <MenuLockButton
+                          isHost={isHost}
+                          locked={Boolean(menuLocks[`manufacture:kotoba-set:${activeKotobaGroup.groupId}:${s.set}`])}
+                          busy={lockBusyKey === `manufacture:kotoba-set:${activeKotobaGroup.groupId}:${s.set}`}
+                          onToggle={() =>
+                            onToggleMenuLock(`manufacture:kotoba-set:${activeKotobaGroup.groupId}:${s.set}`)
+                          }
+                        />
+                      )}
+                      {!isHost && menuLocks[`manufacture:kotoba-set:${activeKotobaGroup.groupId}:${s.set}`] ? (
+                        <span className="px-2.5 py-1 rounded-full bg-amber-50 dark:bg-amber-500/15 border border-amber-200 text-amber-700 dark:text-amber-300 text-[11px] font-bold inline-flex items-center gap-1">
+                          <Lock className="w-3 h-3" />
+                          <span>Terkunci</span>
+                        </span>
+                      ) : (
+                        <span className="px-2.5 py-1 rounded-full bg-[#F6F7F9] dark:bg-white/10 border border-[#E5E7EB] dark:border-white/12 text-[#1E2238] dark:text-zinc-200 text-[11px] font-bold font-mono-tabular">
+                          {s.questions.length} Soal
+                        </span>
+                      )}
+                    </div>
                   </div>
 
                   <div>
@@ -363,15 +421,29 @@ export const ManufactureHubView: React.FC<ManufactureHubViewProps> = ({
       MANUFACTURE_KOTOBA_GROUPS.reduce((sum, g) => sum + g.totalQuestions, 0);
     const kotobaUnitCount =
       kotobaChapters.length + MANUFACTURE_KOTOBA_GROUPS.length;
+    const kotobaFlashcardCount = MANUFACTURE_KOTOBA_GROUPS.reduce(
+      (sum, g) => sum + g.totalQuestions,
+      0,
+    );
 
     const renderChapterCard = (ch: ManufactureChapterMeta) => {
       const prog = progressMap[ch.bab];
+      const babLockKey = `manufacture:bab:${ch.bab}`;
+      const isLocked = Boolean(menuLocks[babLockKey]);
       return (
         <button
           key={ch.bab}
           type="button"
-          onClick={() => startChapter(ch.bab)}
-          className="group bento-card-interactive rounded-3xl p-5 text-left flex flex-col justify-between gap-4"
+          onClick={() => {
+            if (!isHost && isLocked) {
+              setLockedAlert(`Materi Bab ${ch.bab} (${ch.title}) sedang dikunci oleh Admin.`);
+              return;
+            }
+            startChapter(ch.bab);
+          }}
+          className={`group bento-card-interactive rounded-3xl p-5 text-left flex flex-col justify-between gap-4 ${
+            !isHost && isLocked ? 'opacity-75' : ''
+          }`}
         >
           <div className="space-y-3 w-full">
             <div className="flex items-center justify-between gap-2">
@@ -381,15 +453,32 @@ export const ManufactureHubView: React.FC<ManufactureHubViewProps> = ({
                 Bab {ch.bab}
               </span>
               <div className="flex items-center gap-1.5">
-                {ch.hasImages && (
-                  <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-purple-50 dark:bg-purple-500/15 border border-purple-200 dark:border-purple-400/30 text-purple-700 dark:text-purple-300 text-[11px] font-bold">
-                    <ImageIcon className="w-3 h-3" />
-                    <span>Bergambar</span>
-                  </span>
+                {onToggleMenuLock && (
+                  <MenuLockButton
+                    isHost={isHost}
+                    locked={isLocked}
+                    busy={lockBusyKey === babLockKey}
+                    onToggle={() => onToggleMenuLock(babLockKey)}
+                  />
                 )}
-                <span className="px-2.5 py-1 rounded-full bg-[#F6F7F9] dark:bg-white/10 border border-[#E5E7EB] dark:border-white/12 text-[#1E2238] dark:text-zinc-200 text-[11px] font-bold font-mono-tabular">
-                  {ch.questionCount} Soal
-                </span>
+                {!isHost && isLocked ? (
+                  <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-50 dark:bg-amber-500/15 border border-amber-200 text-amber-700 dark:text-amber-300 text-[11px] font-bold">
+                    <Lock className="w-3 h-3" />
+                    <span>Terkunci</span>
+                  </span>
+                ) : (
+                  <>
+                    {ch.hasImages && (
+                      <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-purple-50 dark:bg-purple-500/15 border border-purple-200 dark:border-purple-400/30 text-purple-700 dark:text-purple-300 text-[11px] font-bold">
+                        <ImageIcon className="w-3 h-3" />
+                        <span>Bergambar</span>
+                      </span>
+                    )}
+                    <span className="px-2.5 py-1 rounded-full bg-[#F6F7F9] dark:bg-white/10 border border-[#E5E7EB] dark:border-white/12 text-[#1E2238] dark:text-zinc-200 text-[11px] font-bold font-mono-tabular">
+                      {ch.questionCount} Soal
+                    </span>
+                  </>
+                )}
               </div>
             </div>
 
@@ -436,8 +525,170 @@ export const ManufactureHubView: React.FC<ManufactureHubViewProps> = ({
       );
     };
 
+    if (activeMenu === 'teori' || activeMenu === 'praktik' || activeMenu === 'kotoba') {
+      const sectionMeta =
+        activeMenu === 'teori'
+          ? {
+              title: 'SOAL TEORI',
+              subtitle: '学科 · Pengetahuan Dasar, Keselamatan Kerja & Mutu',
+              badge: `${teoriChapters.length} Bab · ${teoriTotalQuestions} Soal`,
+              iconBg: 'bg-orange-50 dark:bg-orange-500/15 border-orange-200 dark:border-orange-400/30 text-orange-600 dark:text-orange-300',
+              pill: 'bg-orange-50 dark:bg-orange-500/15 border-orange-200 dark:border-orange-400/30 text-orange-700 dark:text-orange-300',
+              Icon: BookOpen,
+            }
+          : activeMenu === 'praktik'
+          ? {
+              title: 'SOAL PRAKTIK',
+              subtitle: '実技 · Prosedur Kerja, Soal Bergambar & Kategori Bidang Khusus',
+              badge: `${praktikChapters.length} Bab · ${praktikTotalQuestions} Soal`,
+              iconBg: 'bg-indigo-50 dark:bg-indigo-500/15 border-indigo-200 dark:border-indigo-400/30 text-indigo-600 dark:text-indigo-300',
+              pill: 'bg-indigo-50 dark:bg-indigo-500/15 border-indigo-200 dark:border-indigo-400/30 text-indigo-700 dark:text-indigo-300',
+              Icon: Wrench,
+            }
+          : {
+              title: 'SOAL KOTOBA',
+              subtitle: 'ことば · Kosakata Pabrik Bab 1–10 & Bahasa Jepang di Pabrik',
+              badge: `${kotobaUnitCount} Paket · ${kotobaTotalQuestions} Soal`,
+              iconBg: 'bg-rose-50 dark:bg-rose-500/15 border-rose-200 dark:border-rose-400/30 text-rose-600 dark:text-rose-300',
+              pill: 'bg-rose-50 dark:bg-rose-500/15 border-rose-200 dark:border-rose-400/30 text-rose-700 dark:text-rose-300',
+              Icon: Languages,
+            };
+      const SectionIcon = sectionMeta.Icon;
+
+      return (
+        <section aria-label={sectionMeta.title} className="space-y-5 animate-fade-up pb-10">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <button
+              type="button"
+              onClick={() => setActiveMenu(null)}
+              className="min-h-[40px] px-3.5 py-2 rounded-2xl bg-white dark:bg-[#131722] border border-[#E5E7EB] dark:border-white/12 text-xs font-bold text-[#1E2238] dark:text-white inline-flex items-center gap-1.5 hover:bg-[#EEF0F4] dark:hover:bg-white/10 transition-colors"
+            >
+              <ArrowLeft className="w-4 h-4" />
+              <span>Kembali ke Menu Manufacture</span>
+            </button>
+
+            <span className={`px-3 py-1.5 rounded-full border text-xs font-extrabold font-mono-tabular ${sectionMeta.pill}`}>
+              {sectionMeta.badge}
+            </span>
+          </div>
+
+          <div className="bento-card rounded-3xl p-5 sm:p-6 flex items-center gap-3.5">
+            <div className={`w-11 h-11 rounded-2xl border flex items-center justify-center shrink-0 ${sectionMeta.iconBg}`}>
+              <SectionIcon className="w-5 h-5" />
+            </div>
+            <div>
+              <h1 className="text-lg sm:text-xl font-extrabold text-[#1E2238] dark:text-white tracking-tight">
+                {sectionMeta.title}
+              </h1>
+              <p className="text-xs sm:text-sm text-[#64748B] dark:text-zinc-400">
+                {sectionMeta.subtitle}
+              </p>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            {activeMenu === 'teori' && teoriChapters.map(renderChapterCard)}
+            {activeMenu === 'praktik' && praktikChapters.map(renderChapterCard)}
+            {activeMenu === 'kotoba' && (
+              <>
+                {MANUFACTURE_KOTOBA_GROUPS.map((grp) => {
+                  const passedSets = Array.from({ length: grp.totalSets }, (_, idx) => idx + 1).filter(
+                    (setNo) => {
+                      const p = kotobaProgressMap[getKotobaSetKey(grp.groupId, setNo)];
+                      return (
+                        p &&
+                        p.totalQuestions > 0 &&
+                        Math.round((p.bestScore / p.totalQuestions) * 100) >= MANUFACTURE_KKM_PERCENT
+                      );
+                    },
+                  ).length;
+
+                  const grpLockKey = `manufacture:kotoba-group:${grp.groupId}`;
+                  const grpLocked = Boolean(menuLocks[grpLockKey]);
+                  return (
+                    <button
+                      key={grp.groupId}
+                      type="button"
+                      onClick={() => {
+                        if (!isHost && grpLocked) {
+                          setLockedAlert(`Paket ${grp.titleId} sedang dikunci oleh Admin.`);
+                          return;
+                        }
+                        openKotobaGroup(grp.groupId);
+                      }}
+                      className={`group bento-card-interactive rounded-3xl p-5 text-left flex flex-col justify-between gap-4 ${
+                        !isHost && grpLocked ? 'opacity-75' : ''
+                      }`}
+                    >
+                      <div className="space-y-3 w-full">
+                        <div className="flex items-center justify-between gap-2">
+                          <span
+                            className={`px-3 py-1 rounded-full border text-xs font-extrabold font-mono-tabular ${grp.accentBg} ${grp.accentBorder} ${grp.accentText}`}
+                          >
+                            {grp.chaptersLabel}
+                          </span>
+                          <div className="flex items-center gap-1.5">
+                            {onToggleMenuLock && (
+                              <MenuLockButton
+                                isHost={isHost}
+                                locked={grpLocked}
+                                busy={lockBusyKey === grpLockKey}
+                                onToggle={() => onToggleMenuLock(grpLockKey)}
+                              />
+                            )}
+                            {!isHost && grpLocked ? (
+                              <span className="px-2.5 py-1 rounded-full bg-amber-50 dark:bg-amber-500/15 border border-amber-200 text-amber-700 dark:text-amber-300 text-[11px] font-bold inline-flex items-center gap-1">
+                                <Lock className="w-3 h-3" />
+                                <span>Terkunci</span>
+                              </span>
+                            ) : (
+                              <span className="px-2.5 py-1 rounded-full bg-[#F6F7F9] dark:bg-white/10 border border-[#E5E7EB] dark:border-white/12 text-[#1E2238] dark:text-zinc-200 text-[11px] font-bold font-mono-tabular">
+                                {grp.totalSets} Set · {grp.totalQuestions} Soal
+                              </span>
+                            )}
+                          </div>
+                        </div>
+
+                        <div>
+                          <h3 className="text-base font-extrabold text-[#1E2238] dark:text-white leading-snug">
+                            {grp.titleId}
+                          </h3>
+                          <p className="font-jp text-xs text-[#64748B] dark:text-zinc-400 mt-1 line-clamp-2">
+                            {grp.titleJp} ({grp.questionsPerSet} soal/set)
+                          </p>
+                        </div>
+                      </div>
+
+                      <div className="w-full pt-3 border-t border-[#E5E7EB]/80 dark:border-white/10 flex items-center justify-between gap-2 text-xs font-bold">
+                        <div className="flex items-center gap-2">
+                          {passedSets > 0 ? (
+                            <span className="px-2 py-0.5 rounded-full border bg-emerald-50 dark:bg-emerald-500/15 border-emerald-200 dark:border-emerald-400/30 text-emerald-700 dark:text-emerald-300 font-mono-tabular text-[11px]">
+                              Lulus {passedSets}/{grp.totalSets} Set
+                            </span>
+                          ) : (
+                            <span className="text-[#64748B] dark:text-zinc-400">
+                              Pilih Set 1–{grp.totalSets}
+                            </span>
+                          )}
+                        </div>
+                        <span className="inline-flex items-center gap-1 text-[#FF4F38] group-hover:translate-x-0.5 transition-transform">
+                          <span>Pilih Set</span>
+                          <ArrowRight className="w-3.5 h-3.5" />
+                        </span>
+                      </div>
+                    </button>
+                  );
+                })}
+                {kotobaChapters.map(renderChapterCard)}
+              </>
+            )}
+          </div>
+        </section>
+      );
+    }
+
     return (
-      <section aria-label="Menu Manufacture SSW" className="space-y-5 animate-fade-up">
+      <section aria-label="Menu Manufacture SSW" className="space-y-5 animate-fade-up pb-10">
         {/* Top Header */}
         <div className="flex flex-wrap items-center justify-between gap-3">
           <button
@@ -519,147 +770,250 @@ export const ManufactureHubView: React.FC<ManufactureHubViewProps> = ({
           </div>
         </div>
 
-        {/* 3 Grid Kategori: Soal Teori, Soal Praktik & Soal Kotoba */}
-        <div className="space-y-6">
-          {/* Grid 1: SOAL TEORI */}
-          <div className="bento-card rounded-3xl p-4 sm:p-6 space-y-4">
-            <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[#E5E7EB]/80 dark:border-white/10">
-              <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-2xl bg-orange-50 dark:bg-orange-500/15 border border-orange-200 dark:border-orange-400/30 text-orange-600 dark:text-orange-300 flex items-center justify-center">
-                  <BookOpen className="w-4 h-4" />
-                </div>
-                <div>
-                  <h2 className="text-base sm:text-lg font-extrabold text-[#1E2238] dark:text-white tracking-tight">
-                    SOAL TEORI
-                  </h2>
-                  <p className="text-xs text-[#64748B] dark:text-zinc-400">
-                    学科 · Pengetahuan Dasar, Keselamatan Kerja & Mutu
-                  </p>
-                </div>
+        {/* 4 Menu Grid: Soal Teori, Soal Praktik, Soal Kotoba & Flashcard Kotoba */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          {/* 1. SOAL TEORI */}
+          <button
+            type="button"
+            onClick={() => {
+              if (!isHost && menuLocks['manufacture:teori']) {
+                setLockedAlert('Menu SOAL TEORI saat ini dikunci oleh Admin.');
+                return;
+              }
+              setActiveMenu('teori');
+            }}
+            className={`group bento-card-interactive rounded-3xl p-5 sm:p-6 text-left flex flex-col justify-between gap-5 ${
+              !isHost && menuLocks['manufacture:teori'] ? 'opacity-75' : ''
+            }`}
+          >
+            <div className="flex items-start justify-between gap-3 w-full">
+              <div className="w-12 h-12 rounded-2xl bg-orange-50 dark:bg-orange-500/15 border border-orange-200 dark:border-orange-400/30 text-orange-600 dark:text-orange-300 flex items-center justify-center shrink-0">
+                <BookOpen className="w-6 h-6" />
               </div>
-              <span className="px-3 py-1 rounded-full bg-orange-50 dark:bg-orange-500/15 border border-orange-200 dark:border-orange-400/30 text-orange-700 dark:text-orange-300 text-xs font-extrabold font-mono-tabular">
-                {teoriChapters.length} Bab · {teoriTotalQuestions} Soal
-              </span>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-              {teoriChapters.map(renderChapterCard)}
-            </div>
-          </div>
-
-          {/* Grid 2: SOAL PRAKTIK */}
-          <div className="bento-card rounded-3xl p-4 sm:p-6 space-y-4">
-            <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[#E5E7EB]/80 dark:border-white/10">
-              <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-2xl bg-indigo-50 dark:bg-indigo-500/15 border border-indigo-200 dark:border-indigo-400/30 text-indigo-600 dark:text-indigo-300 flex items-center justify-center">
-                  <Wrench className="w-4 h-4" />
-                </div>
-                <div>
-                  <h2 className="text-base sm:text-lg font-extrabold text-[#1E2238] dark:text-white tracking-tight">
-                    SOAL PRAKTIK
-                  </h2>
-                  <p className="text-xs text-[#64748B] dark:text-zinc-400">
-                    実技 · Prosedur Kerja, Soal Bergambar & Kategori Bidang Khusus
-                  </p>
-                </div>
+              <div className="flex items-center gap-1.5">
+                {onToggleMenuLock && (
+                  <MenuLockButton
+                    isHost={isHost}
+                    locked={Boolean(menuLocks['manufacture:teori'])}
+                    busy={lockBusyKey === 'manufacture:teori'}
+                    onToggle={() => onToggleMenuLock('manufacture:teori')}
+                  />
+                )}
+                {!isHost && menuLocks['manufacture:teori'] ? (
+                  <span className="px-3 py-1 rounded-full bg-amber-50 dark:bg-amber-500/15 border border-amber-200 text-amber-700 dark:text-amber-300 text-xs font-bold inline-flex items-center gap-1">
+                    <Lock className="w-3 h-3" />
+                    <span>Terkunci</span>
+                  </span>
+                ) : (
+                  <span className="px-3 py-1 rounded-full bg-orange-50 dark:bg-orange-500/15 border border-orange-200 dark:border-orange-400/30 text-orange-700 dark:text-orange-300 text-xs font-extrabold font-mono-tabular">
+                    {teoriChapters.length} Bab · {teoriTotalQuestions} Soal
+                  </span>
+                )}
               </div>
-              <span className="px-3 py-1 rounded-full bg-indigo-50 dark:bg-indigo-500/15 border border-indigo-200 dark:border-indigo-400/30 text-indigo-700 dark:text-indigo-300 text-xs font-extrabold font-mono-tabular">
-                {praktikChapters.length} Bab · {praktikTotalQuestions} Soal
-              </span>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-              {praktikChapters.map(renderChapterCard)}
+            <div className="space-y-1">
+              <h2 className="text-xl font-extrabold text-[#1E2238] dark:text-white tracking-tight">
+                SOAL TEORI
+              </h2>
+              <p className="text-xs sm:text-sm text-[#64748B] dark:text-zinc-400">
+                学科 · Pengetahuan Dasar, Keselamatan Kerja &amp; Mutu (Bab 5, 6, 11)
+              </p>
             </div>
-          </div>
 
-          {/* Grid 3: SOAL KOTOBA */}
-          <div className="bento-card rounded-3xl p-4 sm:p-6 space-y-4">
-            <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[#E5E7EB]/80 dark:border-white/10">
-              <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-2xl bg-rose-50 dark:bg-rose-500/15 border border-rose-200 dark:border-rose-400/30 text-rose-600 dark:text-rose-300 flex items-center justify-center">
-                  <Languages className="w-4 h-4" />
-                </div>
-                <div>
-                  <h2 className="text-base sm:text-lg font-extrabold text-[#1E2238] dark:text-white tracking-tight">
-                    SOAL KOTOBA
-                  </h2>
-                  <p className="text-xs text-[#64748B] dark:text-zinc-400">
-                    ことば · Bahasa Jepang di Pabrik, Rambu Keselamatan & 報連相
-                  </p>
-                </div>
+            <div className="w-full pt-3 border-t border-[#E5E7EB]/80 dark:border-white/10 flex items-center justify-between text-xs font-bold text-orange-600 dark:text-orange-300">
+              <span>Buka Daftar Soal Teori</span>
+              <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+            </div>
+          </button>
+
+          {/* 2. SOAL PRAKTIK */}
+          <button
+            type="button"
+            onClick={() => {
+              if (!isHost && menuLocks['manufacture:praktik']) {
+                setLockedAlert('Menu SOAL PRAKTIK saat ini dikunci oleh Admin.');
+                return;
+              }
+              setActiveMenu('praktik');
+            }}
+            className={`group bento-card-interactive rounded-3xl p-5 sm:p-6 text-left flex flex-col justify-between gap-5 ${
+              !isHost && menuLocks['manufacture:praktik'] ? 'opacity-75' : ''
+            }`}
+          >
+            <div className="flex items-start justify-between gap-3 w-full">
+              <div className="w-12 h-12 rounded-2xl bg-indigo-50 dark:bg-indigo-500/15 border border-indigo-200 dark:border-indigo-400/30 text-indigo-600 dark:text-indigo-300 flex items-center justify-center shrink-0">
+                <Wrench className="w-6 h-6" />
               </div>
-              <span className="px-3 py-1 rounded-full bg-rose-50 dark:bg-rose-500/15 border border-rose-200 dark:border-rose-400/30 text-rose-700 dark:text-rose-300 text-xs font-extrabold font-mono-tabular">
-                {kotobaUnitCount} Paket · {kotobaTotalQuestions} Soal
-              </span>
+              <div className="flex items-center gap-1.5">
+                {onToggleMenuLock && (
+                  <MenuLockButton
+                    isHost={isHost}
+                    locked={Boolean(menuLocks['manufacture:praktik'])}
+                    busy={lockBusyKey === 'manufacture:praktik'}
+                    onToggle={() => onToggleMenuLock('manufacture:praktik')}
+                  />
+                )}
+                {!isHost && menuLocks['manufacture:praktik'] ? (
+                  <span className="px-3 py-1 rounded-full bg-amber-50 dark:bg-amber-500/15 border border-amber-200 text-amber-700 dark:text-amber-300 text-xs font-bold inline-flex items-center gap-1">
+                    <Lock className="w-3 h-3" />
+                    <span>Terkunci</span>
+                  </span>
+                ) : (
+                  <span className="px-3 py-1 rounded-full bg-indigo-50 dark:bg-indigo-500/15 border border-indigo-200 dark:border-indigo-400/30 text-indigo-700 dark:text-indigo-300 text-xs font-extrabold font-mono-tabular">
+                    {praktikChapters.length} Bab · {praktikTotalQuestions} Soal
+                  </span>
+                )}
+              </div>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-              {MANUFACTURE_KOTOBA_GROUPS.map((grp) => {
-                const passedSets = Array.from({ length: grp.totalSets }, (_, idx) => idx + 1).filter(
-                  (setNo) => {
-                    const p = kotobaProgressMap[getKotobaSetKey(grp.groupId, setNo)];
-                    return (
-                      p &&
-                      p.totalQuestions > 0 &&
-                      Math.round((p.bestScore / p.totalQuestions) * 100) >= MANUFACTURE_KKM_PERCENT
-                    );
-                  },
-                ).length;
-
-                return (
-                  <button
-                    key={grp.groupId}
-                    type="button"
-                    onClick={() => openKotobaGroup(grp.groupId)}
-                    className="group bento-card-interactive rounded-3xl p-5 text-left flex flex-col justify-between gap-4"
-                  >
-                    <div className="space-y-3 w-full">
-                      <div className="flex items-center justify-between gap-2">
-                        <span
-                          className={`px-3 py-1 rounded-full border text-xs font-extrabold font-mono-tabular ${grp.accentBg} ${grp.accentBorder} ${grp.accentText}`}
-                        >
-                          {grp.chaptersLabel}
-                        </span>
-                        <span className="px-2.5 py-1 rounded-full bg-[#F6F7F9] dark:bg-white/10 border border-[#E5E7EB] dark:border-white/12 text-[#1E2238] dark:text-zinc-200 text-[11px] font-bold font-mono-tabular">
-                          {grp.totalSets} Set · {grp.totalQuestions} Soal
-                        </span>
-                      </div>
-
-                      <div>
-                        <h3 className="text-base font-extrabold text-[#1E2238] dark:text-white leading-snug">
-                          {grp.titleId}
-                        </h3>
-                        <p className="font-jp text-xs text-[#64748B] dark:text-zinc-400 mt-1 line-clamp-2">
-                          {grp.titleJp} ({grp.questionsPerSet} soal/set)
-                        </p>
-                      </div>
-                    </div>
-
-                    <div className="w-full pt-3 border-t border-[#E5E7EB]/80 dark:border-white/10 flex items-center justify-between gap-2 text-xs font-bold">
-                      <div className="flex items-center gap-2">
-                        {passedSets > 0 ? (
-                          <span className="px-2 py-0.5 rounded-full border bg-emerald-50 dark:bg-emerald-500/15 border-emerald-200 dark:border-emerald-400/30 text-emerald-700 dark:text-emerald-300 font-mono-tabular text-[11px]">
-                            Lulus {passedSets}/{grp.totalSets} Set
-                          </span>
-                        ) : (
-                          <span className="text-[#64748B] dark:text-zinc-400">
-                            Pilih Set 1–{grp.totalSets}
-                          </span>
-                        )}
-                      </div>
-                      <span className="inline-flex items-center gap-1 text-[#FF4F38] group-hover:translate-x-0.5 transition-transform">
-                        <span>Pilih Set</span>
-                        <ArrowRight className="w-3.5 h-3.5" />
-                      </span>
-                    </div>
-                  </button>
-                );
-              })}
-              {kotobaChapters.map(renderChapterCard)}
+            <div className="space-y-1">
+              <h2 className="text-xl font-extrabold text-[#1E2238] dark:text-white tracking-tight">
+                SOAL PRAKTIK
+              </h2>
+              <p className="text-xs sm:text-sm text-[#64748B] dark:text-zinc-400">
+                実技 · Prosedur Kerja, Soal Bergambar &amp; Bidang Khusus (Bab 7, 8, 12, 14, 16)
+              </p>
             </div>
-          </div>
+
+            <div className="w-full pt-3 border-t border-[#E5E7EB]/80 dark:border-white/10 flex items-center justify-between text-xs font-bold text-indigo-600 dark:text-indigo-300">
+              <span>Buka Daftar Soal Praktik</span>
+              <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+            </div>
+          </button>
+
+          {/* 3. SOAL KOTOBA */}
+          <button
+            type="button"
+            onClick={() => {
+              if (!isHost && menuLocks['manufacture:kotoba']) {
+                setLockedAlert('Menu SOAL KOTOBA saat ini dikunci oleh Admin.');
+                return;
+              }
+              setActiveMenu('kotoba');
+            }}
+            className={`group bento-card-interactive rounded-3xl p-5 sm:p-6 text-left flex flex-col justify-between gap-5 ${
+              !isHost && menuLocks['manufacture:kotoba'] ? 'opacity-75' : ''
+            }`}
+          >
+            <div className="flex items-start justify-between gap-3 w-full">
+              <div className="w-12 h-12 rounded-2xl bg-rose-50 dark:bg-rose-500/15 border border-rose-200 dark:border-rose-400/30 text-rose-600 dark:text-rose-300 flex items-center justify-center shrink-0">
+                <Languages className="w-6 h-6" />
+              </div>
+              <div className="flex items-center gap-1.5">
+                {onToggleMenuLock && (
+                  <MenuLockButton
+                    isHost={isHost}
+                    locked={Boolean(menuLocks['manufacture:kotoba'])}
+                    busy={lockBusyKey === 'manufacture:kotoba'}
+                    onToggle={() => onToggleMenuLock('manufacture:kotoba')}
+                  />
+                )}
+                {!isHost && menuLocks['manufacture:kotoba'] ? (
+                  <span className="px-3 py-1 rounded-full bg-amber-50 dark:bg-amber-500/15 border border-amber-200 text-amber-700 dark:text-amber-300 text-xs font-bold inline-flex items-center gap-1">
+                    <Lock className="w-3 h-3" />
+                    <span>Terkunci</span>
+                  </span>
+                ) : (
+                  <span className="px-3 py-1 rounded-full bg-rose-50 dark:bg-rose-500/15 border border-rose-200 dark:border-rose-400/30 text-rose-700 dark:text-rose-300 text-xs font-extrabold font-mono-tabular">
+                    {kotobaUnitCount} Paket · {kotobaTotalQuestions} Soal
+                  </span>
+                )}
+              </div>
+            </div>
+
+            <div className="space-y-1">
+              <h2 className="text-xl font-extrabold text-[#1E2238] dark:text-white tracking-tight">
+                SOAL KOTOBA
+              </h2>
+              <p className="text-xs sm:text-sm text-[#64748B] dark:text-zinc-400">
+                ことば · Latihan Soal Kosakata Pabrik Bab 1–10 &amp; Bahasa Jepang di Pabrik
+              </p>
+            </div>
+
+            <div className="w-full pt-3 border-t border-[#E5E7EB]/80 dark:border-white/10 flex items-center justify-between text-xs font-bold text-rose-600 dark:text-rose-300">
+              <span>Buka Daftar Soal Kotoba</span>
+              <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+            </div>
+          </button>
+
+          {/* 4. FLASHCARD KOTOBA */}
+          <button
+            type="button"
+            onClick={() => {
+              if (!isHost && menuLocks['manufacture:flashcard']) {
+                setLockedAlert('Menu FLASHCARD KOTOBA saat ini dikunci oleh Admin.');
+                return;
+              }
+              setActiveMenu('flashcard');
+            }}
+            className={`group bento-card-interactive rounded-3xl p-5 sm:p-6 text-left flex flex-col justify-between gap-5 ${
+              !isHost && menuLocks['manufacture:flashcard'] ? 'opacity-75' : ''
+            }`}
+          >
+            <div className="flex items-start justify-between gap-3 w-full">
+              <div className="w-12 h-12 rounded-2xl bg-teal-50 dark:bg-teal-500/15 border border-teal-200 dark:border-teal-400/30 text-teal-600 dark:text-teal-300 flex items-center justify-center shrink-0">
+                <Layers className="w-6 h-6" />
+              </div>
+              <div className="flex items-center gap-1.5">
+                {onToggleMenuLock && (
+                  <MenuLockButton
+                    isHost={isHost}
+                    locked={Boolean(menuLocks['manufacture:flashcard'])}
+                    busy={lockBusyKey === 'manufacture:flashcard'}
+                    onToggle={() => onToggleMenuLock('manufacture:flashcard')}
+                  />
+                )}
+                {!isHost && menuLocks['manufacture:flashcard'] ? (
+                  <span className="px-3 py-1 rounded-full bg-amber-50 dark:bg-amber-500/15 border border-amber-200 text-amber-700 dark:text-amber-300 text-xs font-bold inline-flex items-center gap-1">
+                    <Lock className="w-3 h-3" />
+                    <span>Terkunci</span>
+                  </span>
+                ) : (
+                  <span className="px-3 py-1 rounded-full bg-teal-50 dark:bg-teal-500/15 border border-teal-200 dark:border-teal-400/30 text-teal-700 dark:text-teal-300 text-xs font-extrabold font-mono-tabular">
+                    {MANUFACTURE_KOTOBA_GROUPS.length} Kelompok · {kotobaFlashcardCount} Kartu
+                  </span>
+                )}
+              </div>
+            </div>
+
+            <div className="space-y-1">
+              <h2 className="text-xl font-extrabold text-[#1E2238] dark:text-white tracking-tight">
+                FLASHCARD KOTOBA
+              </h2>
+              <p className="text-xs sm:text-sm text-[#64748B] dark:text-zinc-400">
+                カード · Kartu Balik Hafalan Kosakata Manufaktur Bab 1–10 agar cepat hafal
+              </p>
+            </div>
+
+            <div className="w-full pt-3 border-t border-[#E5E7EB]/80 dark:border-white/10 flex items-center justify-between text-xs font-bold text-teal-600 dark:text-teal-300">
+              <span>Mulai Hafalan Flashcard</span>
+              <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+            </div>
+          </button>
         </div>
+
+        {lockedAlert && (
+          <div className="fixed inset-0 z-50 bg-black/55 backdrop-blur-sm p-4 flex items-center justify-center">
+            <div className="w-full max-w-sm bento-card rounded-3xl p-5 space-y-4">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-2xl bg-amber-50 dark:bg-amber-500/20 text-amber-600 dark:text-amber-300 flex items-center justify-center shrink-0">
+                  <Lock className="w-5 h-5" />
+                </div>
+                <p className="text-sm font-semibold text-[#1E2238] dark:text-white">{lockedAlert}</p>
+              </div>
+              <div className="flex justify-end">
+                <button
+                  type="button"
+                  onClick={() => setLockedAlert(null)}
+                  className="px-4 py-2 rounded-xl bento-cta text-xs font-bold"
+                >
+                  Mengerti
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
       </section>
     );
   }

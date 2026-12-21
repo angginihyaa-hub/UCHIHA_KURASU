@@ -38,7 +38,7 @@ import {
   User,
   Zap,
 } from 'lucide-react';
-import type { AdminOverviewResponse, StudentDashboardResponse } from '../lib/api';
+import { api, type AdminOverviewResponse, type StudentDashboardResponse } from '../lib/api';
 import { downloadCertificatePng, shareCertificateCard } from '../lib/certificate';
 import { buildWhatsappUrl, formatDurationIndo } from '../lib/whatsapp';
 import { toAppRole, type AppRole } from '../types/curriculum';
@@ -57,6 +57,7 @@ import { CurriculumImportPanel } from './CurriculumImportPanel';
 import { HostClassControlPanel } from './HostClassControlPanel';
 import { IrodoriHubMenu } from './irodori/IrodoriHubMenu';
 import { ManufactureHubView } from './manufacture/ManufactureHubView';
+import { MenuLockButton } from './MenuLockButton';
 import { PracticeHubView } from './PracticeHubView';
 import { RangkumanBunpou } from './RangkumanBunpou';
 import { StudentInsightsPanel } from './StudentInsightsPanel';
@@ -158,6 +159,9 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
   const [showIrodoriLockedModal, setShowIrodoriLockedModal] = useState(false);
   const [showManufactureLockedModal, setShowManufactureLockedModal] = useState(false);
   const [showToJunbiLockedModal, setShowToJunbiLockedModal] = useState(false);
+  const [lockedNoticeMessage, setLockedNoticeMessage] = useState<string | null>(null);
+  const [menuLocks, setMenuLocks] = useState<Record<string, boolean>>({});
+  const [lockBusyKey, setLockBusyKey] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<DashboardTab>('beranda');
   const [homeSubView, setHomeSubView] = useState<HomeSubView>('root');
   const [irodoriInitialLevel, setIrodoriInitialLevel] = useState<IrodoriTrackLevelId | null>(null);
@@ -210,6 +214,73 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
   const isIrodoriApproved = Boolean(isHost || user.irodoriApproved || user.role === 'admin');
   const isManufactureApproved = Boolean(isHost || user.manufactureApproved || user.role === 'admin');
   const isToJunbiApproved = Boolean(isHost || user.role === 'admin' || user.toJunbiApproved !== false);
+
+  useEffect(() => {
+    let active = true;
+    api
+      .getMenuLocks()
+      .then((res) => {
+        if (active && res?.locks) setMenuLocks(res.locks);
+      })
+      .catch(() => {
+        // ignore transient network error
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const handleToggleMenuLock = async (key: string) => {
+    if (!isHost) return;
+    const nextLocked = !menuLocks[key];
+    setLockBusyKey(key);
+    setMenuLocks((prev) => {
+      const next = { ...prev };
+      if (nextLocked) next[key] = true;
+      else delete next[key];
+      return next;
+    });
+    try {
+      const res = await api.setMenuLock(key, nextLocked);
+      if (res?.locks) setMenuLocks(res.locks);
+    } catch {
+      // revert on error
+      setMenuLocks((prev) => {
+        const next = { ...prev };
+        if (!nextLocked) next[key] = true;
+        else delete next[key];
+        return next;
+      });
+    } finally {
+      setLockBusyKey(null);
+    }
+  };
+
+  const handleToggleRootMenuLock = async (menu: 'irodori' | 'to-junbi' | 'manufacture') => {
+    if (!isHost) return;
+    const key = `root:${menu}`;
+    const defaultLocked = menu !== 'to-junbi';
+    const currentLocked = menuLocks[key] ?? defaultLocked;
+    const nextLocked = !currentLocked;
+    const approveAll = !nextLocked;
+    setLockBusyKey(key);
+    try {
+      if (menu === 'irodori') {
+        await api.updateStudentIrodoriAccess('__all__', approveAll);
+      } else if (menu === 'manufacture') {
+        await api.updateStudentManufactureAccess('__all__', approveAll);
+      } else {
+        await api.updateStudentToJunbiAccess('__all__', approveAll);
+      }
+      const res = await api.setMenuLock(key, nextLocked);
+      if (res?.locks) setMenuLocks(res.locks);
+      if (onRefreshHostOverview) await onRefreshHostOverview();
+    } catch {
+      // ignore
+    } finally {
+      setLockBusyKey(null);
+    }
+  };
 
   useEffect(() => {
     if (!isIrodoriApproved && homeSubView === 'irodori') {
@@ -546,7 +617,21 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
                         <Lock className="w-5 h-5" />
                       )}
                     </div>
-                    {isIrodoriApproved ? (
+                    {isHost ? (
+                      <div className="flex items-center gap-1.5">
+                        <MenuLockButton
+                          isHost={isHost}
+                          locked={menuLocks['root:irodori'] ?? true}
+                          busy={lockBusyKey === 'root:irodori'}
+                          onToggle={() => void handleToggleRootMenuLock('irodori')}
+                          lockedLabel="Terkunci"
+                          unlockedLabel="Terbuka"
+                        />
+                        <span className="px-2.5 py-1 rounded-full bg-[#FFF1F5] dark:bg-pink-500/15 border border-[#FBCFE8] dark:border-pink-400/25 text-[#BE185D] dark:text-pink-200 text-xs font-extrabold font-mono-tabular">
+                          A1 • A2
+                        </span>
+                      </div>
+                    ) : isIrodoriApproved ? (
                       <span className="px-3 py-1 rounded-full bg-[#FFF1F5] dark:bg-pink-500/15 border border-[#FBCFE8] dark:border-pink-400/25 text-[#BE185D] dark:text-pink-200 text-xs font-extrabold font-mono-tabular">
                         A1 • A2
                       </span>
@@ -616,7 +701,21 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
                         <Lock className="w-5 h-5" />
                       )}
                     </div>
-                    {isToJunbiApproved ? (
+                    {isHost ? (
+                      <div className="flex items-center gap-1.5">
+                        <MenuLockButton
+                          isHost={isHost}
+                          locked={menuLocks['root:to-junbi'] ?? false}
+                          busy={lockBusyKey === 'root:to-junbi'}
+                          onToggle={() => void handleToggleRootMenuLock('to-junbi')}
+                          lockedLabel="Terkunci"
+                          unlockedLabel="Terbuka"
+                        />
+                        <span className="px-2.5 py-1 rounded-full bg-[#F6F7F9] dark:bg-white/10 border border-[#E5E7EB] dark:border-white/12 text-[#1E2238] dark:text-zinc-200 text-xs font-bold font-mono-tabular">
+                          {steps.length || 34} Step
+                        </span>
+                      </div>
+                    ) : isToJunbiApproved ? (
                       <span className="px-3 py-1 rounded-full bg-[#F6F7F9] dark:bg-white/10 border border-[#E5E7EB] dark:border-white/12 text-[#1E2238] dark:text-zinc-200 text-xs font-bold font-mono-tabular">
                         {steps.length || 34} Step
                       </span>
@@ -688,9 +787,23 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
                         <Lock className="w-5 h-5" />
                       )}
                     </div>
-                    {isManufactureApproved ? (
+                    {isHost ? (
+                      <div className="flex items-center gap-1.5">
+                        <MenuLockButton
+                          isHost={isHost}
+                          locked={menuLocks['root:manufacture'] ?? true}
+                          busy={lockBusyKey === 'root:manufacture'}
+                          onToggle={() => void handleToggleRootMenuLock('manufacture')}
+                          lockedLabel="Terkunci"
+                          unlockedLabel="Terbuka"
+                        />
+                        <span className="px-2.5 py-1 rounded-full bg-[#FFF7ED] dark:bg-orange-500/15 border border-[#FED7AA] dark:border-orange-400/25 text-[#C2410C] dark:text-orange-200 text-xs font-extrabold font-mono-tabular">
+                          4 Menu
+                        </span>
+                      </div>
+                    ) : isManufactureApproved ? (
                       <span className="px-3 py-1 rounded-full bg-[#FFF7ED] dark:bg-orange-500/15 border border-[#FED7AA] dark:border-orange-400/25 text-[#C2410C] dark:text-orange-200 text-xs font-extrabold font-mono-tabular">
-                        9 Bab · 210 Soal
+                        4 Menu
                       </span>
                     ) : (
                       <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FEF3C7] dark:bg-amber-500/15 border border-[#FDE68A] dark:border-amber-400/30 text-[#B45309] dark:text-amber-300 text-xs font-bold">
@@ -731,12 +844,16 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
               </section>
             )}
 
-            {/* Submenu Manufacture: 9 Grid Bab SSW Manufaktur + Kuis */}
+            {/* Submenu Manufacture: 4 Menu Grid + Kuis + Flashcard */}
             {homeSubView === 'manufacture' && isManufactureApproved && (
               <ManufactureHubView
                 onBack={() => setHomeSubView('root')}
                 studentName={user.fullName}
                 studentUsername={user.username}
+                isHost={isHost}
+                menuLocks={menuLocks}
+                lockBusyKey={lockBusyKey}
+                onToggleMenuLock={handleToggleMenuLock}
               />
             )}
 
@@ -745,6 +862,9 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
               <IrodoriHubMenu
                 role={appRole}
                 initialLevel={irodoriInitialLevel}
+                menuLocks={menuLocks}
+                lockBusyKey={lockBusyKey}
+                onToggleMenuLock={handleToggleMenuLock}
                 onBack={() => {
                   setIrodoriInitialLevel(null);
                   setHomeSubView('root');
@@ -782,18 +902,39 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
                     <button
                       type="button"
                       onClick={() => {
+                        if (!isHost && menuLocks['to-junbi:materi']) {
+                          setLockedNoticeMessage('Menu Materi & Soal (CBT) saat ini dikunci oleh Admin.');
+                          return;
+                        }
                         setToMateriTab('cbt');
                         setHomeSubView('to-materi');
                       }}
-                      className="group rounded-2xl p-4 sm:p-5 text-left bg-[#F6F7F9] dark:bg-white/[0.04] hover:bg-white dark:hover:bg-white/[0.08] border border-[#E5E7EB] dark:border-white/10 hover:border-[#CBD5E1] transition-all flex flex-col justify-between gap-4 min-h-[152px]"
+                      className={`group rounded-2xl p-4 sm:p-5 text-left bg-[#F6F7F9] dark:bg-white/[0.04] hover:bg-white dark:hover:bg-white/[0.08] border border-[#E5E7EB] dark:border-white/10 hover:border-[#CBD5E1] transition-all flex flex-col justify-between gap-4 min-h-[152px] ${
+                        !isHost && menuLocks['to-junbi:materi'] ? 'opacity-75' : ''
+                      }`}
                     >
-                      <div className="flex items-center justify-between gap-2">
+                      <div className="flex items-center justify-between gap-2 w-full">
                         <div className="w-10 h-10 rounded-xl bg-[#EEF2FF] dark:bg-[#6366F1]/20 border border-[#C7D2FE] dark:border-[#6366F1]/35 text-[#4F46E5] dark:text-indigo-300 flex items-center justify-center">
                           <MonitorCheck className="w-5 h-5" />
                         </div>
-                        <span className="px-2 py-0.5 rounded-full bg-white dark:bg-white/10 border border-[#E5E7EB] dark:border-white/12 text-[10px] font-bold font-mono-tabular text-[#FF4F38]">
-                          {activeExam ? `Step ${activeExam.stepNumber} Aktif` : 'CBT 60m'}
-                        </span>
+                        <div className="flex items-center gap-1.5">
+                          <MenuLockButton
+                            isHost={isHost}
+                            locked={Boolean(menuLocks['to-junbi:materi'])}
+                            busy={lockBusyKey === 'to-junbi:materi'}
+                            onToggle={() => void handleToggleMenuLock('to-junbi:materi')}
+                          />
+                          {!isHost && menuLocks['to-junbi:materi'] ? (
+                            <span className="px-2 py-0.5 rounded-full bg-amber-50 dark:bg-amber-500/15 border border-amber-200 text-[10px] font-bold text-amber-700 dark:text-amber-300 inline-flex items-center gap-1">
+                              <Lock className="w-2.5 h-2.5" />
+                              <span>Terkunci</span>
+                            </span>
+                          ) : (
+                            <span className="px-2 py-0.5 rounded-full bg-white dark:bg-white/10 border border-[#E5E7EB] dark:border-white/12 text-[10px] font-bold font-mono-tabular text-[#FF4F38]">
+                              {activeExam ? `Step ${activeExam.stepNumber} Aktif` : 'CBT 60m'}
+                            </span>
+                          )}
+                        </div>
                       </div>
                       <div className="space-y-1">
                         <div className="text-sm sm:text-base font-extrabold text-[#1E2238] dark:text-white">
@@ -808,19 +949,35 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
                     {/* 2. Impor JSON / CSV — Unggah data */}
                     <button
                       type="button"
-                      onClick={() => setHomeSubView('to-import')}
-                      className="group rounded-2xl p-4 sm:p-5 text-left bg-[#F6F7F9] dark:bg-white/[0.04] hover:bg-white dark:hover:bg-white/[0.08] border border-[#E5E7EB] dark:border-white/10 hover:border-[#CBD5E1] transition-all flex flex-col justify-between gap-4 min-h-[152px]"
+                      onClick={() => {
+                        if (!isHost && menuLocks['to-junbi:import']) {
+                          setLockedNoticeMessage('Menu Impor JSON / CSV saat ini dikunci oleh Admin.');
+                          return;
+                        }
+                        setHomeSubView('to-import');
+                      }}
+                      className={`group rounded-2xl p-4 sm:p-5 text-left bg-[#F6F7F9] dark:bg-white/[0.04] hover:bg-white dark:hover:bg-white/[0.08] border border-[#E5E7EB] dark:border-white/10 hover:border-[#CBD5E1] transition-all flex flex-col justify-between gap-4 min-h-[152px] ${
+                        !isHost && menuLocks['to-junbi:import'] ? 'opacity-75' : ''
+                      }`}
                     >
-                      <div className="flex items-center justify-between gap-2">
+                      <div className="flex items-center justify-between gap-2 w-full">
                         <div className="w-10 h-10 rounded-xl bg-[#FFF7ED] dark:bg-amber-500/20 border border-[#FED7AA] dark:border-amber-400/30 text-[#D97706] dark:text-amber-300 flex items-center justify-center">
                           <FileUp className="w-5 h-5" />
                         </div>
-                        {!isHost && (
-                          <span className="px-2 py-0.5 rounded-full bg-white dark:bg-white/10 border border-[#E5E7EB] dark:border-white/12 text-[10px] font-bold text-[#64748B] dark:text-zinc-400 inline-flex items-center gap-1">
-                            <Lock className="w-2.5 h-2.5" />
-                            <span>Baca Saja</span>
-                          </span>
-                        )}
+                        <div className="flex items-center gap-1.5">
+                          <MenuLockButton
+                            isHost={isHost}
+                            locked={Boolean(menuLocks['to-junbi:import'])}
+                            busy={lockBusyKey === 'to-junbi:import'}
+                            onToggle={() => void handleToggleMenuLock('to-junbi:import')}
+                          />
+                          {!isHost && (
+                            <span className="px-2 py-0.5 rounded-full bg-white dark:bg-white/10 border border-[#E5E7EB] dark:border-white/12 text-[10px] font-bold text-[#64748B] dark:text-zinc-400 inline-flex items-center gap-1">
+                              <Lock className="w-2.5 h-2.5" />
+                              <span>{menuLocks['to-junbi:import'] ? 'Terkunci' : 'Baca Saja'}</span>
+                            </span>
+                          )}
+                        </div>
                       </div>
                       <div className="space-y-1">
                         <div className="text-sm sm:text-base font-extrabold text-[#1E2238] dark:text-white">
@@ -835,16 +992,39 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
                     {/* 3. Paket Step — Langkah belajar */}
                     <button
                       type="button"
-                      onClick={() => setHomeSubView('to-steps')}
-                      className="group rounded-2xl p-4 sm:p-5 text-left bg-[#F6F7F9] dark:bg-white/[0.04] hover:bg-white dark:hover:bg-white/[0.08] border border-[#E5E7EB] dark:border-white/10 hover:border-[#CBD5E1] transition-all flex flex-col justify-between gap-4 min-h-[152px]"
+                      onClick={() => {
+                        if (!isHost && menuLocks['to-junbi:steps']) {
+                          setLockedNoticeMessage('Menu Paket Step saat ini dikunci oleh Admin.');
+                          return;
+                        }
+                        setHomeSubView('to-steps');
+                      }}
+                      className={`group rounded-2xl p-4 sm:p-5 text-left bg-[#F6F7F9] dark:bg-white/[0.04] hover:bg-white dark:hover:bg-white/[0.08] border border-[#E5E7EB] dark:border-white/10 hover:border-[#CBD5E1] transition-all flex flex-col justify-between gap-4 min-h-[152px] ${
+                        !isHost && menuLocks['to-junbi:steps'] ? 'opacity-75' : ''
+                      }`}
                     >
-                      <div className="flex items-center justify-between gap-2">
+                      <div className="flex items-center justify-between gap-2 w-full">
                         <div className="w-10 h-10 rounded-xl bg-[#FFF1F2] dark:bg-red-500/20 border border-[#FECDD3] dark:border-red-400/30 text-[#FF4F38] dark:text-red-300 flex items-center justify-center">
                           <Layers className="w-5 h-5" />
                         </div>
-                        <span className="px-2 py-0.5 rounded-full bg-white dark:bg-white/10 border border-[#E5E7EB] dark:border-white/12 text-[10px] font-bold font-mono-tabular text-[#1E2238] dark:text-zinc-200">
-                          {steps.length || 34} Step
-                        </span>
+                        <div className="flex items-center gap-1.5">
+                          <MenuLockButton
+                            isHost={isHost}
+                            locked={Boolean(menuLocks['to-junbi:steps'])}
+                            busy={lockBusyKey === 'to-junbi:steps'}
+                            onToggle={() => void handleToggleMenuLock('to-junbi:steps')}
+                          />
+                          {!isHost && menuLocks['to-junbi:steps'] ? (
+                            <span className="px-2 py-0.5 rounded-full bg-amber-50 dark:bg-amber-500/15 border border-amber-200 text-[10px] font-bold text-amber-700 dark:text-amber-300 inline-flex items-center gap-1">
+                              <Lock className="w-2.5 h-2.5" />
+                              <span>Terkunci</span>
+                            </span>
+                          ) : (
+                            <span className="px-2 py-0.5 rounded-full bg-white dark:bg-white/10 border border-[#E5E7EB] dark:border-white/12 text-[10px] font-bold font-mono-tabular text-[#1E2238] dark:text-zinc-200">
+                              {steps.length || 34} Step
+                            </span>
+                          )}
+                        </div>
                       </div>
                       <div className="space-y-1">
                         <div className="text-sm sm:text-base font-extrabold text-[#1E2238] dark:text-white">
@@ -859,16 +1039,39 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
                     {/* 4. Rangkuman Bunpou — Tata bahasa */}
                     <button
                       type="button"
-                      onClick={() => setHomeSubView('to-bunpou')}
-                      className="group rounded-2xl p-4 sm:p-5 text-left bg-[#F6F7F9] dark:bg-white/[0.04] hover:bg-white dark:hover:bg-white/[0.08] border border-[#E5E7EB] dark:border-white/10 hover:border-[#CBD5E1] transition-all flex flex-col justify-between gap-4 min-h-[152px]"
+                      onClick={() => {
+                        if (!isHost && menuLocks['to-junbi:bunpou']) {
+                          setLockedNoticeMessage('Menu Rangkuman Bunpou saat ini dikunci oleh Admin.');
+                          return;
+                        }
+                        setHomeSubView('to-bunpou');
+                      }}
+                      className={`group rounded-2xl p-4 sm:p-5 text-left bg-[#F6F7F9] dark:bg-white/[0.04] hover:bg-white dark:hover:bg-white/[0.08] border border-[#E5E7EB] dark:border-white/10 hover:border-[#CBD5E1] transition-all flex flex-col justify-between gap-4 min-h-[152px] ${
+                        !isHost && menuLocks['to-junbi:bunpou'] ? 'opacity-75' : ''
+                      }`}
                     >
-                      <div className="flex items-center justify-between gap-2">
+                      <div className="flex items-center justify-between gap-2 w-full">
                         <div className="w-10 h-10 rounded-xl bg-[#EEF2FF] dark:bg-[#6366F1]/20 border border-[#C7D2FE] dark:border-[#6366F1]/30 text-[#4F46E5] dark:text-indigo-300 flex items-center justify-center">
                           <BookMarked className="w-5 h-5" />
                         </div>
-                        <span className="px-2 py-0.5 rounded-full bg-white dark:bg-white/10 border border-[#E5E7EB] dark:border-white/12 text-[10px] font-bold font-mono-tabular text-[#4F46E5] dark:text-indigo-300">
-                          {bunpouStats.mastered}/{BUNPOU_TOTAL_PATTERNS}
-                        </span>
+                        <div className="flex items-center gap-1.5">
+                          <MenuLockButton
+                            isHost={isHost}
+                            locked={Boolean(menuLocks['to-junbi:bunpou'])}
+                            busy={lockBusyKey === 'to-junbi:bunpou'}
+                            onToggle={() => void handleToggleMenuLock('to-junbi:bunpou')}
+                          />
+                          {!isHost && menuLocks['to-junbi:bunpou'] ? (
+                            <span className="px-2 py-0.5 rounded-full bg-amber-50 dark:bg-amber-500/15 border border-amber-200 text-[10px] font-bold text-amber-700 dark:text-amber-300 inline-flex items-center gap-1">
+                              <Lock className="w-2.5 h-2.5" />
+                              <span>Terkunci</span>
+                            </span>
+                          ) : (
+                            <span className="px-2 py-0.5 rounded-full bg-white dark:bg-white/10 border border-[#E5E7EB] dark:border-white/12 text-[10px] font-bold font-mono-tabular text-[#4F46E5] dark:text-indigo-300">
+                              {bunpouStats.mastered}/{BUNPOU_TOTAL_PATTERNS}
+                            </span>
+                          )}
+                        </div>
                       </div>
                       <div className="space-y-1">
                         <div className="text-sm sm:text-base font-extrabold text-[#1E2238] dark:text-white">
@@ -2643,6 +2846,35 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
               <button
                 type="button"
                 onClick={() => setShowToJunbiLockedModal(false)}
+                className="min-h-[42px] px-4 py-2 rounded-xl bento-cta text-xs sm:text-sm font-bold"
+              >
+                Mengerti
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+      {/* Generic Locked Sub-menu Notice Modal */}
+      {lockedNoticeMessage && (
+        <div className="fixed inset-0 z-50 bg-black/55 backdrop-blur-sm p-4 flex items-center justify-center">
+          <div className="w-full max-w-md bento-card rounded-3xl p-6 space-y-4">
+            <div className="flex items-start gap-3.5">
+              <div className="w-11 h-11 rounded-2xl bg-[#FEF3C7] dark:bg-amber-500/20 border border-[#FDE68A] dark:border-amber-400/35 text-[#D97706] dark:text-amber-300 flex items-center justify-center shrink-0">
+                <Lock className="w-5 h-5" />
+              </div>
+              <div className="space-y-1.5">
+                <h3 className="text-lg font-extrabold text-[#1E2238] dark:text-white">
+                  Menu / Materi Dikunci
+                </h3>
+                <p className="text-sm text-[#64748B] dark:text-zinc-300 leading-relaxed">
+                  {lockedNoticeMessage}
+                </p>
+              </div>
+            </div>
+            <div className="flex justify-end pt-2">
+              <button
+                type="button"
+                onClick={() => setLockedNoticeMessage(null)}
                 className="min-h-[42px] px-4 py-2 rounded-xl bento-cta text-xs sm:text-sm font-bold"
               >
                 Mengerti

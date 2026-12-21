@@ -357,6 +357,20 @@ export const api = {
         body: JSON.stringify(payload),
       },
     ),
+
+  getMenuLocks: () =>
+    request<{ locks: Record<string, boolean> }>('/api/menu-locks'),
+
+  setMenuLock: (key: string, locked: boolean) =>
+    request<{
+      ok: boolean;
+      key: string;
+      locked: boolean;
+      locks: Record<string, boolean>;
+    }>('/api/admin/menu-locks', {
+      method: 'POST',
+      body: JSON.stringify({ key, locked }),
+    }),
   deleteStudent: (username: string) =>
     request<{
       ok: boolean;
