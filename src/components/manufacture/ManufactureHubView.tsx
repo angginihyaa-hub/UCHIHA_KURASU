@@ -40,6 +40,7 @@ export interface ManufactureHubViewProps {
 
 const OPTION_LETTERS = ['A', 'B', 'C', 'D'];
 void OPTION_LETTERS;
+const MANUFACTURE_KKM_PERCENT = 80;
 
 export const ManufactureHubView: React.FC<ManufactureHubViewProps> = ({ onBack }) => {
   const [progressMap, setProgressMap] = useState<Record<number, ManufactureChapterProgress>>(() =>
@@ -101,7 +102,11 @@ export const ManufactureHubView: React.FC<ManufactureHubViewProps> = ({ onBack }
     setSubmitted(true);
   };
 
-  const totalCompletedChapters = Object.keys(progressMap).length;
+  const totalPassedChapters = Object.values(progressMap).filter(
+    (p) =>
+      p.totalQuestions > 0 &&
+      Math.round((p.bestScore / p.totalQuestions) * 100) >= MANUFACTURE_KKM_PERCENT,
+  ).length;
   const totalBestPoints = Object.values(progressMap).reduce((sum, p) => sum + p.bestScore, 0);
 
   // ==================== 1. DASHBOARD SUB-BAB (9 GRID CARDS) ====================
@@ -128,11 +133,11 @@ export const ManufactureHubView: React.FC<ManufactureHubViewProps> = ({ onBack }
         {/* Hero Cover Card */}
         <div className="bento-card rounded-3xl overflow-hidden">
           <div className="grid grid-cols-1 md:grid-cols-12 items-stretch">
-            <div className="md:col-span-5 relative bg-orange-50 dark:bg-[#181C2A] min-h-[210px] max-h-[280px] overflow-hidden">
+            <div className="md:col-span-5 relative bg-orange-50 dark:bg-[#181C2A] flex items-center justify-center p-3 sm:p-4">
               <img
                 src={MANUFACTURE_COVER_URL}
                 alt="SSW Manufaktur - Anggi Sensei"
-                className="w-full h-full object-cover object-top"
+                className="w-full h-auto max-h-[420px] object-contain rounded-2xl"
               />
             </div>
 
@@ -145,6 +150,9 @@ export const ManufactureHubView: React.FC<ManufactureHubViewProps> = ({ onBack }
                   </span>
                   <span className="px-2.5 py-1 rounded-full bg-[#F6F7F9] dark:bg-white/10 border border-[#E5E7EB] dark:border-white/12 text-[#1E2238] dark:text-zinc-200 text-[11px] font-bold font-mono-tabular">
                     9 Bab · 210 Soal
+                  </span>
+                  <span className="px-2.5 py-1 rounded-full bg-emerald-50 dark:bg-emerald-500/15 border border-emerald-200 dark:border-emerald-400/30 text-emerald-700 dark:text-emerald-300 text-[11px] font-extrabold font-mono-tabular">
+                    KKM {MANUFACTURE_KKM_PERCENT}%
                   </span>
                 </div>
                 <h1 className="text-xl sm:text-2xl font-extrabold text-[#1E2238] dark:text-white tracking-tight">
@@ -167,10 +175,10 @@ export const ManufactureHubView: React.FC<ManufactureHubViewProps> = ({ onBack }
                 </div>
                 <div className="rounded-2xl bg-[#F6F7F9] dark:bg-white/5 border border-[#E5E7EB] dark:border-white/10 p-3">
                   <div className="text-[11px] font-semibold text-[#64748B] dark:text-zinc-400">
-                    Bab Selesai
+                    Bab Lulus (≥{MANUFACTURE_KKM_PERCENT}%)
                   </div>
                   <div className="text-lg font-extrabold text-emerald-600 dark:text-emerald-400 font-mono-tabular">
-                    {totalCompletedChapters} / 9
+                    {totalPassedChapters} / 9
                   </div>
                 </div>
                 <div className="rounded-2xl bg-[#F6F7F9] dark:bg-white/5 border border-[#E5E7EB] dark:border-white/10 p-3">
@@ -232,11 +240,24 @@ export const ManufactureHubView: React.FC<ManufactureHubViewProps> = ({ onBack }
                     <span className="text-[#64748B] dark:text-zinc-400">
                       {ch.questionTypeLabel}
                     </span>
-                    {prog && (
-                      <span className="px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-500/15 border border-emerald-200 dark:border-emerald-400/30 text-emerald-700 dark:text-emerald-300 font-mono-tabular text-[11px]">
-                        {prog.bestScore}/{prog.totalQuestions} pt
-                      </span>
-                    )}
+                    {prog && (() => {
+                      const bestPct =
+                        prog.totalQuestions > 0
+                          ? Math.round((prog.bestScore / prog.totalQuestions) * 100)
+                          : 0;
+                      const passed = bestPct >= MANUFACTURE_KKM_PERCENT;
+                      return (
+                        <span
+                          className={`px-2 py-0.5 rounded-full border font-mono-tabular text-[11px] ${
+                            passed
+                              ? 'bg-emerald-50 dark:bg-emerald-500/15 border-emerald-200 dark:border-emerald-400/30 text-emerald-700 dark:text-emerald-300'
+                              : 'bg-amber-50 dark:bg-amber-500/15 border-amber-200 dark:border-amber-400/30 text-amber-700 dark:text-amber-300'
+                          }`}
+                        >
+                          {passed ? 'Lulus' : 'Belum KKM'} · {prog.bestScore}/{prog.totalQuestions} ({bestPct}%)
+                        </span>
+                      );
+                    })()}
                   </div>
                   <span className="inline-flex items-center gap-1 text-[#FF4F38] group-hover:translate-x-0.5 transition-transform">
                     <span>Mulai</span>
@@ -273,6 +294,9 @@ export const ManufactureHubView: React.FC<ManufactureHubViewProps> = ({ onBack }
     const totalPoints = correctCount; // 1 soal benar = 1 poin (bilangan bulat)
     const maxPoints = questions.length;
     const wrongCount = wrongQuestions.length;
+    const scorePct = maxPoints > 0 ? Math.round((totalPoints / maxPoints) * 100) : 0;
+    const kkmMinPoints = Math.ceil((maxPoints * MANUFACTURE_KKM_PERCENT) / 100);
+    const isPassed = scorePct >= MANUFACTURE_KKM_PERCENT;
 
     return (
       <section aria-label="Hasil Kuis Manufacture" className="space-y-5 animate-fade-up pb-10">
@@ -313,19 +337,49 @@ export const ManufactureHubView: React.FC<ManufactureHubViewProps> = ({ onBack }
                 Ringkasan Skor Latihan
               </h1>
               <p className="text-xs text-[#64748B] dark:text-zinc-400">
-                Penilaian bilangan bulat: 1 soal benar = 1 poin.
+                Penilaian bilangan bulat: 1 soal benar = 1 poin · KKM {MANUFACTURE_KKM_PERCENT}% (min. {kkmMinPoints}/{maxPoints} poin).
               </p>
             </div>
 
-            <div className="rounded-3xl bg-[#1E2238] dark:bg-white/10 text-white px-6 py-4 text-center shrink-0">
-              <div className="text-[11px] uppercase tracking-wider text-zinc-300 font-bold">
-                Total Poin
+            <div
+              className={`rounded-3xl px-6 py-4 text-center shrink-0 border ${
+                isPassed
+                  ? 'bg-emerald-600 dark:bg-emerald-600/90 border-emerald-500 text-white'
+                  : 'bg-[#1E2238] dark:bg-white/10 border-rose-400/40 text-white'
+              }`}
+            >
+              <div className="text-[11px] uppercase tracking-wider text-white/85 font-bold">
+                Total Poin · {scorePct}%
               </div>
               <div className="text-3xl sm:text-4xl font-extrabold font-mono-tabular mt-0.5">
                 {totalPoints}{' '}
-                <span className="text-lg font-bold text-zinc-300">/ {maxPoints}</span>
+                <span className="text-lg font-bold text-white/80">/ {maxPoints}</span>
+              </div>
+              <div className="mt-1 inline-block rounded-full bg-black/20 px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider">
+                {isPassed
+                  ? `Lulus KKM ${MANUFACTURE_KKM_PERCENT}%`
+                  : `Belum Lulus (KKM ${MANUFACTURE_KKM_PERCENT}%)`}
               </div>
             </div>
+          </div>
+
+          <div
+            className={`rounded-2xl border px-4 py-3 text-xs font-semibold flex items-center gap-2 ${
+              isPassed
+                ? 'bg-emerald-50 dark:bg-emerald-500/15 border-emerald-200 dark:border-emerald-400/30 text-emerald-800 dark:text-emerald-200'
+                : 'bg-amber-50 dark:bg-amber-500/15 border-amber-200 dark:border-amber-400/30 text-amber-800 dark:text-amber-200'
+            }`}
+          >
+            {isPassed ? (
+              <CheckCircle2 className="w-4 h-4 shrink-0" />
+            ) : (
+              <XCircle className="w-4 h-4 shrink-0" />
+            )}
+            <span>
+              {isPassed
+                ? `Selamat! Skor ${scorePct}% (${totalPoints}/${maxPoints}) telah mencapai KKM ${MANUFACTURE_KKM_PERCENT}%.`
+                : `Skor ${scorePct}% (${totalPoints}/${maxPoints}) belum mencapai KKM ${MANUFACTURE_KKM_PERCENT}%. Minimal ${kkmMinPoints} jawaban benar untuk lulus.`}
+            </span>
           </div>
 
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">

@@ -270,29 +270,18 @@ export const LoginView: React.FC<LoginViewProps> = ({
                       isActive ? 'opacity-100 scale-100 z-10' : 'opacity-0 scale-[1.03] z-0 pointer-events-none'
                     }`}
                   >
-                    {photo.portrait ? (
-                      <>
-                        <img
-                          src={photo.src}
-                          alt=""
-                          aria-hidden="true"
-                          className="absolute inset-0 w-full h-full object-cover blur-xl scale-110 opacity-45"
-                        />
-                        <img
-                          src={photo.src}
-                          alt={`Kegiatan Dojo TO UCHIHA ${idx + 1}`}
-                          referrerPolicy="no-referrer"
-                          className="relative w-full h-full object-contain"
-                        />
-                      </>
-                    ) : (
-                      <img
-                        src={photo.src}
-                        alt={`Kegiatan Dojo TO UCHIHA ${idx + 1}`}
-                        referrerPolicy="no-referrer"
-                        className="w-full h-full object-cover object-center"
-                      />
-                    )}
+                    <img
+                      src={photo.src}
+                      alt=""
+                      aria-hidden="true"
+                      className="absolute inset-0 w-full h-full object-cover blur-xl scale-110 opacity-45"
+                    />
+                    <img
+                      src={photo.src}
+                      alt={`Kegiatan Dojo TO UCHIHA ${idx + 1}`}
+                      referrerPolicy="no-referrer"
+                      className="relative w-full h-full object-contain"
+                    />
                   </div>
                 );
               })}

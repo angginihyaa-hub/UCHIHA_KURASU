@@ -102,11 +102,11 @@ export const IrodoriA1ClassCard: React.FC<IrodoriA1ClassCardProps> = ({
       className="group w-full bento-card-interactive overflow-hidden text-left flex flex-col sm:flex-row items-stretch"
     >
       {/* Cover Artwork */}
-      <div className="relative w-full sm:w-64 md:w-72 aspect-[16/9] sm:aspect-auto sm:min-h-[156px] bg-[#FCE7F3] dark:bg-[#1F1624] shrink-0 overflow-hidden">
+      <div className="relative w-full sm:w-64 md:w-72 aspect-[16/9] sm:aspect-auto sm:min-h-[156px] bg-[#FCE7F3] dark:bg-[#1F1624] shrink-0 overflow-hidden flex items-center justify-center">
         <img
           src={IRODORI_A1_COVER}
           alt={IRODORI_A1_TITLE}
-          className="w-full h-full object-cover object-center group-hover:scale-[1.02] transition-transform duration-300"
+          className="w-full h-full object-contain group-hover:scale-[1.02] transition-transform duration-300"
         />
       </div>
 
@@ -634,13 +634,13 @@ export const IrodoriA1Menu: React.FC<IrodoriA1MenuProps> = ({
             </div>
           </div>
 
-          {/* Safe 16:9 Framed Cover Thumbnail */}
+          {/* Safe Framed Cover Thumbnail (Utuh Tanpa Terpotong) */}
           <div className="rounded-2xl overflow-hidden border border-[#E5E5E2] dark:border-white/12 bg-[#FCE7F3] dark:bg-[#1A1320]">
-            <div className="relative w-full aspect-[16/9] max-w-3xl mx-auto overflow-hidden">
+            <div className="relative w-full max-w-3xl mx-auto overflow-hidden flex items-center justify-center">
               <img
                 src={IRODORI_A1_COVER}
                 alt={IRODORI_A1_TITLE}
-                className="w-full h-full object-cover object-center"
+                className="w-full h-auto max-h-[380px] object-contain"
               />
             </div>
             <div className="px-4 py-2.5 bg-white dark:bg-[#131722] border-t border-[#E5E5E2] dark:border-white/10 flex flex-wrap items-center justify-between gap-2 text-xs text-[#64748B] dark:text-zinc-400">

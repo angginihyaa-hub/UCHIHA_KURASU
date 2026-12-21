@@ -939,11 +939,11 @@ export const IrodoriHubMenu: React.FC<IrodoriHubMenuProps> = ({
             </span>
           </div>
 
-          <div className="relative w-full aspect-[16/9] max-w-3xl mx-auto rounded-2xl overflow-hidden border border-[#E5E7EB] dark:border-white/10 shadow-2xs">
+          <div className={`relative w-full max-w-3xl mx-auto rounded-2xl overflow-hidden border border-[#E5E7EB] dark:border-white/10 shadow-2xs flex items-center justify-center ${meta.coverFrameBg}`}>
             <img
               src={meta.coverUrl}
               alt={`${meta.coverTitle} — アンギ先生`}
-              className={`w-full h-full object-cover object-center ${meta.coverFrameBg}`}
+              className="w-full h-auto max-h-[380px] object-contain"
             />
           </div>
 
@@ -1143,12 +1143,12 @@ export const IrodoriHubMenu: React.FC<IrodoriHubMenuProps> = ({
               }}
               className={`group w-full rounded-3xl overflow-hidden text-left border ${cfg.accentBorder} bg-gradient-to-b ${cfg.cardGradient} shadow-2xs hover:shadow-md hover:-translate-y-0.5 transition-all flex flex-col justify-between`}
             >
-              {/* Cover Buku Asli Level (16:9, Tanpa Footer Badge/Logo Lembaga) */}
-              <div className={`relative w-full aspect-[16/9] overflow-hidden border-b ${cfg.accentBorder} ${cfg.coverFrameBg}`}>
+              {/* Cover Buku Asli Level (Utuh Tanpa Terpotong, Tanpa Footer Badge/Logo Lembaga) */}
+              <div className={`relative w-full aspect-[16/9] overflow-hidden border-b ${cfg.accentBorder} ${cfg.coverFrameBg} flex items-center justify-center`}>
                 <img
                   src={cfg.coverUrl}
                   alt={`${cfg.coverTitle} — アンギ先生`}
-                  className="w-full h-full object-cover object-center group-hover:scale-[1.02] transition-transform duration-300"
+                  className="w-full h-full object-contain group-hover:scale-[1.02] transition-transform duration-300"
                 />
               </div>
 
