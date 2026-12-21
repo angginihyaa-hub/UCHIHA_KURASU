@@ -243,7 +243,7 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
     try {
       const res = await api.setMenuLock(key, nextLocked);
       if (res?.locks) setMenuLocks(res.locks);
-    } catch {
+    } catch (err) {
       // revert on error
       setMenuLocks((prev) => {
         const next = { ...prev };
@@ -251,6 +251,9 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
         else delete next[key];
         return next;
       });
+      setLockedNoticeMessage(
+        err instanceof Error ? err.message : 'Gagal memperbarui status kunci menu.',
+      );
     } finally {
       setLockBusyKey(null);
     }
@@ -588,8 +591,9 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
                 className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5 pt-1"
               >
                 {/* Kontainer 1: いろどり (Locked by default unless approved by Admin) */}
-                <button
-                  type="button"
+                <div
+                  role="button"
+                  tabIndex={0}
                   onClick={() => {
                     if (!isIrodoriApproved) {
                       setShowIrodoriLockedModal(true);
@@ -599,7 +603,19 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
                     setHomeSubView('irodori');
                     window.scrollTo({ top: 0, behavior: 'smooth' });
                   }}
-                  className={`group bento-card-interactive rounded-3xl p-6 sm:p-7 text-left flex flex-col justify-between gap-6 min-h-[210px] ${
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      if (!isIrodoriApproved) {
+                        setShowIrodoriLockedModal(true);
+                        return;
+                      }
+                      setIrodoriInitialLevel(null);
+                      setHomeSubView('irodori');
+                      window.scrollTo({ top: 0, behavior: 'smooth' });
+                    }
+                  }}
+                  className={`group cursor-pointer bento-card-interactive rounded-3xl p-6 sm:p-7 text-left flex flex-col justify-between gap-6 min-h-[210px] ${
                     !isIrodoriApproved ? 'opacity-90' : ''
                   }`}
                 >
@@ -670,11 +686,12 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
                       <Lock className="w-4 h-4" />
                     )}
                   </div>
-                </button>
+                </div>
 
                 {/* Kontainer 2: TO 準備 */}
-                <button
-                  type="button"
+                <div
+                  role="button"
+                  tabIndex={0}
                   onClick={() => {
                     if (!isToJunbiApproved) {
                       setShowToJunbiLockedModal(true);
@@ -683,7 +700,18 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
                     setHomeSubView('to-junbi');
                     window.scrollTo({ top: 0, behavior: 'smooth' });
                   }}
-                  className={`group bento-card-interactive rounded-3xl p-6 sm:p-7 text-left flex flex-col justify-between gap-6 min-h-[210px] ${
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      if (!isToJunbiApproved) {
+                        setShowToJunbiLockedModal(true);
+                        return;
+                      }
+                      setHomeSubView('to-junbi');
+                      window.scrollTo({ top: 0, behavior: 'smooth' });
+                    }
+                  }}
+                  className={`group cursor-pointer bento-card-interactive rounded-3xl p-6 sm:p-7 text-left flex flex-col justify-between gap-6 min-h-[210px] ${
                     !isToJunbiApproved ? 'opacity-90' : ''
                   }`}
                 >
@@ -756,11 +784,12 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
                       <Lock className="w-4 h-4" />
                     )}
                   </div>
-                </button>
+                </div>
 
                 {/* Kontainer 3: Manufacture (SSW Manufaktur — Locked unless approved by Admin) */}
-                <button
-                  type="button"
+                <div
+                  role="button"
+                  tabIndex={0}
                   onClick={() => {
                     if (!isManufactureApproved) {
                       setShowManufactureLockedModal(true);
@@ -769,7 +798,18 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
                     setHomeSubView('manufacture');
                     window.scrollTo({ top: 0, behavior: 'smooth' });
                   }}
-                  className={`sm:col-span-2 lg:col-span-1 group bento-card-interactive rounded-3xl p-6 sm:p-7 text-left flex flex-col justify-between gap-6 min-h-[210px] ${
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      if (!isManufactureApproved) {
+                        setShowManufactureLockedModal(true);
+                        return;
+                      }
+                      setHomeSubView('manufacture');
+                      window.scrollTo({ top: 0, behavior: 'smooth' });
+                    }
+                  }}
+                  className={`sm:col-span-2 lg:col-span-1 group cursor-pointer bento-card-interactive rounded-3xl p-6 sm:p-7 text-left flex flex-col justify-between gap-6 min-h-[210px] ${
                     !isManufactureApproved ? 'opacity-90' : ''
                   }`}
                 >
@@ -840,7 +880,7 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
                       <Lock className="w-4 h-4" />
                     )}
                   </div>
-                </button>
+                </div>
               </section>
             )}
 
@@ -899,8 +939,9 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
                 <div className="bento-card rounded-3xl p-4 sm:p-6">
                   <div className="grid grid-cols-2 gap-3.5 sm:gap-4">
                     {/* 1. Materi & Soal — Latihan & Kuis */}
-                    <button
-                      type="button"
+                    <div
+                      role="button"
+                      tabIndex={0}
                       onClick={() => {
                         if (!isHost && menuLocks['to-junbi:materi']) {
                           setLockedNoticeMessage('Menu Materi & Soal (CBT) saat ini dikunci oleh Admin.');
@@ -909,7 +950,18 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
                         setToMateriTab('cbt');
                         setHomeSubView('to-materi');
                       }}
-                      className={`group rounded-2xl p-4 sm:p-5 text-left bg-[#F6F7F9] dark:bg-white/[0.04] hover:bg-white dark:hover:bg-white/[0.08] border border-[#E5E7EB] dark:border-white/10 hover:border-[#CBD5E1] transition-all flex flex-col justify-between gap-4 min-h-[152px] ${
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          e.preventDefault();
+                          if (!isHost && menuLocks['to-junbi:materi']) {
+                            setLockedNoticeMessage('Menu Materi & Soal (CBT) saat ini dikunci oleh Admin.');
+                            return;
+                          }
+                          setToMateriTab('cbt');
+                          setHomeSubView('to-materi');
+                        }
+                      }}
+                      className={`group cursor-pointer rounded-2xl p-4 sm:p-5 text-left bg-[#F6F7F9] dark:bg-white/[0.04] hover:bg-white dark:hover:bg-white/[0.08] border border-[#E5E7EB] dark:border-white/10 hover:border-[#CBD5E1] transition-all flex flex-col justify-between gap-4 min-h-[152px] ${
                         !isHost && menuLocks['to-junbi:materi'] ? 'opacity-75' : ''
                       }`}
                     >
@@ -944,11 +996,12 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
                           Latihan &amp; Kuis (CBT TO UCHIHA)
                         </p>
                       </div>
-                    </button>
+                    </div>
 
                     {/* 2. Impor JSON / CSV — Unggah data */}
-                    <button
-                      type="button"
+                    <div
+                      role="button"
+                      tabIndex={0}
                       onClick={() => {
                         if (!isHost && menuLocks['to-junbi:import']) {
                           setLockedNoticeMessage('Menu Impor JSON / CSV saat ini dikunci oleh Admin.');
@@ -956,7 +1009,17 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
                         }
                         setHomeSubView('to-import');
                       }}
-                      className={`group rounded-2xl p-4 sm:p-5 text-left bg-[#F6F7F9] dark:bg-white/[0.04] hover:bg-white dark:hover:bg-white/[0.08] border border-[#E5E7EB] dark:border-white/10 hover:border-[#CBD5E1] transition-all flex flex-col justify-between gap-4 min-h-[152px] ${
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          e.preventDefault();
+                          if (!isHost && menuLocks['to-junbi:import']) {
+                            setLockedNoticeMessage('Menu Impor JSON / CSV saat ini dikunci oleh Admin.');
+                            return;
+                          }
+                          setHomeSubView('to-import');
+                        }
+                      }}
+                      className={`group cursor-pointer rounded-2xl p-4 sm:p-5 text-left bg-[#F6F7F9] dark:bg-white/[0.04] hover:bg-white dark:hover:bg-white/[0.08] border border-[#E5E7EB] dark:border-white/10 hover:border-[#CBD5E1] transition-all flex flex-col justify-between gap-4 min-h-[152px] ${
                         !isHost && menuLocks['to-junbi:import'] ? 'opacity-75' : ''
                       }`}
                     >
@@ -987,11 +1050,12 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
                           {isHost ? 'Unggah data' : 'Unggah data (Khusus Host)'}
                         </p>
                       </div>
-                    </button>
+                    </div>
 
                     {/* 3. Paket Step — Langkah belajar */}
-                    <button
-                      type="button"
+                    <div
+                      role="button"
+                      tabIndex={0}
                       onClick={() => {
                         if (!isHost && menuLocks['to-junbi:steps']) {
                           setLockedNoticeMessage('Menu Paket Step saat ini dikunci oleh Admin.');
@@ -999,7 +1063,17 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
                         }
                         setHomeSubView('to-steps');
                       }}
-                      className={`group rounded-2xl p-4 sm:p-5 text-left bg-[#F6F7F9] dark:bg-white/[0.04] hover:bg-white dark:hover:bg-white/[0.08] border border-[#E5E7EB] dark:border-white/10 hover:border-[#CBD5E1] transition-all flex flex-col justify-between gap-4 min-h-[152px] ${
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          e.preventDefault();
+                          if (!isHost && menuLocks['to-junbi:steps']) {
+                            setLockedNoticeMessage('Menu Paket Step saat ini dikunci oleh Admin.');
+                            return;
+                          }
+                          setHomeSubView('to-steps');
+                        }
+                      }}
+                      className={`group cursor-pointer rounded-2xl p-4 sm:p-5 text-left bg-[#F6F7F9] dark:bg-white/[0.04] hover:bg-white dark:hover:bg-white/[0.08] border border-[#E5E7EB] dark:border-white/10 hover:border-[#CBD5E1] transition-all flex flex-col justify-between gap-4 min-h-[152px] ${
                         !isHost && menuLocks['to-junbi:steps'] ? 'opacity-75' : ''
                       }`}
                     >
@@ -1034,11 +1108,12 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
                           Langkah belajar
                         </p>
                       </div>
-                    </button>
+                    </div>
 
                     {/* 4. Rangkuman Bunpou — Tata bahasa */}
-                    <button
-                      type="button"
+                    <div
+                      role="button"
+                      tabIndex={0}
                       onClick={() => {
                         if (!isHost && menuLocks['to-junbi:bunpou']) {
                           setLockedNoticeMessage('Menu Rangkuman Bunpou saat ini dikunci oleh Admin.');
@@ -1046,7 +1121,17 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
                         }
                         setHomeSubView('to-bunpou');
                       }}
-                      className={`group rounded-2xl p-4 sm:p-5 text-left bg-[#F6F7F9] dark:bg-white/[0.04] hover:bg-white dark:hover:bg-white/[0.08] border border-[#E5E7EB] dark:border-white/10 hover:border-[#CBD5E1] transition-all flex flex-col justify-between gap-4 min-h-[152px] ${
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          e.preventDefault();
+                          if (!isHost && menuLocks['to-junbi:bunpou']) {
+                            setLockedNoticeMessage('Menu Rangkuman Bunpou saat ini dikunci oleh Admin.');
+                            return;
+                          }
+                          setHomeSubView('to-bunpou');
+                        }
+                      }}
+                      className={`group cursor-pointer rounded-2xl p-4 sm:p-5 text-left bg-[#F6F7F9] dark:bg-white/[0.04] hover:bg-white dark:hover:bg-white/[0.08] border border-[#E5E7EB] dark:border-white/10 hover:border-[#CBD5E1] transition-all flex flex-col justify-between gap-4 min-h-[152px] ${
                         !isHost && menuLocks['to-junbi:bunpou'] ? 'opacity-75' : ''
                       }`}
                     >
@@ -1081,7 +1166,7 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
                           Tata bahasa
                         </p>
                       </div>
-                    </button>
+                    </div>
                   </div>
                 </div>
               </section>

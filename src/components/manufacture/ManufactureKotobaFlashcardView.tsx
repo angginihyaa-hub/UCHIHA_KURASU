@@ -430,9 +430,10 @@ export const ManufactureKotobaFlashcardView: React.FC<
           const isLocked = Boolean(menuLocks[lockKey]);
 
           return (
-            <button
+            <div
               key={grp.groupId}
-              type="button"
+              role="button"
+              tabIndex={0}
               onClick={() => {
                 if (!isHost && isLocked) {
                   setLockedAlert(`Flashcard ${grp.chaptersLabel} sedang dikunci oleh Admin.`);
@@ -440,7 +441,17 @@ export const ManufactureKotobaFlashcardView: React.FC<
                 }
                 openGroup(grp.groupId);
               }}
-              className={`group bento-card-interactive rounded-3xl p-5 text-left flex flex-col justify-between gap-4 ${
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  if (!isHost && isLocked) {
+                    setLockedAlert(`Flashcard ${grp.chaptersLabel} sedang dikunci oleh Admin.`);
+                    return;
+                  }
+                  openGroup(grp.groupId);
+                }
+              }}
+              className={`group cursor-pointer bento-card-interactive rounded-3xl p-5 text-left flex flex-col justify-between gap-4 ${
                 !isHost && isLocked ? 'opacity-75' : ''
               }`}
             >
@@ -499,7 +510,7 @@ export const ManufactureKotobaFlashcardView: React.FC<
                   <ArrowRight className="w-3.5 h-3.5" />
                 </span>
               </div>
-            </button>
+            </div>
           );
         })}
       </div>

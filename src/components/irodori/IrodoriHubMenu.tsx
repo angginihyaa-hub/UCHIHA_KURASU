@@ -974,8 +974,9 @@ export const IrodoriHubMenu: React.FC<IrodoriHubMenuProps> = ({
         <div className="bento-card rounded-3xl p-4 sm:p-6">
           <div className="grid grid-cols-2 gap-3.5 sm:gap-4">
             {/* 1. 言葉 (ことば) — Kosakata */}
-            <button
-              type="button"
+            <div
+              role="button"
+              tabIndex={0}
               onClick={() => {
                 const catKey = `irodori:cat:${selectedLevel}:kotoba`;
                 if (!isHost && menuLocks[catKey]) {
@@ -986,7 +987,20 @@ export const IrodoriHubMenu: React.FC<IrodoriHubMenuProps> = ({
                 setSearchText('');
                 setSelectedCategory('kotoba');
               }}
-              className={`group rounded-2xl p-4 sm:p-5 text-left bg-[#F6F7F9] dark:bg-white/[0.04] hover:bg-white dark:hover:bg-white/[0.08] border border-[#E5E7EB] dark:border-white/10 hover:border-[#CBD5E1] transition-all flex flex-col justify-between gap-4 min-h-[156px] ${
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  const catKey = `irodori:cat:${selectedLevel}:kotoba`;
+                  if (!isHost && menuLocks[catKey]) {
+                    setLockedNotice(`Menu Kosakata (${selectedLevel}) sedang dikunci oleh Admin.`);
+                    return;
+                  }
+                  setChapterFilter('all');
+                  setSearchText('');
+                  setSelectedCategory('kotoba');
+                }
+              }}
+              className={`group cursor-pointer rounded-2xl p-4 sm:p-5 text-left bg-[#F6F7F9] dark:bg-white/[0.04] hover:bg-white dark:hover:bg-white/[0.08] border border-[#E5E7EB] dark:border-white/10 hover:border-[#CBD5E1] transition-all flex flex-col justify-between gap-4 min-h-[156px] ${
                 !isHost && menuLocks[`irodori:cat:${selectedLevel}:kotoba`] ? 'opacity-75' : ''
               }`}
             >
@@ -1016,11 +1030,12 @@ export const IrodoriHubMenu: React.FC<IrodoriHubMenuProps> = ({
                   Kosakata
                 </p>
               </div>
-            </button>
+            </div>
 
             {/* 2. 文法 (ぶんぽう) — Pola Kalimat */}
-            <button
-              type="button"
+            <div
+              role="button"
+              tabIndex={0}
               onClick={() => {
                 const catKey = `irodori:cat:${selectedLevel}:bunpou`;
                 if (!isHost && menuLocks[catKey]) {
@@ -1031,7 +1046,20 @@ export const IrodoriHubMenu: React.FC<IrodoriHubMenuProps> = ({
                 setSearchText('');
                 setSelectedCategory('bunpou');
               }}
-              className={`group rounded-2xl p-4 sm:p-5 text-left bg-[#F6F7F9] dark:bg-white/[0.04] hover:bg-white dark:hover:bg-white/[0.08] border border-[#E5E7EB] dark:border-white/10 hover:border-[#CBD5E1] transition-all flex flex-col justify-between gap-4 min-h-[156px] ${
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  const catKey = `irodori:cat:${selectedLevel}:bunpou`;
+                  if (!isHost && menuLocks[catKey]) {
+                    setLockedNotice(`Menu Pola Kalimat (${selectedLevel}) sedang dikunci oleh Admin.`);
+                    return;
+                  }
+                  setChapterFilter('all');
+                  setSearchText('');
+                  setSelectedCategory('bunpou');
+                }
+              }}
+              className={`group cursor-pointer rounded-2xl p-4 sm:p-5 text-left bg-[#F6F7F9] dark:bg-white/[0.04] hover:bg-white dark:hover:bg-white/[0.08] border border-[#E5E7EB] dark:border-white/10 hover:border-[#CBD5E1] transition-all flex flex-col justify-between gap-4 min-h-[156px] ${
                 !isHost && menuLocks[`irodori:cat:${selectedLevel}:bunpou`] ? 'opacity-75' : ''
               }`}
             >
@@ -1061,11 +1089,12 @@ export const IrodoriHubMenu: React.FC<IrodoriHubMenuProps> = ({
                   Pola Kalimat
                 </p>
               </div>
-            </button>
+            </div>
 
             {/* 3. MATERI — Bacaan & Audio */}
-            <button
-              type="button"
+            <div
+              role="button"
+              tabIndex={0}
               onClick={() => {
                 const catKey = `irodori:cat:${selectedLevel}:materi`;
                 if (!isHost && menuLocks[catKey]) {
@@ -1075,7 +1104,19 @@ export const IrodoriHubMenu: React.FC<IrodoriHubMenuProps> = ({
                 setSelectedA2Kai(null);
                 setSelectedCategory('materi');
               }}
-              className={`group rounded-2xl p-4 sm:p-5 text-left bg-[#F6F7F9] dark:bg-white/[0.04] hover:bg-white dark:hover:bg-white/[0.08] border border-[#E5E7EB] dark:border-white/10 hover:border-[#CBD5E1] transition-all flex flex-col justify-between gap-4 min-h-[156px] ${
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  const catKey = `irodori:cat:${selectedLevel}:materi`;
+                  if (!isHost && menuLocks[catKey]) {
+                    setLockedNotice(`Menu MATERI (${selectedLevel}) sedang dikunci oleh Admin.`);
+                    return;
+                  }
+                  setSelectedA2Kai(null);
+                  setSelectedCategory('materi');
+                }
+              }}
+              className={`group cursor-pointer rounded-2xl p-4 sm:p-5 text-left bg-[#F6F7F9] dark:bg-white/[0.04] hover:bg-white dark:hover:bg-white/[0.08] border border-[#E5E7EB] dark:border-white/10 hover:border-[#CBD5E1] transition-all flex flex-col justify-between gap-4 min-h-[156px] ${
                 !isHost && menuLocks[`irodori:cat:${selectedLevel}:materi`] ? 'opacity-75' : ''
               }`}
             >
@@ -1105,11 +1146,12 @@ export const IrodoriHubMenu: React.FC<IrodoriHubMenuProps> = ({
                   {meta.materiRangeNote}
                 </p>
               </div>
-            </button>
+            </div>
 
             {/* 4. 練習 (れんしゅう) — Latihan Soal */}
-            <button
-              type="button"
+            <div
+              role="button"
+              tabIndex={0}
               onClick={() => {
                 const catKey = `irodori:cat:${selectedLevel}:renshuu`;
                 if (!isHost && menuLocks[catKey]) {
@@ -1120,7 +1162,20 @@ export const IrodoriHubMenu: React.FC<IrodoriHubMenuProps> = ({
                 setSearchText('');
                 setSelectedCategory('renshuu');
               }}
-              className={`group rounded-2xl p-4 sm:p-5 text-left bg-[#F6F7F9] dark:bg-white/[0.04] hover:bg-white dark:hover:bg-white/[0.08] border border-[#E5E7EB] dark:border-white/10 hover:border-[#CBD5E1] transition-all flex flex-col justify-between gap-4 min-h-[156px] ${
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  const catKey = `irodori:cat:${selectedLevel}:renshuu`;
+                  if (!isHost && menuLocks[catKey]) {
+                    setLockedNotice(`Menu Latihan Soal (${selectedLevel}) sedang dikunci oleh Admin.`);
+                    return;
+                  }
+                  setChapterFilter('all');
+                  setSearchText('');
+                  setSelectedCategory('renshuu');
+                }
+              }}
+              className={`group cursor-pointer rounded-2xl p-4 sm:p-5 text-left bg-[#F6F7F9] dark:bg-white/[0.04] hover:bg-white dark:hover:bg-white/[0.08] border border-[#E5E7EB] dark:border-white/10 hover:border-[#CBD5E1] transition-all flex flex-col justify-between gap-4 min-h-[156px] ${
                 !isHost && menuLocks[`irodori:cat:${selectedLevel}:renshuu`] ? 'opacity-75' : ''
               }`}
             >
@@ -1150,7 +1205,7 @@ export const IrodoriHubMenu: React.FC<IrodoriHubMenuProps> = ({
                   Latihan Soal
                 </p>
               </div>
-            </button>
+            </div>
           </div>
         </div>
       </section>
@@ -1211,9 +1266,10 @@ export const IrodoriHubMenu: React.FC<IrodoriHubMenuProps> = ({
           const levelLockKey = `irodori:level:${card.id}`;
           const isLevelLocked = Boolean(menuLocks[levelLockKey]);
           return (
-            <button
+            <div
               key={card.id}
-              type="button"
+              role="button"
+              tabIndex={0}
               onClick={() => {
                 if (!isHost && isLevelLocked) {
                   setLockedNotice(`Level ${cfg.titleJp} sedang dikunci oleh Admin.`);
@@ -1223,7 +1279,19 @@ export const IrodoriHubMenu: React.FC<IrodoriHubMenuProps> = ({
                 setSelectedA2Kai(null);
                 setSelectedLevel(card.id);
               }}
-              className={`group w-full rounded-3xl overflow-hidden text-left border ${cfg.accentBorder} bg-gradient-to-b ${cfg.cardGradient} shadow-2xs hover:shadow-md hover:-translate-y-0.5 transition-all flex flex-col justify-between ${
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  if (!isHost && isLevelLocked) {
+                    setLockedNotice(`Level ${cfg.titleJp} sedang dikunci oleh Admin.`);
+                    return;
+                  }
+                  setSelectedCategory(null);
+                  setSelectedA2Kai(null);
+                  setSelectedLevel(card.id);
+                }
+              }}
+              className={`group cursor-pointer w-full rounded-3xl overflow-hidden text-left border ${cfg.accentBorder} bg-gradient-to-b ${cfg.cardGradient} shadow-2xs hover:shadow-md hover:-translate-y-0.5 transition-all flex flex-col justify-between ${
                 !isHost && isLevelLocked ? 'opacity-75' : ''
               }`}
             >
@@ -1273,7 +1341,7 @@ export const IrodoriHubMenu: React.FC<IrodoriHubMenuProps> = ({
                   </span>
                 </div>
               </div>
-            </button>
+            </div>
           );
         })}
       </div>

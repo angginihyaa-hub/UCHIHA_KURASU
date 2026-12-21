@@ -320,9 +320,10 @@ export const ManufactureHubView: React.FC<ManufactureHubViewProps> = ({
               .join(' · ');
 
             return (
-              <button
+              <div
                 key={s.set}
-                type="button"
+                role="button"
+                tabIndex={0}
                 onClick={() => {
                   const setLockKey = `manufacture:kotoba-set:${activeKotobaGroup.groupId}:${s.set}`;
                   if (!isHost && menuLocks[setLockKey]) {
@@ -331,7 +332,18 @@ export const ManufactureHubView: React.FC<ManufactureHubViewProps> = ({
                   }
                   startKotobaSet(activeKotobaGroup.groupId, s.set);
                 }}
-                className={`group bento-card-interactive rounded-3xl p-5 text-left flex flex-col justify-between gap-4 ${
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    const setLockKey = `manufacture:kotoba-set:${activeKotobaGroup.groupId}:${s.set}`;
+                    if (!isHost && menuLocks[setLockKey]) {
+                      setLockedAlert(`Latihan Kotoba ${activeKotobaGroup.chaptersLabel} Set ${s.set} sedang dikunci oleh Admin.`);
+                      return;
+                    }
+                    startKotobaSet(activeKotobaGroup.groupId, s.set);
+                  }
+                }}
+                className={`group cursor-pointer bento-card-interactive rounded-3xl p-5 text-left flex flex-col justify-between gap-4 ${
                   !isHost && menuLocks[`manufacture:kotoba-set:${activeKotobaGroup.groupId}:${s.set}`]
                     ? 'opacity-75'
                     : ''
@@ -401,7 +413,7 @@ export const ManufactureHubView: React.FC<ManufactureHubViewProps> = ({
                     <ArrowRight className="w-3.5 h-3.5" />
                   </span>
                 </div>
-              </button>
+              </div>
             );
           })}
         </div>
@@ -431,9 +443,10 @@ export const ManufactureHubView: React.FC<ManufactureHubViewProps> = ({
       const babLockKey = `manufacture:bab:${ch.bab}`;
       const isLocked = Boolean(menuLocks[babLockKey]);
       return (
-        <button
+        <div
           key={ch.bab}
-          type="button"
+          role="button"
+          tabIndex={0}
           onClick={() => {
             if (!isHost && isLocked) {
               setLockedAlert(`Materi Bab ${ch.bab} (${ch.title}) sedang dikunci oleh Admin.`);
@@ -441,7 +454,17 @@ export const ManufactureHubView: React.FC<ManufactureHubViewProps> = ({
             }
             startChapter(ch.bab);
           }}
-          className={`group bento-card-interactive rounded-3xl p-5 text-left flex flex-col justify-between gap-4 ${
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              if (!isHost && isLocked) {
+                setLockedAlert(`Materi Bab ${ch.bab} (${ch.title}) sedang dikunci oleh Admin.`);
+                return;
+              }
+              startChapter(ch.bab);
+            }
+          }}
+          className={`group cursor-pointer bento-card-interactive rounded-3xl p-5 text-left flex flex-col justify-between gap-4 ${
             !isHost && isLocked ? 'opacity-75' : ''
           }`}
         >
@@ -521,7 +544,7 @@ export const ManufactureHubView: React.FC<ManufactureHubViewProps> = ({
               <ArrowRight className="w-3.5 h-3.5" />
             </span>
           </div>
-        </button>
+        </div>
       );
     };
 
@@ -606,9 +629,10 @@ export const ManufactureHubView: React.FC<ManufactureHubViewProps> = ({
                   const grpLockKey = `manufacture:kotoba-group:${grp.groupId}`;
                   const grpLocked = Boolean(menuLocks[grpLockKey]);
                   return (
-                    <button
+                    <div
                       key={grp.groupId}
-                      type="button"
+                      role="button"
+                      tabIndex={0}
                       onClick={() => {
                         if (!isHost && grpLocked) {
                           setLockedAlert(`Paket ${grp.titleId} sedang dikunci oleh Admin.`);
@@ -616,7 +640,17 @@ export const ManufactureHubView: React.FC<ManufactureHubViewProps> = ({
                         }
                         openKotobaGroup(grp.groupId);
                       }}
-                      className={`group bento-card-interactive rounded-3xl p-5 text-left flex flex-col justify-between gap-4 ${
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          e.preventDefault();
+                          if (!isHost && grpLocked) {
+                            setLockedAlert(`Paket ${grp.titleId} sedang dikunci oleh Admin.`);
+                            return;
+                          }
+                          openKotobaGroup(grp.groupId);
+                        }
+                      }}
+                      className={`group cursor-pointer bento-card-interactive rounded-3xl p-5 text-left flex flex-col justify-between gap-4 ${
                         !isHost && grpLocked ? 'opacity-75' : ''
                       }`}
                     >
@@ -676,7 +710,7 @@ export const ManufactureHubView: React.FC<ManufactureHubViewProps> = ({
                           <ArrowRight className="w-3.5 h-3.5" />
                         </span>
                       </div>
-                    </button>
+                    </div>
                   );
                 })}
                 {kotobaChapters.map(renderChapterCard)}
@@ -773,8 +807,9 @@ export const ManufactureHubView: React.FC<ManufactureHubViewProps> = ({
         {/* 4 Menu Grid: Soal Teori, Soal Praktik, Soal Kotoba & Flashcard Kotoba */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           {/* 1. SOAL TEORI */}
-          <button
-            type="button"
+          <div
+            role="button"
+            tabIndex={0}
             onClick={() => {
               if (!isHost && menuLocks['manufacture:teori']) {
                 setLockedAlert('Menu SOAL TEORI saat ini dikunci oleh Admin.');
@@ -782,7 +817,17 @@ export const ManufactureHubView: React.FC<ManufactureHubViewProps> = ({
               }
               setActiveMenu('teori');
             }}
-            className={`group bento-card-interactive rounded-3xl p-5 sm:p-6 text-left flex flex-col justify-between gap-5 ${
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                if (!isHost && menuLocks['manufacture:teori']) {
+                  setLockedAlert('Menu SOAL TEORI saat ini dikunci oleh Admin.');
+                  return;
+                }
+                setActiveMenu('teori');
+              }
+            }}
+            className={`group cursor-pointer bento-card-interactive rounded-3xl p-5 sm:p-6 text-left flex flex-col justify-between gap-5 ${
               !isHost && menuLocks['manufacture:teori'] ? 'opacity-75' : ''
             }`}
           >
@@ -825,11 +870,12 @@ export const ManufactureHubView: React.FC<ManufactureHubViewProps> = ({
               <span>Buka Daftar Soal Teori</span>
               <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
             </div>
-          </button>
+          </div>
 
           {/* 2. SOAL PRAKTIK */}
-          <button
-            type="button"
+          <div
+            role="button"
+            tabIndex={0}
             onClick={() => {
               if (!isHost && menuLocks['manufacture:praktik']) {
                 setLockedAlert('Menu SOAL PRAKTIK saat ini dikunci oleh Admin.');
@@ -837,7 +883,17 @@ export const ManufactureHubView: React.FC<ManufactureHubViewProps> = ({
               }
               setActiveMenu('praktik');
             }}
-            className={`group bento-card-interactive rounded-3xl p-5 sm:p-6 text-left flex flex-col justify-between gap-5 ${
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                if (!isHost && menuLocks['manufacture:praktik']) {
+                  setLockedAlert('Menu SOAL PRAKTIK saat ini dikunci oleh Admin.');
+                  return;
+                }
+                setActiveMenu('praktik');
+              }
+            }}
+            className={`group cursor-pointer bento-card-interactive rounded-3xl p-5 sm:p-6 text-left flex flex-col justify-between gap-5 ${
               !isHost && menuLocks['manufacture:praktik'] ? 'opacity-75' : ''
             }`}
           >
@@ -880,11 +936,12 @@ export const ManufactureHubView: React.FC<ManufactureHubViewProps> = ({
               <span>Buka Daftar Soal Praktik</span>
               <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
             </div>
-          </button>
+          </div>
 
           {/* 3. SOAL KOTOBA */}
-          <button
-            type="button"
+          <div
+            role="button"
+            tabIndex={0}
             onClick={() => {
               if (!isHost && menuLocks['manufacture:kotoba']) {
                 setLockedAlert('Menu SOAL KOTOBA saat ini dikunci oleh Admin.');
@@ -892,7 +949,17 @@ export const ManufactureHubView: React.FC<ManufactureHubViewProps> = ({
               }
               setActiveMenu('kotoba');
             }}
-            className={`group bento-card-interactive rounded-3xl p-5 sm:p-6 text-left flex flex-col justify-between gap-5 ${
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                if (!isHost && menuLocks['manufacture:kotoba']) {
+                  setLockedAlert('Menu SOAL KOTOBA saat ini dikunci oleh Admin.');
+                  return;
+                }
+                setActiveMenu('kotoba');
+              }
+            }}
+            className={`group cursor-pointer bento-card-interactive rounded-3xl p-5 sm:p-6 text-left flex flex-col justify-between gap-5 ${
               !isHost && menuLocks['manufacture:kotoba'] ? 'opacity-75' : ''
             }`}
           >
@@ -935,11 +1002,12 @@ export const ManufactureHubView: React.FC<ManufactureHubViewProps> = ({
               <span>Buka Daftar Soal Kotoba</span>
               <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
             </div>
-          </button>
+          </div>
 
           {/* 4. FLASHCARD KOTOBA */}
-          <button
-            type="button"
+          <div
+            role="button"
+            tabIndex={0}
             onClick={() => {
               if (!isHost && menuLocks['manufacture:flashcard']) {
                 setLockedAlert('Menu FLASHCARD KOTOBA saat ini dikunci oleh Admin.');
@@ -947,7 +1015,17 @@ export const ManufactureHubView: React.FC<ManufactureHubViewProps> = ({
               }
               setActiveMenu('flashcard');
             }}
-            className={`group bento-card-interactive rounded-3xl p-5 sm:p-6 text-left flex flex-col justify-between gap-5 ${
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                if (!isHost && menuLocks['manufacture:flashcard']) {
+                  setLockedAlert('Menu FLASHCARD KOTOBA saat ini dikunci oleh Admin.');
+                  return;
+                }
+                setActiveMenu('flashcard');
+              }
+            }}
+            className={`group cursor-pointer bento-card-interactive rounded-3xl p-5 sm:p-6 text-left flex flex-col justify-between gap-5 ${
               !isHost && menuLocks['manufacture:flashcard'] ? 'opacity-75' : ''
             }`}
           >
@@ -990,7 +1068,7 @@ export const ManufactureHubView: React.FC<ManufactureHubViewProps> = ({
               <span>Mulai Hafalan Flashcard</span>
               <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
             </div>
-          </button>
+          </div>
         </div>
 
         {lockedAlert && (

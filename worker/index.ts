@@ -288,7 +288,7 @@ async function buildAdminLiveSnapshot(
       .select('username, role, last_seen_at, kicked, expires_at')
       .eq('role', 'student')
       .eq('kicked', false),
-    supabase.from('activity_logs').select('*').order('timestamp', { ascending: false }).limit(40),
+    supabase.from('activity_logs').select('*').neq('username', '__menu_locks__').order('timestamp', { ascending: false }).limit(40),
   ]);
 
   const now = Date.now();
@@ -1725,18 +1725,21 @@ app.post('/api/admin/students/:username/step', requireAuth('admin'), async (c) =
   });
 });
 
-const MENU_LOCKS_STORAGE_PATH = 'config/menu-locks.json';
+const MENU_LOCKS_ACTIVITY_USER = '__menu_locks__';
 
 async function loadMenuLocks(
   supabase: ReturnType<typeof getSupabase>,
 ): Promise<Record<string, boolean>> {
   try {
-    const { data, error } = await supabase.storage
-      .from('exam-media')
-      .download(MENU_LOCKS_STORAGE_PATH);
-    if (error || !data) return {};
-    const text = await data.text();
-    const parsed = JSON.parse(text);
+    const { data, error } = await supabase
+      .from('activity_logs')
+      .select('detail')
+      .eq('username', MENU_LOCKS_ACTIVITY_USER)
+      .order('timestamp', { ascending: false })
+      .limit(1)
+      .maybeSingle<{ detail: string | null }>();
+    if (error || !data?.detail) return {};
+    const parsed = JSON.parse(data.detail);
     if (!parsed || typeof parsed !== 'object') return {};
     const result: Record<string, boolean> = {};
     for (const [k, v] of Object.entries(parsed as Record<string, unknown>)) {
@@ -1752,13 +1755,18 @@ async function saveMenuLocks(
   supabase: ReturnType<typeof getSupabase>,
   locks: Record<string, boolean>,
 ): Promise<void> {
-  const bytes = new TextEncoder().encode(JSON.stringify(locks));
-  const { error } = await supabase.storage
-    .from('exam-media')
-    .upload(MENU_LOCKS_STORAGE_PATH, bytes, {
-      contentType: 'application/json',
-      upsert: true,
-    });
+  await supabase
+    .from('activity_logs')
+    .delete()
+    .eq('username', MENU_LOCKS_ACTIVITY_USER);
+  const { error } = await supabase.from('activity_logs').insert({
+    id: crypto.randomUUID(),
+    type: 'LOGIN',
+    username: MENU_LOCKS_ACTIVITY_USER,
+    full_name: 'System Menu Locks',
+    detail: JSON.stringify(locks),
+    timestamp: new Date().toISOString(),
+  });
   if (error) {
     throw new Error(`Gagal menyimpan kunci menu: ${error.message}`);
   }

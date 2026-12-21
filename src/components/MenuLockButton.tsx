@@ -21,24 +21,20 @@ export const MenuLockButton: React.FC<MenuLockButtonProps> = ({
   if (!isHost) return null;
 
   return (
-    <span
-      role="button"
-      tabIndex={0}
+    <button
+      type="button"
+      disabled={busy}
       aria-label={locked ? `Buka kunci (${lockedLabel})` : `Kunci (${unlockedLabel})`}
       title={locked ? 'Klik untuk membuka akses siswa' : 'Klik untuk mengunci akses siswa'}
+      onMouseDown={(e) => {
+        e.stopPropagation();
+      }}
       onClick={(e) => {
         e.preventDefault();
         e.stopPropagation();
         if (!busy) onToggle();
       }}
-      onKeyDown={(e) => {
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault();
-          e.stopPropagation();
-          if (!busy) onToggle();
-        }
-      }}
-      className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-extrabold transition select-none ${
+      className={`relative z-20 inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-extrabold transition select-none ${
         busy ? 'opacity-60 cursor-wait' : 'cursor-pointer'
       } ${
         locked
@@ -52,6 +48,6 @@ export const MenuLockButton: React.FC<MenuLockButtonProps> = ({
         <Unlock className="w-3 h-3 shrink-0" />
       )}
       <span>{locked ? lockedLabel : unlockedLabel}</span>
-    </span>
+    </button>
   );
 };
