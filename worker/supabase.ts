@@ -42,12 +42,20 @@ export interface DbStudentRow {
 }
 
 export const IRODORI_APPROVAL_DRAFT_KEY = '__irodori_approved';
+export const MANUFACTURE_APPROVAL_DRAFT_KEY = '__manufacture_approved';
 
 export function extractIrodoriApproved(
   savedDrafts: Record<string, unknown> | null | undefined,
 ): boolean {
   if (!savedDrafts || typeof savedDrafts !== 'object') return false;
   return savedDrafts[IRODORI_APPROVAL_DRAFT_KEY] === true;
+}
+
+export function extractManufactureApproved(
+  savedDrafts: Record<string, unknown> | null | undefined,
+): boolean {
+  if (!savedDrafts || typeof savedDrafts !== 'object') return false;
+  return savedDrafts[MANUFACTURE_APPROVAL_DRAFT_KEY] === true;
 }
 
 export interface DbSessionRow {

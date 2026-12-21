@@ -156,6 +156,7 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
   const [confirmRestartStep, setConfirmRestartStep] = useState<number | null>(null);
   const [hostPreviewStep, setHostPreviewStep] = useState<number | null>(null);
   const [showIrodoriLockedModal, setShowIrodoriLockedModal] = useState(false);
+  const [showManufactureLockedModal, setShowManufactureLockedModal] = useState(false);
   const [activeTab, setActiveTab] = useState<DashboardTab>('beranda');
   const [homeSubView, setHomeSubView] = useState<HomeSubView>('root');
   const [irodoriInitialLevel, setIrodoriInitialLevel] = useState<IrodoriTrackLevelId | null>(null);
@@ -206,12 +207,16 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
   }, [activeTab, homeSubView]);
 
   const isIrodoriApproved = Boolean(isHost || user.irodoriApproved || user.role === 'admin');
+  const isManufactureApproved = Boolean(isHost || user.manufactureApproved || user.role === 'admin');
 
   useEffect(() => {
     if (!isIrodoriApproved && homeSubView === 'irodori') {
       setHomeSubView('root');
     }
-  }, [isIrodoriApproved, homeSubView]);
+    if (!isManufactureApproved && homeSubView === 'manufacture') {
+      setHomeSubView('root');
+    }
+  }, [isIrodoriApproved, isManufactureApproved, homeSubView]);
 
   const earnedBadgesCount = useMemo(
     () => (gamification ? gamification.badges.filter((b) => b.earned).length : 0),
@@ -603,22 +608,45 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
                   </div>
                 </button>
 
-                {/* Kontainer 3: Manufacture (SSW Manufaktur) */}
+                {/* Kontainer 3: Manufacture (SSW Manufaktur — Locked unless approved by Admin) */}
                 <button
                   type="button"
                   onClick={() => {
+                    if (!isManufactureApproved) {
+                      setShowManufactureLockedModal(true);
+                      return;
+                    }
                     setHomeSubView('manufacture');
                     window.scrollTo({ top: 0, behavior: 'smooth' });
                   }}
-                  className="sm:col-span-2 lg:col-span-1 group bento-card-interactive rounded-3xl p-6 sm:p-7 text-left flex flex-col justify-between gap-6 min-h-[210px]"
+                  className={`sm:col-span-2 lg:col-span-1 group bento-card-interactive rounded-3xl p-6 sm:p-7 text-left flex flex-col justify-between gap-6 min-h-[210px] ${
+                    !isManufactureApproved ? 'opacity-90' : ''
+                  }`}
                 >
                   <div className="flex items-start justify-between gap-3 w-full">
-                    <div className="w-12 h-12 rounded-2xl bg-[#FFF7ED] dark:bg-orange-500/20 border border-[#FED7AA] dark:border-orange-400/35 text-[#EA580C] dark:text-orange-300 flex items-center justify-center shrink-0">
-                      <Factory className="w-6 h-6" />
+                    <div
+                      className={`w-12 h-12 rounded-2xl border flex items-center justify-center shrink-0 ${
+                        isManufactureApproved
+                          ? 'bg-[#FFF7ED] dark:bg-orange-500/20 border-[#FED7AA] dark:border-orange-400/35 text-[#EA580C] dark:text-orange-300'
+                          : 'bg-[#F6F7F9] dark:bg-white/10 border-[#E5E7EB] dark:border-white/15 text-[#64748B] dark:text-zinc-400'
+                      }`}
+                    >
+                      {isManufactureApproved ? (
+                        <Factory className="w-6 h-6" />
+                      ) : (
+                        <Lock className="w-5 h-5" />
+                      )}
                     </div>
-                    <span className="px-3 py-1 rounded-full bg-[#FFF7ED] dark:bg-orange-500/15 border border-[#FED7AA] dark:border-orange-400/25 text-[#C2410C] dark:text-orange-200 text-xs font-extrabold font-mono-tabular">
-                      9 Bab · 210 Soal
-                    </span>
+                    {isManufactureApproved ? (
+                      <span className="px-3 py-1 rounded-full bg-[#FFF7ED] dark:bg-orange-500/15 border border-[#FED7AA] dark:border-orange-400/25 text-[#C2410C] dark:text-orange-200 text-xs font-extrabold font-mono-tabular">
+                        9 Bab · 210 Soal
+                      </span>
+                    ) : (
+                      <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FEF3C7] dark:bg-amber-500/15 border border-[#FDE68A] dark:border-amber-400/30 text-[#B45309] dark:text-amber-300 text-xs font-bold">
+                        <Lock className="w-3 h-3" />
+                        <span>Terkunci</span>
+                      </span>
+                    )}
                   </div>
 
                   <div className="space-y-1.5">
@@ -630,16 +658,30 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
                     </p>
                   </div>
 
-                  <div className="flex items-center justify-between pt-2 border-t border-[#E5E7EB]/80 dark:border-white/10 text-xs font-bold text-[#EA580C] dark:text-orange-300">
-                    <span>Teori, Praktik &amp; Bergambar</span>
-                    <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+                  <div
+                    className={`flex items-center justify-between pt-2 border-t border-[#E5E7EB]/80 dark:border-white/10 text-xs font-bold ${
+                      isManufactureApproved
+                        ? 'text-[#EA580C] dark:text-orange-300'
+                        : 'text-[#64748B] dark:text-zinc-400'
+                    }`}
+                  >
+                    <span>
+                      {isManufactureApproved
+                        ? 'Teori, Praktik & Bergambar'
+                        : 'Perlu Persetujuan Admin'}
+                    </span>
+                    {isManufactureApproved ? (
+                      <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+                    ) : (
+                      <Lock className="w-4 h-4" />
+                    )}
                   </div>
                 </button>
               </section>
             )}
 
             {/* Submenu Manufacture: 9 Grid Bab SSW Manufaktur + Kuis */}
-            {homeSubView === 'manufacture' && (
+            {homeSubView === 'manufacture' && isManufactureApproved && (
               <ManufactureHubView onBack={() => setHomeSubView('root')} />
             )}
 
@@ -2432,6 +2474,48 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
                 className="min-h-[44px] px-5 py-2 rounded-xl bento-cta text-sm font-semibold"
               >
                 Ya, Ulangi dari Awal
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {showManufactureLockedModal && (
+        <div className="fixed inset-0 z-50 bg-black/55 backdrop-blur-sm p-4 flex items-center justify-center">
+          <div className="w-full max-w-md bento-card rounded-3xl p-6 space-y-4">
+            <div className="flex items-start gap-3.5">
+              <div className="w-11 h-11 rounded-2xl bg-[#FEF3C7] dark:bg-amber-500/20 border border-[#FDE68A] dark:border-amber-400/35 text-[#D97706] dark:text-amber-300 flex items-center justify-center shrink-0">
+                <Lock className="w-5 h-5" />
+              </div>
+              <div className="space-y-1.5">
+                <h3 className="text-lg font-extrabold text-[#1E2238] dark:text-white">
+                  Menu Manufacture Masih Dikunci
+                </h3>
+                <p className="text-sm text-[#64748B] dark:text-zinc-300 leading-relaxed">
+                  Akses ke materi latihan <strong>SSW Manufaktur (Manufacture)</strong> saat ini
+                  dikunci dan hanya dapat dibuka setelah mendapatkan persetujuan dari{' '}
+                  <strong className="text-[#1E2238] dark:text-white">Anggi Sensei (Admin)</strong>.
+                </p>
+              </div>
+            </div>
+            <div className="flex flex-wrap items-center justify-end gap-2.5 pt-2">
+              <button
+                type="button"
+                onClick={() => setShowManufactureLockedModal(false)}
+                className="min-h-[42px] px-4 py-2 rounded-xl bg-[#F6F7F9] dark:bg-[#1A1F2E] border border-[#E5E7EB] dark:border-white/15 text-xs sm:text-sm font-bold text-[#1E2238] dark:text-zinc-200 hover:bg-[#EEF0F4] dark:hover:bg-white/10"
+              >
+                Mengerti
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setShowManufactureLockedModal(false);
+                  setActiveTab('beranda');
+                  setHomeSubView('to-junbi');
+                }}
+                className="min-h-[42px] px-4 py-2 rounded-xl bento-cta text-xs sm:text-sm font-bold"
+              >
+                Buka TO 準備
               </button>
             </div>
           </div>

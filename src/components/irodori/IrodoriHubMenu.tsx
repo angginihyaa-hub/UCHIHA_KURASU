@@ -38,6 +38,7 @@ import {
 import { PdfOriginalViewer } from '../PdfOriginalViewer';
 import { IrodoriA1Menu } from './IrodoriA1Menu';
 import { IrodoriRenshuuCbtView } from './IrodoriRenshuuCbtView';
+import { IrodoriA1KotobaView } from './IrodoriA1KotobaView';
 
 export interface IrodoriHubMenuProps {
   onBack: () => void;
@@ -377,6 +378,26 @@ export const IrodoriHubMenu: React.FC<IrodoriHubMenuProps> = ({
             setCompletedIds(
               toggleCurriculumItemCompleted(
                 `irodori-a1-renshuu-ch-${String(ch).padStart(2, '0')}`,
+                true,
+              ),
+            );
+          }}
+        />
+      );
+    }
+
+    // KOTOBA for A1 uses full 18-chapter vocabulary list & flashcard mode
+    if (selectedLevel === 'A1' && selectedCategory === 'kotoba') {
+      return (
+        <IrodoriA1KotobaView
+          onBack={() => {
+            stopAudio();
+            setSelectedCategory(null);
+          }}
+          onChapterCompleted={(ch) => {
+            setCompletedIds(
+              toggleCurriculumItemCompleted(
+                `irodori-a1-kotoba-ch-${String(ch).padStart(2, '0')}`,
                 true,
               ),
             );

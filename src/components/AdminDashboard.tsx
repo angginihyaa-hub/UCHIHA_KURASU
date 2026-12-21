@@ -578,6 +578,31 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     }
   };
 
+  const handleToggleStudentManufacture = async (username: string, approved: boolean) => {
+    try {
+      setData((prev) => {
+        if (!prev) return prev;
+        return {
+          ...prev,
+          students: prev.students.map((s) =>
+            username === '__all__' || s.username === username
+              ? { ...s, manufactureApproved: approved }
+              : s,
+          ),
+        };
+      });
+      const res = await api.updateStudentManufactureAccess(username, approved);
+      setFeedback({ type: 'ok', text: res.message });
+      await loadOverview(true);
+    } catch (err) {
+      setFeedback({
+        type: 'err',
+        text: err instanceof ApiError ? err.message : 'Gagal mengubah persetujuan akses Manufacture.',
+      });
+      await loadOverview(true);
+    }
+  };
+
   const confirmDeleteStudent = async () => {
     if (!deleteTarget || deletingStudent) return;
     setDeletingStudent(true);
@@ -1305,6 +1330,24 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                       <Unlock className="w-3.5 h-3.5" />
                       <span>Setujui Semua Irodori</span>
                     </button>
+                    <button
+                      type="button"
+                      onClick={() => handleToggleStudentManufacture('__all__', false)}
+                      className="min-h-[34px] px-3 py-1.5 rounded-xl bg-zinc-900 border border-white/10 hover:border-orange-500/40 text-xs font-semibold text-orange-300 inline-flex items-center gap-1.5"
+                      title="Kunci akses menu Manufacture untuk seluruh siswa"
+                    >
+                      <Lock className="w-3.5 h-3.5" />
+                      <span>Kunci Semua Manufacture</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleToggleStudentManufacture('__all__', true)}
+                      className="min-h-[34px] px-3 py-1.5 rounded-xl bg-emerald-950/60 border border-emerald-500/30 hover:bg-emerald-900/50 text-xs font-semibold text-emerald-300 inline-flex items-center gap-1.5"
+                      title="Setujui akses menu Manufacture untuk seluruh siswa"
+                    >
+                      <Unlock className="w-3.5 h-3.5" />
+                      <span>Setujui Semua Manufacture</span>
+                    </button>
                   </div>
                 </div>
 
@@ -1441,6 +1484,34 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                                     <>
                                       <Lock className="w-3.5 h-3.5" />
                                       <span>Terkunci</span>
+                                    </>
+                                  )}
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    handleToggleStudentManufacture(s.username, !s.manufactureApproved)
+                                  }
+                                  title={
+                                    s.manufactureApproved
+                                      ? `Klik untuk mengunci kembali akses Manufacture bagi ${s.fullName}`
+                                      : `Klik untuk menyetujui akses Manufacture bagi ${s.fullName}`
+                                  }
+                                  className={`ml-1.5 min-h-[36px] px-2.5 rounded-lg border text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap transition-colors ${
+                                    s.manufactureApproved
+                                      ? 'bg-emerald-950/70 border-emerald-500/40 text-emerald-300 hover:bg-emerald-900/70'
+                                      : 'bg-[#141519] border-white/15 text-orange-300 hover:bg-white/10'
+                                  }`}
+                                >
+                                  {s.manufactureApproved ? (
+                                    <>
+                                      <Unlock className="w-3.5 h-3.5" />
+                                      <span>Mfg: Buka</span>
+                                    </>
+                                  ) : (
+                                    <>
+                                      <Lock className="w-3.5 h-3.5" />
+                                      <span>Mfg: Terkunci</span>
                                     </>
                                   )}
                                 </button>

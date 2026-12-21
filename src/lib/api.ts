@@ -321,6 +321,15 @@ export const api = {
         body: JSON.stringify({ approved }),
       },
     ),
+
+  updateStudentManufactureAccess: (username: string, approved: boolean) =>
+    request<{ ok: boolean; manufactureApproved: boolean; message: string }>(
+      `/api/admin/students/${encodeURIComponent(username)}/manufacture-access`,
+      {
+        method: 'POST',
+        body: JSON.stringify({ approved }),
+      },
+    ),
   deleteStudent: (username: string) =>
     request<{
       ok: boolean;

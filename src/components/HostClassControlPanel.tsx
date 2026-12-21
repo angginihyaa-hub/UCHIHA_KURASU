@@ -108,6 +108,23 @@ export const HostClassControlPanel: React.FC<HostClassControlPanelProps> = ({
     }
   };
 
+  const handleToggleManufacture = async (username: string, approved: boolean) => {
+    setBusyKey(`manufacture-${username}`);
+    setNotice(null);
+    try {
+      const res = await api.updateStudentManufactureAccess(username, approved);
+      setNotice({ type: 'ok', text: res.message });
+      await onRefresh();
+    } catch (err) {
+      setNotice({
+        type: 'err',
+        text: err instanceof ApiError ? err.message : 'Gagal memperbarui akses Manufacture.',
+      });
+    } finally {
+      setBusyKey(null);
+    }
+  };
+
   const handleChangeStep = async (username: string, unlockedStep: number) => {
     setBusyKey(`step-${username}`);
     setNotice(null);
@@ -348,6 +365,24 @@ export const HostClassControlPanel: React.FC<HostClassControlPanelProps> = ({
               <Unlock className="w-3.5 h-3.5" />
               <span>Setujui Semua Irodori</span>
             </button>
+            <button
+              type="button"
+              disabled={busyKey === 'manufacture-__all__'}
+              onClick={() => void handleToggleManufacture('__all__', false)}
+              className="min-h-[38px] px-3 py-1.5 rounded-xl bg-[#FFF7ED] dark:bg-orange-500/15 border border-[#FED7AA] dark:border-orange-400/30 text-xs font-bold text-[#C2410C] dark:text-orange-300 inline-flex items-center gap-1.5"
+            >
+              <Lock className="w-3.5 h-3.5" />
+              <span>Kunci Semua Manufacture</span>
+            </button>
+            <button
+              type="button"
+              disabled={busyKey === 'manufacture-__all__'}
+              onClick={() => void handleToggleManufacture('__all__', true)}
+              className="min-h-[38px] px-3 py-1.5 rounded-xl bg-[#ECFDF5] dark:bg-emerald-500/15 border border-[#A7F3D0] dark:border-emerald-400/30 text-xs font-bold text-[#059669] dark:text-emerald-300 inline-flex items-center gap-1.5"
+            >
+              <Unlock className="w-3.5 h-3.5" />
+              <span>Setujui Semua Manufacture</span>
+            </button>
           </div>
         </div>
 
@@ -453,6 +488,25 @@ export const HostClassControlPanel: React.FC<HostClassControlPanelProps> = ({
                         <Lock className="w-3.5 h-3.5" />
                       )}
                       <span>{st.irodoriApproved ? 'Irodori: Buka' : 'Irodori: Terkunci'}</span>
+                    </button>
+
+                    {/* Toggle Akses Manufacture */}
+                    <button
+                      type="button"
+                      disabled={busyKey === `manufacture-${st.username}`}
+                      onClick={() => void handleToggleManufacture(st.username, !st.manufactureApproved)}
+                      className={`min-h-[34px] px-2.5 py-1 rounded-xl border text-[11px] font-bold inline-flex items-center gap-1.5 transition-colors ${
+                        st.manufactureApproved
+                          ? 'bg-[#ECFDF5] dark:bg-emerald-500/15 border-[#10B981]/50 text-[#059669] dark:text-emerald-300'
+                          : 'bg-[#FFF7ED] dark:bg-orange-500/15 border-[#FED7AA] dark:border-orange-400/35 text-[#C2410C] dark:text-orange-300'
+                      }`}
+                    >
+                      {st.manufactureApproved ? (
+                        <Unlock className="w-3.5 h-3.5" />
+                      ) : (
+                        <Lock className="w-3.5 h-3.5" />
+                      )}
+                      <span>{st.manufactureApproved ? 'Manufacture: Buka' : 'Manufacture: Terkunci'}</span>
                     </button>
 
                     {/* Step Terbuka Selector */}

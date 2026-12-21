@@ -5,11 +5,10 @@ import {
   Award,
   CheckCircle2,
   Clock,
-  FileText,
   Flag,
   Grid,
   Headphones,
-  Image as ImageIcon,
+  HelpCircle,
   Play,
   RotateCcw,
   VolumeX,
@@ -25,10 +24,41 @@ import {
 import {
   getRenshuuQuestionsForChapter,
 } from '../../data/irodoriA1RenshuuBank';
-import { PdfOriginalViewer } from '../PdfOriginalViewer';
 import { IrodoriMiniAudioPlayer } from './IrodoriMiniAudioPlayer';
 
 export const RENSHUU_CBT_SCORES_KEY = 'to_uchiha_irodori_a1_renshuu_scores_v1';
+const KKM_PERCENT = 80;
+
+function getClearQuestionInstruction(q: IrodoriRenshuuQuestion): string {
+  const prompt = q.promptJp.trim();
+  if (q.sectionNum === 1) {
+    // Check if prompt is romaji in quotes like 「a」, 「kaaten」
+    if (/^「[a-zA-Z0-9\s\-']+」$/.test(prompt)) {
+      return 'Pilihlah huruf Hiragana atau Katakana yang sesuai dengan bunyi romaji di bawah ini.';
+    }
+    // Check if prompt has Kanji and options are hiragana
+    const hasJapaneseOpts = q.options.some((o) => /[\u3040-\u309f\u30a0-\u30ff]/.test(o));
+    const hasKanjiInPrompt = /[\u4e00-\u9faf]/.test(prompt);
+    const isQuotedIndo = /^「[a-zA-Z0-9\s;,().\-/（）]+」$/.test(prompt);
+    if (isQuotedIndo) {
+      return 'Pilihlah kosakata atau penulisan Bahasa Jepang yang tepat untuk arti berikut.';
+    }
+    if (hasKanjiInPrompt && hasJapaneseOpts) {
+      return 'Pilihlah cara baca (Hiragana) yang tepat untuk kata/Kanji yang ditanyakan pada soal berikut.';
+    }
+    return 'Pilihlah kosakata, huruf, atau cara baca yang paling tepat.';
+  }
+  if (q.sectionNum === 2) {
+    if (prompt.includes('（ ）') || prompt.includes('( )') || prompt.includes('（　）')) {
+      return 'Pilihlah partikel, kata kerja, atau ungkapan yang paling tepat untuk mengisi bagian kosong (　).';
+    }
+    return 'Pilihlah ungkapan atau respon percakapan yang paling tepat sesuai situasi berikut.';
+  }
+  if (q.sectionNum === 3) {
+    return 'Perhatikan pertanyaan berikut (dan putar audio jika tersedia), lalu pilihlah jawaban yang paling tepat.';
+  }
+  return 'Bacalah pertanyaan pemahaman berikut dengan cermat, lalu pilihlah jawaban yang sesuai.';
+}
 
 interface ChapterCbtScoreRecord {
   bestScore: number;
@@ -100,7 +130,6 @@ export const IrodoriRenshuuCbtView: React.FC<IrodoriRenshuuCbtViewProps> = ({
   const [answers, setAnswers] = useState<Record<string, number>>({});
   const [flaggedIds, setFlaggedIds] = useState<Set<string>>(new Set());
   const [showNavGrid, setShowNavGrid] = useState(false);
-  const [showPdfPanel, setShowPdfPanel] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [elapsedSeconds, setElapsedSeconds] = useState(0);
 
@@ -121,7 +150,6 @@ export const IrodoriRenshuuCbtView: React.FC<IrodoriRenshuuCbtViewProps> = ({
     setAnswers({});
     setFlaggedIds(new Set());
     setShowNavGrid(false);
-    setShowPdfPanel(Boolean(qs[0]?.hasImage));
     setSubmitted(false);
     setElapsedSeconds(0);
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -144,8 +172,6 @@ export const IrodoriRenshuuCbtView: React.FC<IrodoriRenshuuCbtViewProps> = ({
   const handleGoQuestion = (nextIdx: number) => {
     const clamped = Math.min(Math.max(0, nextIdx), Math.max(0, questions.length - 1));
     setCurrentIdx(clamped);
-    const nextQ = questions[clamped];
-    setShowPdfPanel(Boolean(nextQ?.hasImage));
     setShowNavGrid(false);
   };
 
@@ -171,7 +197,7 @@ export const IrodoriRenshuuCbtView: React.FC<IrodoriRenshuuCbtViewProps> = ({
       evaluation.total,
     );
     setScores(updated);
-    if (evaluation.percent >= 60) {
+    if (evaluation.percent >= KKM_PERCENT) {
       onChapterCompleted?.(activeChapterMeta.chapter);
     }
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -180,7 +206,7 @@ export const IrodoriRenshuuCbtView: React.FC<IrodoriRenshuuCbtViewProps> = ({
   // 1. Chapter Selector Grid (教室のことば + 第1課–第18課)
   if (!activeChapterMeta) {
     const completedChapters = Object.values(scores).filter(
-      (s) => s.totalQuestions > 0 && Math.round((s.bestScore / s.totalQuestions) * 100) >= 60,
+      (s) => s.totalQuestions > 0 && Math.round((s.bestScore / s.totalQuestions) * 100) >= KKM_PERCENT,
     ).length;
 
     return (
@@ -201,7 +227,7 @@ export const IrodoriRenshuuCbtView: React.FC<IrodoriRenshuuCbtViewProps> = ({
           </div>
 
           <span className="text-xs font-mono-tabular font-bold text-[#1E2238] dark:text-white">
-            {completedChapters}/19 Bab Selesai (KKM 60%)
+            {completedChapters}/19 Bab Lulus (KKM {KKM_PERCENT}%)
           </span>
         </div>
 
@@ -224,7 +250,8 @@ export const IrodoriRenshuuCbtView: React.FC<IrodoriRenshuuCbtViewProps> = ({
               rec && rec.totalQuestions > 0
                 ? Math.round((rec.bestScore / rec.totalQuestions) * 100)
                 : null;
-            const passed = bestPct !== null && bestPct >= 60;
+            const passed = bestPct !== null && bestPct >= KKM_PERCENT;
+            const kkmTarget = Math.ceil(chapterQs.length * (KKM_PERCENT / 100));
 
             return (
               <div
@@ -261,8 +288,11 @@ export const IrodoriRenshuuCbtView: React.FC<IrodoriRenshuuCbtViewProps> = ({
                       </span>
                     </div>
                   ) : (
-                    <div className="text-[11px] text-[#94A3B8] font-medium">
-                      Belum pernah dikerjakan
+                    <div className="text-[11px] text-[#94A3B8] font-medium flex items-center justify-between">
+                      <span>Belum pernah dikerjakan</span>
+                      <span className="font-mono-tabular text-[#64748B] dark:text-zinc-400">
+                        KKM {kkmTarget}/{chapterQs.length} (80%)
+                      </span>
                     </div>
                   )}
 
@@ -286,7 +316,8 @@ export const IrodoriRenshuuCbtView: React.FC<IrodoriRenshuuCbtViewProps> = ({
 
   // 2. CBT Result & Evaluation View
   if (submitted) {
-    const passed = evaluation.percent >= 60;
+    const passed = evaluation.percent >= KKM_PERCENT;
+    const kkmTarget = Math.ceil(evaluation.total * (KKM_PERCENT / 100));
     return (
       <section className="space-y-5 animate-fade-up">
         <div className="bento-card rounded-3xl p-5 sm:p-6 space-y-4">
@@ -313,14 +344,25 @@ export const IrodoriRenshuuCbtView: React.FC<IrodoriRenshuuCbtViewProps> = ({
                   Hasil CBT · {activeChapterMeta.labelJp} ({activeChapterMeta.titleJp})
                 </span>
               </div>
-              <div className="text-3xl font-extrabold font-mono-tabular text-[#1E2238] dark:text-white">
-                {evaluation.correct} / {evaluation.total}{' '}
-                <span className="text-lg text-[#6366F1]">({evaluation.percent}%)</span>
+              <div className="text-3xl font-extrabold font-mono-tabular text-[#1E2238] dark:text-white flex flex-wrap items-center gap-2.5">
+                <span>
+                  {evaluation.correct} / {evaluation.total}{' '}
+                  <span className="text-lg text-[#6366F1]">({evaluation.percent}%)</span>
+                </span>
+                <span
+                  className={`px-2.5 py-1 rounded-full text-xs font-extrabold ${
+                    passed
+                      ? 'bg-[#ECFDF5] dark:bg-emerald-500/20 text-[#059669] dark:text-emerald-300 border border-[#10B981]/40'
+                      : 'bg-[#FEF2F2] dark:bg-red-500/20 text-[#DC2626] dark:text-red-300 border border-[#EF4444]/40'
+                  }`}
+                >
+                  {passed ? `LULUS · KKM ${KKM_PERCENT}%` : `BELUM LULUS · KKM ${KKM_PERCENT}%`}
+                </span>
               </div>
               <p className="text-xs text-[#64748B] dark:text-zinc-400">
                 {passed
-                  ? 'Bagus! Anda lulus latihan bab ini dan progres tersimpan.'
-                  : 'Terus berlatih! Periksa kunci jawaban resmi di bawah lalu coba ulang.'}
+                  ? `Bagus! Anda lulus latihan bab ini (minimal ${kkmTarget}/${evaluation.total} soal benar) dan progres tersimpan.`
+                  : `Nilai minimal kelulusan (KKM 80%) adalah ${kkmTarget}/${evaluation.total} soal benar. Periksa kunci jawaban resmi di bawah lalu coba ulang.`}
               </p>
             </div>
 
@@ -509,22 +551,18 @@ export const IrodoriRenshuuCbtView: React.FC<IrodoriRenshuuCbtViewProps> = ({
             </h3>
           </div>
 
-          <button
-            type="button"
-            onClick={() => setShowPdfPanel((v) => !v)}
-            className="min-h-[34px] px-3 py-1 rounded-xl bg-[#F6F7F9] dark:bg-white/10 border border-[#E5E7EB] dark:border-white/12 text-xs font-bold text-[#1E2238] dark:text-white inline-flex items-center gap-1.5"
-          >
-            {q.hasImage ? (
-              <ImageIcon className="w-3.5 h-3.5 text-[#FF4F38]" />
-            ) : (
-              <FileText className="w-3.5 h-3.5 text-[#6366F1]" />
-            )}
-            <span>
-              {showPdfPanel
-                ? `Tutup Halaman PDF (Hal. ${q.page})`
-                : `Lihat PDF Soal (Hal. ${q.page})`}
-            </span>
-          </button>
+          <span className="px-2.5 py-1 rounded-full bg-[#F6F7F9] dark:bg-white/10 border border-[#E5E7EB] dark:border-white/12 text-[11px] font-mono-tabular font-bold text-[#64748B] dark:text-zinc-300">
+            KKM 80%
+          </span>
+        </div>
+
+        {/* Clear Explanation of What Is Being Asked */}
+        <div className="rounded-2xl bg-[#EEF2FF]/70 dark:bg-[#6366F1]/15 border border-[#C7D2FE] dark:border-[#6366F1]/30 px-3.5 py-2.5 flex items-start gap-2 text-xs text-[#3730A3] dark:text-indigo-200">
+          <HelpCircle className="w-4 h-4 shrink-0 mt-0.5 text-[#4F46E5] dark:text-indigo-300" />
+          <div>
+            <span className="font-extrabold">Yang Ditanyakan: </span>
+            <span className="font-medium">{getClearQuestionInstruction(q)}</span>
+          </div>
         </div>
 
         {/* Audio Player if question has audioCode */}
@@ -548,17 +586,6 @@ export const IrodoriRenshuuCbtView: React.FC<IrodoriRenshuuCbtViewProps> = ({
               </span>
             </div>
           )
-        )}
-
-        {/* Inline PDF Original Page for Illustrated / Visual Questions */}
-        {showPdfPanel && (
-          <PdfOriginalViewer
-            pdfUrl={activeChapterMeta.pdfUrl}
-            page={q.page}
-            pageLabel={`Hal. ${q.page}`}
-            title={`${activeChapterMeta.labelJp} · Soal Bagian ${q.sectionNum} ${q.subLabel}`}
-            fileNameLabel={activeChapterMeta.pdfFileName}
-          />
         )}
 
         {/* Prompt Text */}
