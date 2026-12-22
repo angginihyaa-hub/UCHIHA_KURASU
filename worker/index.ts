@@ -2,11 +2,17 @@ import { Hono, type MiddlewareHandler } from 'hono';
 import {
   SECTION_LABELS,
   type ActiveExamState,
+  type CommunityOverviewResponse,
   type ExamAttempt,
   type JftSection,
+  type LearningTrackId,
+  type MemberCommunityProfile,
   type Question,
   type StudentPresenceStatus,
   type StudentSummary,
+  type TrackAttemptRecord,
+  type TrackLeaderboardItem,
+  type TrackStatsSummary,
 } from '../src/types/jft';
 import {
   buildSessionCookieHeader,
@@ -34,10 +40,16 @@ import {
   IRODORI_APPROVAL_DRAFT_KEY,
   MANUFACTURE_APPROVAL_DRAFT_KEY,
   TO_JUNBI_LOCKED_DRAFT_KEY,
+  AVATAR_DRAFT_KEY,
+  BIO_DRAFT_KEY,
+  TRACK_ATTEMPTS_DRAFT_KEY,
   appendActivityEvent,
+  extractAvatarUrl,
   extractIrodoriApproved,
   extractManufactureApproved,
+  extractProfileBio,
   extractToJunbiApproved,
+  extractTrackAttempts,
   fetchAllRows,
   getSupabase,
   isOpenCrucialStep,
@@ -288,7 +300,13 @@ async function buildAdminLiveSnapshot(
       .select('username, role, last_seen_at, kicked, expires_at')
       .eq('role', 'student')
       .eq('kicked', false),
-    supabase.from('activity_logs').select('*').neq('username', '__menu_locks__').order('timestamp', { ascending: false }).limit(40),
+    supabase
+      .from('activity_logs')
+      .select('*')
+      .neq('username', '__menu_locks__')
+      .neq('username', '__host_profile__')
+      .order('timestamp', { ascending: false })
+      .limit(50),
   ]);
 
   const now = Date.now();
@@ -334,6 +352,8 @@ async function buildAdminLiveSnapshot(
         irodoriApproved: extractIrodoriApproved(s.saved_drafts),
         manufactureApproved: extractManufactureApproved(s.saved_drafts),
         toJunbiApproved: extractToJunbiApproved(s.saved_drafts),
+        avatarUrl: extractAvatarUrl(s.saved_drafts),
+        bio: extractProfileBio(s.saved_drafts),
         status: getStudentStatus(s, active, onlineUsers.has(s.username)),
         activeStep,
         activeAnsweredCount: activeAnswered,
@@ -456,6 +476,8 @@ app.get('/api/auth/me', async (c) => {
       irodoriApproved: extractIrodoriApproved(student.saved_drafts),
       manufactureApproved: extractManufactureApproved(student.saved_drafts),
       toJunbiApproved: extractToJunbiApproved(student.saved_drafts),
+      avatarUrl: extractAvatarUrl(student.saved_drafts),
+      bio: extractProfileBio(student.saved_drafts),
     },
   });
 });
@@ -680,6 +702,8 @@ app.post('/api/auth/login', async (c) => {
       irodoriApproved: extractIrodoriApproved(student.saved_drafts),
       manufactureApproved: extractManufactureApproved(student.saved_drafts),
       toJunbiApproved: extractToJunbiApproved(student.saved_drafts),
+      avatarUrl: extractAvatarUrl(student.saved_drafts),
+      bio: extractProfileBio(student.saved_drafts),
     },
   });
 });
@@ -1008,6 +1032,8 @@ app.get('/api/student/dashboard', requireAuth('student'), async (c) => {
       irodoriApproved: extractIrodoriApproved(savedDrafts),
       manufactureApproved: extractManufactureApproved(savedDrafts),
       toJunbiApproved: extractToJunbiApproved(savedDrafts),
+      avatarUrl: extractAvatarUrl(savedDrafts),
+      bio: extractProfileBio(savedDrafts),
     },
     steps,
     attempts,
@@ -1837,6 +1863,511 @@ app.post('/api/admin/menu-locks', requireAuth('admin'), async (c) => {
   return c.json({ ok: true, key, locked, locks });
 });
 
+const HOST_PROFILE_ACTIVITY_USER = '__host_profile__';
+
+async function loadHostProfile(
+  supabase: ReturnType<typeof getSupabase>,
+): Promise<{ avatarUrl?: string; bio?: string }> {
+  try {
+    const { data, error } = await supabase
+      .from('activity_logs')
+      .select('detail')
+      .eq('username', HOST_PROFILE_ACTIVITY_USER)
+      .order('timestamp', { ascending: false })
+      .limit(1)
+      .maybeSingle<{ detail: string | null }>();
+    if (error || !data?.detail) return {};
+    const parsed = JSON.parse(data.detail) as { avatarUrl?: string; bio?: string };
+    return {
+      avatarUrl:
+        typeof parsed?.avatarUrl === 'string' && parsed.avatarUrl.startsWith('data:image/')
+          ? parsed.avatarUrl
+          : undefined,
+      bio: typeof parsed?.bio === 'string' && parsed.bio.trim() ? parsed.bio.trim() : undefined,
+    };
+  } catch {
+    return {};
+  }
+}
+
+async function saveHostProfile(
+  supabase: ReturnType<typeof getSupabase>,
+  profile: { avatarUrl?: string; bio?: string },
+): Promise<void> {
+  await supabase.from('activity_logs').delete().eq('username', HOST_PROFILE_ACTIVITY_USER);
+  const { error } = await supabase.from('activity_logs').insert({
+    id: crypto.randomUUID(),
+    type: 'LOGIN',
+    username: HOST_PROFILE_ACTIVITY_USER,
+    full_name: 'Host Profile',
+    detail: JSON.stringify(profile),
+    timestamp: new Date().toISOString(),
+  });
+  if (error) {
+    throw new Error(`Gagal menyimpan profil Host: ${error.message}`);
+  }
+}
+
+function buildTrackStats(
+  track: LearningTrackId,
+  records: TrackAttemptRecord[],
+): TrackStatsSummary {
+  const sortedAsc = [...records].sort(
+    (a, b) => new Date(a.submittedAt).getTime() - new Date(b.submittedAt).getTime(),
+  );
+  const totalAttempts = sortedAsc.length;
+  if (totalAttempts === 0) {
+    return {
+      track,
+      totalAttempts: 0,
+      passedCount: 0,
+      uniqueUnitsPassed: 0,
+      avgPercentage: 0,
+      bestPercentage: 0,
+      worstPercentage: 0,
+      latestPercentage: null,
+      prevPercentage: null,
+      trendDelta: 0,
+      totalScorePoints: 0,
+      history: [],
+    };
+  }
+
+  let passedCount = 0;
+  let sumPct = 0;
+  let bestPct = 0;
+  let worstPct = 100;
+  let totalPoints = 0;
+  const passedUnits = new Set<string>();
+
+  for (const r of sortedAsc) {
+    if (r.passed) {
+      passedCount += 1;
+      passedUnits.add(r.unitId || r.title);
+    }
+    sumPct += r.percentage;
+    if (r.percentage > bestPct) bestPct = r.percentage;
+    if (r.percentage < worstPct) worstPct = r.percentage;
+    totalPoints += r.score;
+  }
+
+  const latest = sortedAsc[sortedAsc.length - 1];
+  const prev = sortedAsc.length >= 2 ? sortedAsc[sortedAsc.length - 2] : null;
+  const latestPct = latest.percentage;
+  const prevPct = prev ? prev.percentage : null;
+
+  return {
+    track,
+    totalAttempts,
+    passedCount,
+    uniqueUnitsPassed: passedUnits.size,
+    avgPercentage: Math.round(sumPct / totalAttempts),
+    bestPercentage: bestPct,
+    worstPercentage: worstPct,
+    latestPercentage: latestPct,
+    prevPercentage: prevPct,
+    trendDelta: prevPct !== null ? latestPct - prevPct : 0,
+    totalScorePoints: totalPoints,
+    history: sortedAsc.slice(-30),
+  };
+}
+
+app.post('/api/profile/update', requireAuth(), async (c) => {
+  const auth = c.get('auth');
+  const body = (await c.req.json().catch(() => ({}))) as Record<string, unknown>;
+  const supabase = getSupabase(c.env);
+
+  let nextAvatar: string | undefined;
+  let removeAvatar = false;
+  if (body.avatarUrl === null || body.avatarUrl === '') {
+    removeAvatar = true;
+  } else if (typeof body.avatarUrl === 'string') {
+    const trimmed = body.avatarUrl.trim();
+    if (!trimmed.startsWith('data:image/')) {
+      return c.json({ error: 'Format foto profil tidak valid.' }, 400);
+    }
+    if (trimmed.length > 95_000) {
+      return c.json({ error: 'Ukuran foto profil terlalu besar. Silakan pilih gambar lain.' }, 400);
+    }
+    nextAvatar = trimmed;
+  }
+
+  const hasBioField = Object.prototype.hasOwnProperty.call(body, 'bio');
+  const nextBio =
+    typeof body.bio === 'string' ? body.bio.trim().slice(0, 140) : undefined;
+
+  if (auth.role === 'admin') {
+    const current = await loadHostProfile(supabase);
+    const updated = {
+      avatarUrl: removeAvatar ? undefined : nextAvatar ?? current.avatarUrl,
+      bio: hasBioField ? nextBio || undefined : current.bio,
+    };
+    await saveHostProfile(supabase, updated);
+    return c.json({ ok: true, avatarUrl: updated.avatarUrl, bio: updated.bio });
+  }
+
+  const { data: student, error: fetchErr } = await supabase
+    .from('students')
+    .select('username, saved_drafts')
+    .eq('username', auth.username)
+    .maybeSingle<{ username: string; saved_drafts: Record<string, unknown> | null }>();
+
+  if (fetchErr || !student) {
+    return c.json({ error: 'Akun siswa tidak ditemukan.' }, 404);
+  }
+
+  const nextDrafts: Record<string, unknown> = { ...(student.saved_drafts || {}) };
+  if (removeAvatar) {
+    delete nextDrafts[AVATAR_DRAFT_KEY];
+  } else if (nextAvatar) {
+    nextDrafts[AVATAR_DRAFT_KEY] = nextAvatar;
+  }
+
+  if (hasBioField) {
+    if (nextBio) {
+      nextDrafts[BIO_DRAFT_KEY] = nextBio;
+    } else {
+      delete nextDrafts[BIO_DRAFT_KEY];
+    }
+  }
+
+  const { error: updateErr } = await supabase
+    .from('students')
+    .update({ saved_drafts: nextDrafts })
+    .eq('username', student.username);
+
+  if (updateErr) {
+    return c.json({ error: updateErr.message }, 500);
+  }
+
+  return c.json({
+    ok: true,
+    avatarUrl: extractAvatarUrl(nextDrafts),
+    bio: extractProfileBio(nextDrafts),
+  });
+});
+
+app.get('/api/community/overview', requireAuth(), async (c) => {
+  const auth = c.get('auth');
+  const supabase = getSupabase(c.env);
+
+  const [
+    { data: studentRows },
+    attemptRows,
+    { data: sessionRows },
+    hostProfile,
+  ] = await Promise.all([
+    supabase
+      .from('students')
+      .select(
+        'username, full_name, needs_setup, unlocked_step, created_at, last_active_at, saved_drafts',
+      ),
+    fetchAllRows<{
+      id: string;
+      username: string;
+      full_name: string;
+      step_number: number;
+      step_title: string;
+      score: number;
+      max_score: number;
+      passing_score: number;
+      passed: boolean;
+      duration_seconds_used: number;
+      submitted_at: string;
+    }>(
+      (from, to) =>
+        supabase
+          .from('exam_attempts')
+          .select(
+            'id, username, full_name, step_number, step_title, score, max_score, passing_score, passed, duration_seconds_used, submitted_at',
+          )
+          .order('submitted_at', { ascending: false })
+          .order('id', { ascending: true })
+          .range(from, to),
+      2,
+    ),
+    supabase
+      .from('user_sessions')
+      .select('username, role, last_seen_at, kicked, expires_at')
+      .eq('kicked', false),
+    loadHostProfile(supabase),
+  ]);
+
+  const now = Date.now();
+  const onlineUsers = new Set<string>();
+  for (const s of (sessionRows || []) as DbSessionRow[]) {
+    if (
+      now - new Date(s.last_seen_at).getTime() < 1000 * 60 * 5 &&
+      now < new Date(s.expires_at).getTime()
+    ) {
+      onlineUsers.add(s.username);
+    }
+  }
+
+  const toAttemptsByUser = new Map<string, TrackAttemptRecord[]>();
+  const allRecentFeed: TrackAttemptRecord[] = [];
+
+  for (const row of attemptRows || []) {
+    const maxScore = row.max_score > 0 ? row.max_score : 250;
+    const pct = Math.round((row.score / maxScore) * 100);
+    const rec: TrackAttemptRecord = {
+      id: row.id,
+      username: row.username,
+      fullName: row.full_name,
+      track: 'to-junbi',
+      category: 'step-cbt',
+      unitId: `step-${row.step_number}`,
+      title: row.step_title || `Step ${row.step_number}`,
+      score: row.score,
+      maxScore,
+      percentage: pct,
+      kkm: Math.round(((row.passing_score || 200) / maxScore) * 100),
+      passed: Boolean(row.passed),
+      durationSeconds: row.duration_seconds_used || 0,
+      submittedAt: row.submitted_at,
+    };
+    const arr = toAttemptsByUser.get(row.username) || [];
+    arr.push(rec);
+    toAttemptsByUser.set(row.username, arr);
+    allRecentFeed.push(rec);
+  }
+
+  const activeStudents = ((studentRows || []) as DbStudentRow[]).filter(
+    (s) => !s.needs_setup,
+  );
+
+  const members: MemberCommunityProfile[] = activeStudents.map((s) => {
+    const savedTrackAttempts = extractTrackAttempts(s.saved_drafts).map((item) => ({
+      ...item,
+      username: s.username,
+      fullName: s.full_name,
+    }));
+
+    for (const item of savedTrackAttempts) {
+      allRecentFeed.push(item);
+    }
+
+    const irodoriList = savedTrackAttempts.filter((x) => x.track === 'irodori');
+    const manufactureList = savedTrackAttempts.filter((x) => x.track === 'manufacture');
+    const toList = toAttemptsByUser.get(s.username) || [];
+
+    return {
+      username: s.username,
+      fullName: s.full_name,
+      role: 'student',
+      avatarUrl: extractAvatarUrl(s.saved_drafts),
+      bio: extractProfileBio(s.saved_drafts),
+      unlockedStep: s.unlocked_step,
+      online: onlineUsers.has(s.username),
+      joinedAt: s.created_at,
+      lastActiveAt: s.last_active_at,
+      tracks: {
+        irodori: buildTrackStats('irodori', irodoriList),
+        toJunbi: buildTrackStats('to-junbi', toList),
+        manufacture: buildTrackStats('manufacture', manufactureList),
+      },
+    };
+  });
+
+  // Sort members alphabetically for directory
+  members.sort((a, b) => a.fullName.localeCompare(b.fullName, 'id'));
+
+  const buildLeaderboard = (
+    trackKey: 'irodori' | 'toJunbi' | 'manufacture',
+    trackId: LearningTrackId,
+  ): TrackLeaderboardItem[] => {
+    const entries = members.map((m) => {
+      const st = m.tracks[trackKey];
+      return {
+        rank: 0,
+        username: m.username,
+        fullName: m.fullName,
+        avatarUrl: m.avatarUrl,
+        bio: m.bio,
+        track: trackId,
+        uniqueUnitsPassed: st.uniqueUnitsPassed,
+        passedCount: st.passedCount,
+        totalAttempts: st.totalAttempts,
+        avgPercentage: st.avgPercentage,
+        bestPercentage: st.bestPercentage,
+        latestPercentage: st.latestPercentage,
+        trendDelta: st.trendDelta,
+        totalScorePoints: st.totalScorePoints,
+        lastActiveAt: m.lastActiveAt,
+        isCurrentUser: auth.role === 'student' && m.username === auth.username,
+      };
+    });
+
+    entries.sort((a, b) => {
+      if (b.uniqueUnitsPassed !== a.uniqueUnitsPassed) {
+        return b.uniqueUnitsPassed - a.uniqueUnitsPassed;
+      }
+      if (b.avgPercentage !== a.avgPercentage) {
+        return b.avgPercentage - a.avgPercentage;
+      }
+      if (b.totalScorePoints !== a.totalScorePoints) {
+        return b.totalScorePoints - a.totalScorePoints;
+      }
+      if (b.totalAttempts !== a.totalAttempts) {
+        return b.totalAttempts - a.totalAttempts;
+      }
+      return a.fullName.localeCompare(b.fullName, 'id');
+    });
+
+    return entries.map((item, index) => ({
+      ...item,
+      rank: index + 1,
+    }));
+  };
+
+  allRecentFeed.sort(
+    (a, b) => new Date(b.submittedAt).getTime() - new Date(a.submittedAt).getTime(),
+  );
+
+  let currentUserProfile: CommunityOverviewResponse['currentUserProfile'] = {
+    username: auth.username,
+    fullName: auth.role === 'admin' ? 'Anggi Sensei' : auth.username,
+    role: auth.role,
+    avatarUrl: auth.role === 'admin' ? hostProfile.avatarUrl : undefined,
+    bio: auth.role === 'admin' ? hostProfile.bio : undefined,
+  };
+
+  if (auth.role === 'student') {
+    const me = members.find((m) => m.username === auth.username);
+    if (me) {
+      currentUserProfile = {
+        username: me.username,
+        fullName: me.fullName,
+        role: 'student',
+        avatarUrl: me.avatarUrl,
+        bio: me.bio,
+      };
+    }
+  } else {
+    // Also add Host card at top of members directory so students can see Sensei's profile!
+    members.unshift({
+      username: auth.username,
+      fullName: 'Anggi Sensei',
+      role: 'admin',
+      avatarUrl: hostProfile.avatarUrl,
+      bio: hostProfile.bio || 'Pengajar & Host UCHIHA KURASU (アンギ先生)',
+      unlockedStep: 40,
+      online: true,
+      joinedAt: new Date(0).toISOString(),
+      lastActiveAt: new Date().toISOString(),
+      tracks: {
+        irodori: buildTrackStats('irodori', []),
+        toJunbi: buildTrackStats('to-junbi', []),
+        manufacture: buildTrackStats('manufacture', []),
+      },
+    });
+  }
+
+  // When a student fetches community overview, also include Host profile at index 0 of members directory if hostProfile exists
+  if (auth.role === 'student') {
+    members.unshift({
+      username: 'sensei',
+      fullName: 'Anggi Sensei',
+      role: 'admin',
+      avatarUrl: hostProfile.avatarUrl,
+      bio: hostProfile.bio || 'Pengajar & Host UCHIHA KURASU (アンギ先生)',
+      unlockedStep: 40,
+      online: Array.from(onlineUsers).length > 0,
+      joinedAt: new Date(0).toISOString(),
+      lastActiveAt: null,
+      tracks: {
+        irodori: buildTrackStats('irodori', []),
+        toJunbi: buildTrackStats('to-junbi', []),
+        manufacture: buildTrackStats('manufacture', []),
+      },
+    });
+  }
+
+  const responsePayload: CommunityOverviewResponse = {
+    currentUserProfile,
+    members,
+    leaderboards: {
+      irodori: buildLeaderboard('irodori', 'irodori'),
+      toJunbi: buildLeaderboard('toJunbi', 'to-junbi'),
+      manufacture: buildLeaderboard('manufacture', 'manufacture'),
+    },
+    recentTrackFeed: allRecentFeed.slice(0, 80),
+  };
+
+  return c.json(responsePayload);
+});
+
+app.post('/api/irodori/submit-score', requireAuth(), async (c) => {
+  const auth = c.get('auth');
+  const body = (await c.req.json().catch(() => ({}))) as Record<string, unknown>;
+  const supabase = getSupabase(c.env);
+
+  const score = Math.max(0, Math.round(Number(body.score ?? 0)));
+  const maxScore = Math.max(1, Math.round(Number(body.maxScore ?? 1)));
+  const exactPct = (score / maxScore) * 100;
+  const percentage = Math.round(exactPct);
+  const kkm = 80;
+  const passed = exactPct >= kkm;
+  const durationSeconds = Math.max(0, Math.round(Number(body.durationSeconds ?? 0)));
+  const unitId = String(body.unitId ?? body.bab ?? 'irodori-unit');
+  const title = String(body.title ?? unitId);
+  const category = String(body.category ?? 'renshuu');
+  const submittedAt = String(body.submittedAt ?? new Date().toISOString());
+
+  let fullName = auth.role === 'admin' ? 'Anggi Sensei (Host)' : auth.username;
+
+  if (auth.role === 'student') {
+    const { data: student } = await supabase
+      .from('students')
+      .select('username, full_name, saved_drafts')
+      .eq('username', auth.username)
+      .maybeSingle<{ username: string; full_name: string; saved_drafts: Record<string, unknown> | null }>();
+
+    if (student) {
+      fullName = student.full_name;
+      const prevHistory = extractTrackAttempts(student.saved_drafts);
+      const newRecord: TrackAttemptRecord = {
+        id: crypto.randomUUID(),
+        username: student.username,
+        fullName: student.full_name,
+        track: 'irodori',
+        category,
+        unitId,
+        title,
+        score,
+        maxScore,
+        percentage,
+        kkm,
+        passed,
+        durationSeconds,
+        submittedAt,
+      };
+      const nextDrafts: Record<string, unknown> = {
+        ...(student.saved_drafts || {}),
+        [TRACK_ATTEMPTS_DRAFT_KEY]: [...prevHistory, newRecord].slice(-120),
+      };
+      await supabase
+        .from('students')
+        .update({
+          saved_drafts: nextDrafts,
+          last_active_at: new Date().toISOString(),
+        })
+        .eq('username', student.username);
+    }
+  }
+
+  await appendActivityEvent(supabase, {
+    type: 'EXAM_SUBMITTED',
+    username: auth.username,
+    fullName,
+    score,
+    passed,
+    detail: `[いろどり] Selesai ${title}: ${score}/${maxScore} (${percentage}%) · ${passed ? 'LULUS' : 'TIDAK LULUS'}`,
+  });
+
+  return c.json({ ok: true, passed, percentage });
+});
+
 const MANUFACTURE_SCORE_WEBHOOK_URL =
   'https://script.google.com/macros/s/AKfycbzLMFqQLhFm55K709_Cvk-S5376uxonORGP9BRMU4MoBKcWsWr20im5QysjYQfOu0P9nw/exec';
 
@@ -1846,24 +2377,74 @@ app.post('/api/manufacture/submit-score', requireAuth(), async (c) => {
   const supabase = getSupabase(c.env);
 
   let fullName = auth.username;
+  let studentDrafts: Record<string, unknown> | null = null;
   if (auth.role === 'admin') {
     fullName = 'Anggi Sensei (Host)';
   } else {
     const { data: student } = await supabase
       .from('students')
-      .select('full_name')
+      .select('full_name, saved_drafts')
       .eq('username', auth.username)
-      .maybeSingle<{ full_name: string }>();
+      .maybeSingle<{ full_name: string; saved_drafts: Record<string, unknown> | null }>();
     if (student?.full_name) {
       fullName = student.full_name;
     }
+    studentDrafts = student?.saved_drafts || null;
   }
 
-  const score = Number(body.score ?? 0);
-  const maxScore = Number(body.maxScore ?? 0);
-  const percentage = maxScore > 0 ? Math.round((score / maxScore) * 100) : 0;
-  const kkm = Number(body.kkm ?? 80);
-  const passed = percentage >= kkm;
+  const score = Math.max(0, Math.round(Number(body.score ?? 0)));
+  const maxScore = Math.max(0, Math.round(Number(body.maxScore ?? 0)));
+  const exactPct = maxScore > 0 ? (score / maxScore) * 100 : 0;
+  const percentage = Math.round(exactPct);
+  const kkm = 80;
+  const passed = maxScore > 0 && exactPct >= kkm;
+  const durationSeconds = Math.max(0, Math.round(Number(body.durationSeconds ?? 0)));
+  const submittedAt = String(body.submittedAt ?? new Date().toISOString());
+  const categoryStr = String(body.category ?? '');
+  const babStr = String(body.bab ?? '');
+  const titleStr = String(body.title ?? '');
+
+  if (auth.role === 'student' && maxScore > 0) {
+    const prevHistory = extractTrackAttempts(studentDrafts);
+    const newRecord: TrackAttemptRecord = {
+      id: crypto.randomUUID(),
+      username: auth.username,
+      fullName,
+      track: 'manufacture',
+      category: categoryStr,
+      unitId: babStr || titleStr,
+      title: titleStr || babStr,
+      score,
+      maxScore,
+      percentage,
+      kkm,
+      passed,
+      durationSeconds,
+      submittedAt,
+    };
+    const nextDrafts: Record<string, unknown> = {
+      ...(studentDrafts || {}),
+      [TRACK_ATTEMPTS_DRAFT_KEY]: [...prevHistory, newRecord].slice(-120),
+    };
+    await supabase
+      .from('students')
+      .update({
+        saved_drafts: nextDrafts,
+        last_active_at: new Date().toISOString(),
+      })
+      .eq('username', auth.username);
+  }
+
+  if (maxScore > 0) {
+    await appendActivityEvent(supabase, {
+      type: 'EXAM_SUBMITTED',
+      username: auth.username,
+      fullName,
+      score,
+      passed,
+      detail: `[Manufacture] Selesai ${titleStr || babStr}: ${score}/${maxScore} (${percentage}%) · ${passed ? 'LULUS' : 'TIDAK LULUS'}`,
+    });
+  }
 
   const payload = {
     source: 'UCHIHA_KURASU_MANUFACTURE',
@@ -1872,17 +2453,18 @@ app.post('/api/manufacture/submit-score', requireAuth(), async (c) => {
     fullName,
     name: fullName,
     role: auth.role,
-    category: String(body.category ?? ''),
-    bab: String(body.bab ?? ''),
-    title: String(body.title ?? ''),
+    category: categoryStr,
+    bab: babStr,
+    title: titleStr,
     score,
     maxScore,
     percentage,
     kkm,
     passed,
-    status: passed ? 'LULUS' : 'BELUM LULUS',
+    status: passed ? 'LULUS' : 'TIDAK LULUS',
+    durationSeconds,
     wrongCount: Number(body.wrongCount ?? Math.max(0, maxScore - score)),
-    submittedAt: String(body.submittedAt ?? new Date().toISOString()),
+    submittedAt,
   };
 
   try {

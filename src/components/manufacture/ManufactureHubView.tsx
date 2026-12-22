@@ -201,15 +201,18 @@ export const ManufactureHubView: React.FC<ManufactureHubViewProps> = ({
       setSubmitted(true);
       setSyncStatus('sending');
       const durationSeconds = Math.max(1, Math.round((Date.now() - sessionStartedAt) / 1000));
-      const pct = questions.length > 0 ? Math.round((correctCount / questions.length) * 100) : 0;
+      const exactPct = questions.length > 0 ? (correctCount / questions.length) * 100 : 0;
+      const submittedAtIso = new Date().toISOString();
       const waPayload: ManufactureWhatsappPayload = {
         no: nextManufactureWhatsappNo(),
         durationSeconds,
         studentName: studentName || studentUsername || 'Peserta',
+        studentUsername,
         kategoriShiken: `${activeKotobaGroup.titleId} (Set ${activeKotobaSetNum}/${activeKotobaGroup.totalSets})`,
-        passed: pct >= MANUFACTURE_KKM_PERCENT,
+        passed: exactPct >= MANUFACTURE_KKM_PERCENT,
         score: correctCount,
         maxScore: questions.length,
+        submittedAt: submittedAtIso,
       };
       setWhatsappPayload(waPayload);
       triggerManufactureWhatsappAutoSend(waPayload);
@@ -222,7 +225,8 @@ export const ManufactureHubView: React.FC<ManufactureHubViewProps> = ({
           maxScore: questions.length,
           kkm: MANUFACTURE_KKM_PERCENT,
           wrongCount: questions.length - correctCount,
-          submittedAt: new Date().toISOString(),
+          durationSeconds,
+          submittedAt: submittedAtIso,
         })
         .then((res) => setSyncStatus(res.synced ? 'sent' : 'failed'))
         .catch(() => setSyncStatus('failed'));
@@ -238,15 +242,18 @@ export const ManufactureHubView: React.FC<ManufactureHubViewProps> = ({
     setSubmitted(true);
     setSyncStatus('sending');
     const durationSeconds = Math.max(1, Math.round((Date.now() - sessionStartedAt) / 1000));
-    const pct = questions.length > 0 ? Math.round((correctCount / questions.length) * 100) : 0;
+    const exactPct = questions.length > 0 ? (correctCount / questions.length) * 100 : 0;
+    const submittedAtIso = new Date().toISOString();
     const waPayload: ManufactureWhatsappPayload = {
       no: nextManufactureWhatsappNo(),
       durationSeconds,
       studentName: studentName || studentUsername || 'Peserta',
+      studentUsername,
       kategoriShiken: `Bab ${activeChapter.bab} · ${activeChapter.title}`,
-      passed: pct >= MANUFACTURE_KKM_PERCENT,
+      passed: exactPct >= MANUFACTURE_KKM_PERCENT,
       score: correctCount,
       maxScore: questions.length,
+      submittedAt: submittedAtIso,
     };
     setWhatsappPayload(waPayload);
     triggerManufactureWhatsappAutoSend(waPayload);
@@ -259,7 +266,8 @@ export const ManufactureHubView: React.FC<ManufactureHubViewProps> = ({
         maxScore: questions.length,
         kkm: MANUFACTURE_KKM_PERCENT,
         wrongCount: questions.length - correctCount,
-        submittedAt: new Date().toISOString(),
+        durationSeconds,
+        submittedAt: submittedAtIso,
       })
       .then((res) => setSyncStatus(res.synced ? 'sent' : 'failed'))
       .catch(() => setSyncStatus('failed'));
@@ -309,6 +317,10 @@ export const ManufactureHubView: React.FC<ManufactureHubViewProps> = ({
         onBack={() => setActiveMenu(null)}
         studentName={studentName}
         studentUsername={studentUsername}
+        isHost={isHost}
+        menuLocks={menuLocks}
+        lockBusyKey={lockBusyKey}
+        onToggleMenuLock={onToggleMenuLock}
       />
     );
   }
@@ -1259,8 +1271,9 @@ export const ManufactureHubView: React.FC<ManufactureHubViewProps> = ({
     const maxPoints = questions.length;
     const wrongCount = wrongQuestions.length;
     const scorePct = maxPoints > 0 ? Math.round((totalPoints / maxPoints) * 100) : 0;
+    const exactScorePct = maxPoints > 0 ? (totalPoints / maxPoints) * 100 : 0;
     const kkmMinPoints = Math.ceil((maxPoints * MANUFACTURE_KKM_PERCENT) / 100);
-    const isPassed = scorePct >= MANUFACTURE_KKM_PERCENT;
+    const isPassed = maxPoints > 0 && exactScorePct >= MANUFACTURE_KKM_PERCENT;
 
     return (
       <section aria-label="Hasil Kuis Manufacture" className="space-y-5 animate-fade-up pb-10">

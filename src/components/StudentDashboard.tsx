@@ -42,7 +42,7 @@ import { api, type AdminOverviewResponse, type StudentDashboardResponse } from '
 import { downloadCertificatePng, shareCertificateCard } from '../lib/certificate';
 import { buildWhatsappUrl, formatDurationIndo } from '../lib/whatsapp';
 import { toAppRole, type AppRole } from '../types/curriculum';
-import type { ExamAttempt, StudentBadge } from '../types/jft';
+import type { CommunityOverviewResponse, ExamAttempt, StudentBadge } from '../types/jft';
 import {
   CURRICULUM_STORAGE_KEY,
   CURRICULUM_UPDATED_EVENT,
@@ -54,11 +54,17 @@ import { IRODORI_A1_STORAGE_KEY } from '../data/irodoriA1Curriculum';
 import { useAppTheme } from '../utils/theme';
 import { AdminStepPreview } from './AdminStepPreview';
 import { CurriculumImportPanel } from './CurriculumImportPanel';
+import {
+  ClassLeaderboardAndDirectory,
+  MemberAvatarCircle,
+} from './ClassLeaderboardAndDirectory';
 import { HostClassControlPanel } from './HostClassControlPanel';
 import { IrodoriHubMenu } from './irodori/IrodoriHubMenu';
 import { ManufactureHubView } from './manufacture/ManufactureHubView';
 import { MenuLockButton } from './MenuLockButton';
+import { MultiTrackAnalyticsPanel } from './MultiTrackAnalyticsPanel';
 import { PracticeHubView } from './PracticeHubView';
+import { ProfileAvatarEditor } from './ProfileAvatarEditor';
 import { RangkumanBunpou } from './RangkumanBunpou';
 import { StudentInsightsPanel } from './StudentInsightsPanel';
 
@@ -220,6 +226,41 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
     manufactureApproved: Boolean(user.manufactureApproved),
     toJunbiApproved: user.toJunbiApproved !== false,
   }));
+
+  const [community, setCommunity] = useState<CommunityOverviewResponse | null>(null);
+  const [communityLoading, setCommunityLoading] = useState(false);
+  const [liveAvatarUrl, setLiveAvatarUrl] = useState<string | undefined>(user.avatarUrl);
+  const [liveBio, setLiveBio] = useState<string | undefined>(user.bio);
+
+  useEffect(() => {
+    setLiveAvatarUrl(user.avatarUrl);
+    setLiveBio(user.bio);
+  }, [user.username, user.avatarUrl, user.bio]);
+
+  const refreshCommunity = () => {
+    setCommunityLoading(true);
+    api
+      .getCommunityOverview()
+      .then((res) => {
+        setCommunity(res);
+        if (res?.currentUserProfile) {
+          setLiveAvatarUrl(res.currentUserProfile.avatarUrl);
+          setLiveBio(res.currentUserProfile.bio);
+        }
+      })
+      .catch(() => {
+        // ignore transient network error
+      })
+      .finally(() => {
+        setCommunityLoading(false);
+      });
+  };
+
+  useEffect(() => {
+    refreshCommunity();
+    const intervalId = window.setInterval(refreshCommunity, 25000);
+    return () => window.clearInterval(intervalId);
+  }, [activeTab]);
 
   useEffect(() => {
     setLiveUserAccess({
@@ -495,15 +536,23 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
         <div className="max-w-4xl mx-auto px-4 sm:px-6 h-[72px] flex items-center justify-between gap-3">
           {/* Left: Avatar + Role-Based Greeting + Subtitle */}
           <div className="flex items-center gap-3 min-w-0">
-            <div className="relative shrink-0">
-              <div className="w-11 h-11 rounded-full bg-[#1E2238] dark:bg-[#6366F1] text-white font-bold text-xs flex items-center justify-center shadow-xs">
-                {getInitials(isHost ? 'Anggi Sensei' : user.fullName)}
-              </div>
-              <span
-                className="absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 rounded-full bg-[#10B981] border-2 border-[#F6F7F9] dark:border-[#0B0D13]"
-                aria-hidden="true"
+            <button
+              type="button"
+              onClick={() => {
+                setActiveTab('profil');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+              title="Lihat / Ubah Profil"
+              className="shrink-0 rounded-full focus:outline-none focus:ring-2 focus:ring-[#6366F1]"
+            >
+              <MemberAvatarCircle
+                avatarUrl={liveAvatarUrl}
+                fullName={isHost ? 'Anggi Sensei' : user.fullName}
+                sizeClass="w-11 h-11"
+                textClass="text-xs"
+                online={true}
               />
-            </div>
+            </button>
             <div className="min-w-0 leading-tight space-y-0.5">
               <div className="flex items-center gap-2 min-w-0">
                 <h1 className="text-sm sm:text-base font-extrabold text-[#1E2238] dark:text-white truncate">
@@ -1949,8 +1998,24 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
                 <HostClassControlPanel
                   overview={hostOverview}
                   loading={hostLoading}
-                  onRefresh={() => onRefreshHostOverview?.()}
+                  onRefresh={() => {
+                    void onRefreshHostOverview?.();
+                    refreshCommunity();
+                  }}
                   onViewAttempt={onViewAttempt}
+                />
+
+                <MultiTrackAnalyticsPanel
+                  community={community}
+                  loading={communityLoading}
+                  onRefresh={refreshCommunity}
+                  isHost={true}
+                  currentUsername={user.username}
+                />
+
+                <ClassLeaderboardAndDirectory
+                  community={community}
+                  currentUsername={user.username}
                 />
 
                 {/* Ringkasan Ketersediaan Materi Irodori (A1 / A2-1 / A2-2) untuk Host */}
@@ -2210,6 +2275,19 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
             {gamification && (
               <StudentInsightsPanel attempts={attempts} gamification={gamification} />
             )}
+
+            <MultiTrackAnalyticsPanel
+              community={community}
+              loading={communityLoading}
+              onRefresh={refreshCommunity}
+              isHost={false}
+              currentUsername={user.username}
+            />
+
+            <ClassLeaderboardAndDirectory
+              community={community}
+              currentUsername={user.username}
+            />
 
             {/* Saved In-Progress & Completed Attempt History */}
             <div className="space-y-4">
@@ -2517,9 +2595,13 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
           <section className="space-y-6 animate-fade-up">
             <div className="bento-card rounded-3xl p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div className="flex items-center gap-4">
-                <div className="w-14 h-14 rounded-full bg-[#1E2238] dark:bg-[#6366F1] text-white font-extrabold text-base flex items-center justify-center shrink-0">
-                  {getInitials(isHost ? 'Anggi Sensei' : user.fullName)}
-                </div>
+                <MemberAvatarCircle
+                  avatarUrl={liveAvatarUrl}
+                  fullName={isHost ? 'Anggi Sensei' : user.fullName}
+                  sizeClass="w-14 h-14"
+                  textClass="text-base"
+                  online={true}
+                />
                 <div className="space-y-0.5">
                   <div className="flex items-center gap-2">
                     <h2 className="text-lg font-extrabold text-[#1E2238] dark:text-white">
@@ -2534,6 +2616,11 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
                   <p className="text-xs text-[#64748B] dark:text-zinc-400 font-mono-tabular">
                     @{user.username} · {isHost ? 'Pengajar & Administrator Kelas' : `Step Terbuka: ${user.unlockedStep}`}
                   </p>
+                  {liveBio && (
+                    <p className="text-xs text-[#334155] dark:text-zinc-300 pt-0.5">
+                      “{liveBio}”
+                    </p>
+                  )}
                   {!isHost && (
                     <div className="inline-flex items-center gap-1.5 pt-1 text-xs font-bold text-[#D97706] dark:text-amber-300 font-mono-tabular">
                       <Flame className="w-3.5 h-3.5 fill-[#F59E0B] text-[#F59E0B]" />
@@ -2562,6 +2649,24 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
                 </button>
               </div>
             </div>
+
+            <ProfileAvatarEditor
+              fullName={user.fullName}
+              username={user.username}
+              isHost={isHost}
+              avatarUrl={liveAvatarUrl}
+              bio={liveBio}
+              onUpdated={(next) => {
+                setLiveAvatarUrl(next.avatarUrl);
+                setLiveBio(next.bio);
+                refreshCommunity();
+              }}
+            />
+
+            <ClassLeaderboardAndDirectory
+              community={community}
+              currentUsername={user.username}
+            />
 
             {isHost ? (
               <div className="bento-card rounded-3xl p-5 sm:p-6 space-y-4">

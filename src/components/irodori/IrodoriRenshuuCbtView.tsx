@@ -24,6 +24,7 @@ import {
 import {
   getRenshuuQuestionsForChapter,
 } from '../../data/irodoriA1RenshuuBank';
+import { api } from '../../lib/api';
 import { IrodoriMiniAudioPlayer } from './IrodoriMiniAudioPlayer';
 
 export const RENSHUU_CBT_SCORES_KEY = 'to_uchiha_irodori_a1_renshuu_scores_v1';
@@ -197,9 +198,24 @@ export const IrodoriRenshuuCbtView: React.FC<IrodoriRenshuuCbtViewProps> = ({
       evaluation.total,
     );
     setScores(updated);
-    if (evaluation.percent >= KKM_PERCENT) {
+    const exactPct =
+      evaluation.total > 0 ? (evaluation.correct / evaluation.total) * 100 : 0;
+    if (exactPct >= KKM_PERCENT) {
       onChapterCompleted?.(activeChapterMeta.chapter);
     }
+    void api
+      .submitIrodoriScore({
+        category: 'renshuu-a1',
+        unitId: `irodori-a1-bab-${activeChapterMeta.chapter}`,
+        title: `いろどり A1 · ${activeChapterMeta.labelJp} (${activeChapterMeta.titleId})`,
+        score: evaluation.correct,
+        maxScore: evaluation.total,
+        durationSeconds: elapsedSeconds,
+        submittedAt: new Date().toISOString(),
+      })
+      .catch(() => {
+        // ignore transient network error
+      });
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 

@@ -1,5 +1,6 @@
 import type {
   AuthUser,
+  CommunityOverviewResponse,
   ExamAttempt,
   ExamStep,
   PendingMemberItem,
@@ -348,6 +349,7 @@ export const api = {
     maxScore: number;
     kkm: number;
     wrongCount: number;
+    durationSeconds?: number;
     submittedAt: string;
   }) =>
     request<{ ok: boolean; synced: boolean; error?: string }>(
@@ -357,6 +359,35 @@ export const api = {
         body: JSON.stringify(payload),
       },
     ),
+
+  submitIrodoriScore: (payload: {
+    category: string;
+    unitId: string;
+    title: string;
+    score: number;
+    maxScore: number;
+    durationSeconds?: number;
+    submittedAt: string;
+  }) =>
+    request<{ ok: boolean; passed: boolean; percentage: number }>(
+      '/api/irodori/submit-score',
+      {
+        method: 'POST',
+        body: JSON.stringify(payload),
+      },
+    ),
+
+  updateProfile: (payload: { avatarUrl?: string | null; bio?: string }) =>
+    request<{ ok: boolean; avatarUrl?: string; bio?: string }>(
+      '/api/profile/update',
+      {
+        method: 'POST',
+        body: JSON.stringify(payload),
+      },
+    ),
+
+  getCommunityOverview: () =>
+    request<CommunityOverviewResponse>('/api/community/overview'),
 
   getMenuLocks: () =>
     request<{

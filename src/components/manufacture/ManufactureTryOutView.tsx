@@ -11,6 +11,7 @@ import {
   Flag,
   Image as ImageIcon,
   LayoutGrid,
+  Lock,
   MessageCircle,
   RotateCcw,
   Wrench,
@@ -29,12 +30,14 @@ import {
   saveTryOutDraft,
   saveTryOutResult,
 } from '../../data/manufacture/tryoutSets';
+import { api } from '../../lib/api';
 import {
   buildManufactureWhatsappUrl,
   nextManufactureWhatsappNo,
   triggerManufactureWhatsappAutoSend,
   type ManufactureWhatsappPayload,
 } from '../../lib/whatsapp';
+import { MenuLockButton } from '../MenuLockButton';
 import type {
   TryOutAttemptResult,
   TryOutDraftState,
@@ -46,6 +49,10 @@ export interface ManufactureTryOutViewProps {
   onBack: () => void;
   studentName?: string;
   studentUsername?: string;
+  isHost?: boolean;
+  menuLocks?: Record<string, boolean>;
+  lockBusyKey?: string | null;
+  onToggleMenuLock?: (key: string) => void;
 }
 
 type StatusFilter = 'all' | 'unattempted' | 'completed';
@@ -55,6 +62,10 @@ export const ManufactureTryOutView: React.FC<ManufactureTryOutViewProps> = ({
   onBack,
   studentName,
   studentUsername,
+  isHost,
+  menuLocks = {},
+  lockBusyKey,
+  onToggleMenuLock,
 }) => {
   const [resultsMap, setResultsMap] = useState<Record<number, TryOutAttemptResult>>(() =>
     loadTryOutResults(),
@@ -66,6 +77,7 @@ export const ManufactureTryOutView: React.FC<ManufactureTryOutViewProps> = ({
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('all');
   const [sectionFocus, setSectionFocus] = useState<SectionFocus>('all');
   const [emptySlotNotice, setEmptySlotNotice] = useState<TryOutSet | null>(null);
+  const [lockedSetNotice, setLockedSetNotice] = useState<string | null>(null);
 
   const [activeSetNumber, setActiveSetNumber] = useState<number | null>(null);
   const [currentIndex, setCurrentIndex] = useState(0);
@@ -181,21 +193,40 @@ export const ManufactureTryOutView: React.FC<ManufactureTryOutViewProps> = ({
     setEvaluationResult(result);
     setWrongOnlyFilter(false);
     const durationSeconds = Math.max(1, Math.round((Date.now() - sessionStartedAt) / 1000));
-    const pct =
+    const exactPct =
       result.totalQuestions > 0
-        ? Math.round((result.totalScore / result.totalQuestions) * 100)
+        ? (result.totalScore / result.totalQuestions) * 100
         : 0;
+    const isPassed = result.totalQuestions > 0 && exactPct >= 80;
+    const submittedAtIso = new Date().toISOString();
     const waPayload: ManufactureWhatsappPayload = {
       no: nextManufactureWhatsappNo(),
       durationSeconds,
       studentName: studentName || studentUsername || 'Peserta',
-      kategoriShiken: activeSet.title,
-      passed: pct >= 80,
+      studentUsername,
+      kategoriShiken: `Manufacture · ${activeSet.title}`,
+      passed: isPassed,
       score: result.totalScore,
       maxScore: result.totalQuestions,
+      submittedAt: submittedAtIso,
     };
     setWhatsappPayload(waPayload);
     triggerManufactureWhatsappAutoSend(waPayload);
+    void api
+      .submitManufactureScore({
+        category: 'tryout',
+        bab: activeSet.id,
+        title: activeSet.title,
+        score: result.totalScore,
+        maxScore: result.totalQuestions,
+        kkm: 80,
+        wrongCount: Math.max(0, result.totalQuestions - result.totalScore),
+        durationSeconds,
+        submittedAt: submittedAtIso,
+      })
+      .catch(() => {
+        // ignore transient network error
+      });
   };
 
   const completedCount = Object.keys(resultsMap).length;
@@ -225,8 +256,18 @@ export const ManufactureTryOutView: React.FC<ManufactureTryOutViewProps> = ({
           </button>
 
           <div className="flex items-center gap-2">
+            {onToggleMenuLock && (
+              <MenuLockButton
+                isHost={isHost}
+                locked={menuLocks['manufacture:tryout'] ?? true}
+                busy={lockBusyKey === 'manufacture:tryout'}
+                onToggle={() => onToggleMenuLock('manufacture:tryout')}
+                lockedLabel="Menu TryOut Terkunci"
+                unlockedLabel="Menu TryOut Terbuka"
+              />
+            )}
             <span className="px-3 py-1.5 rounded-full bg-violet-50 dark:bg-violet-500/15 border border-violet-200 dark:border-violet-400/30 text-violet-700 dark:text-violet-300 text-xs font-extrabold font-mono-tabular">
-              Selesai: {completedCount} / 20 Set
+              Selesai: {completedCount} / 20 Set · KKM 80%
             </span>
           </div>
         </div>
@@ -340,20 +381,36 @@ export const ManufactureTryOutView: React.FC<ManufactureTryOutViewProps> = ({
             const draft = draftsMap[setItem.setNumber];
             const isReady = setItem.questions.length > 0;
             const draftAnsweredCount = draft ? Object.keys(draft.answers).length : 0;
+            const setLockKey = `manufacture:tryout-set:${setItem.setNumber}`;
+            const isSetLocked = Boolean(menuLocks[setLockKey]);
+            const resultPassed =
+              result && result.totalQuestions > 0
+                ? (result.totalScore / result.totalQuestions) * 100 >= 80
+                : false;
+
+            const handleOpenSet = () => {
+              if (!isHost && isSetLocked) {
+                setLockedSetNotice(`${setItem.title} sedang dikunci oleh Admin.`);
+                return;
+              }
+              startSet(setItem);
+            };
 
             return (
               <div
                 key={setItem.id}
                 role="button"
                 tabIndex={0}
-                onClick={() => startSet(setItem)}
+                onClick={handleOpenSet}
                 onKeyDown={(e) => {
                   if (e.key === 'Enter' || e.key === ' ') {
                     e.preventDefault();
-                    startSet(setItem);
+                    handleOpenSet();
                   }
                 }}
-                className="group cursor-pointer bento-card-interactive rounded-3xl p-5 text-left flex flex-col justify-between gap-4"
+                className={`group cursor-pointer bento-card-interactive rounded-3xl p-5 text-left flex flex-col justify-between gap-4 ${
+                  !isHost && isSetLocked ? 'opacity-75' : ''
+                }`}
               >
                 <div className="space-y-3 w-full">
                   <div className="flex items-center justify-between gap-2">
@@ -361,19 +418,40 @@ export const ManufactureTryOutView: React.FC<ManufactureTryOutViewProps> = ({
                       SET {String(setItem.setNumber).padStart(2, '0')}
                     </span>
 
-                    {result ? (
-                      <span className="px-2.5 py-1 rounded-full bg-emerald-50 dark:bg-emerald-500/15 border border-emerald-200 dark:border-emerald-400/30 text-emerald-700 dark:text-emerald-300 text-[11px] font-extrabold font-mono-tabular">
-                        Selesai · {result.totalScore}/{result.totalQuestions}
-                      </span>
-                    ) : draftAnsweredCount > 0 ? (
-                      <span className="px-2.5 py-1 rounded-full bg-sky-50 dark:bg-sky-500/15 border border-sky-200 dark:border-sky-400/30 text-sky-700 dark:text-sky-300 text-[11px] font-bold font-mono-tabular">
-                        Progres {draftAnsweredCount}/{setItem.totalQuestions}
-                      </span>
-                    ) : (
-                      <span className="px-2.5 py-1 rounded-full bg-[#F6F7F9] dark:bg-white/10 border border-[#E5E7EB] dark:border-white/12 text-[#64748B] dark:text-zinc-300 text-[11px] font-bold">
-                        Belum dikerjakan
-                      </span>
-                    )}
+                    <div className="flex items-center gap-1.5">
+                      {onToggleMenuLock && (
+                        <MenuLockButton
+                          isHost={isHost}
+                          locked={isSetLocked}
+                          busy={lockBusyKey === setLockKey}
+                          onToggle={() => onToggleMenuLock(setLockKey)}
+                        />
+                      )}
+                      {!isHost && isSetLocked ? (
+                        <span className="px-2.5 py-1 rounded-full bg-amber-50 dark:bg-amber-500/15 border border-amber-200 text-amber-700 dark:text-amber-300 text-[11px] font-bold inline-flex items-center gap-1">
+                          <Lock className="w-3 h-3" />
+                          <span>Terkunci</span>
+                        </span>
+                      ) : result ? (
+                        <span
+                          className={`px-2.5 py-1 rounded-full border text-[11px] font-extrabold font-mono-tabular ${
+                            resultPassed
+                              ? 'bg-emerald-50 dark:bg-emerald-500/15 border-emerald-200 dark:border-emerald-400/30 text-emerald-700 dark:text-emerald-300'
+                              : 'bg-rose-50 dark:bg-rose-500/15 border-rose-200 dark:border-rose-400/30 text-rose-700 dark:text-rose-300'
+                          }`}
+                        >
+                          {resultPassed ? 'Lulus' : 'Tidak Lulus'} · {result.totalScore}/{result.totalQuestions}
+                        </span>
+                      ) : draftAnsweredCount > 0 ? (
+                        <span className="px-2.5 py-1 rounded-full bg-sky-50 dark:bg-sky-500/15 border border-sky-200 dark:border-sky-400/30 text-sky-700 dark:text-sky-300 text-[11px] font-bold font-mono-tabular">
+                          Progres {draftAnsweredCount}/{setItem.totalQuestions}
+                        </span>
+                      ) : (
+                        <span className="px-2.5 py-1 rounded-full bg-[#F6F7F9] dark:bg-white/10 border border-[#E5E7EB] dark:border-white/12 text-[#64748B] dark:text-zinc-300 text-[11px] font-bold">
+                          Belum dikerjakan
+                        </span>
+                      )}
+                    </div>
                   </div>
 
                   <div>
@@ -412,6 +490,30 @@ export const ManufactureTryOutView: React.FC<ManufactureTryOutViewProps> = ({
             );
           })}
         </div>
+
+        {lockedSetNotice && (
+          <div className="fixed inset-0 z-50 bg-black/55 backdrop-blur-sm p-4 flex items-center justify-center">
+            <div className="w-full max-w-sm bento-card rounded-3xl p-5 space-y-4">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-2xl bg-amber-50 dark:bg-amber-500/20 text-amber-600 dark:text-amber-300 flex items-center justify-center shrink-0">
+                  <Lock className="w-5 h-5" />
+                </div>
+                <p className="text-sm font-semibold text-[#1E2238] dark:text-white">
+                  {lockedSetNotice}
+                </p>
+              </div>
+              <div className="flex justify-end">
+                <button
+                  type="button"
+                  onClick={() => setLockedSetNotice(null)}
+                  className="px-4 py-2 rounded-xl bg-[#1E2238] dark:bg-white text-white dark:text-[#1E2238] text-xs font-extrabold"
+                >
+                  Mengerti
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
       </section>
     );
   }
@@ -456,10 +558,37 @@ export const ManufactureTryOutView: React.FC<ManufactureTryOutViewProps> = ({
         <div className="bento-card rounded-3xl p-6 sm:p-8 space-y-5">
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div className="space-y-1">
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-violet-50 dark:bg-violet-500/15 border border-violet-200 dark:border-violet-400/30 text-violet-700 dark:text-violet-300 text-xs font-extrabold">
-                <Award className="w-3.5 h-3.5" />
-                <span>HASIL EVALUASI · {activeSet.title.toUpperCase()}</span>
-              </span>
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-violet-50 dark:bg-violet-500/15 border border-violet-200 dark:border-violet-400/30 text-violet-700 dark:text-violet-300 text-xs font-extrabold">
+                  <Award className="w-3.5 h-3.5" />
+                  <span>HASIL EVALUASI · {activeSet.title.toUpperCase()}</span>
+                </span>
+                {(() => {
+                  const exactPct =
+                    evaluationResult.totalQuestions > 0
+                      ? (evaluationResult.totalScore / evaluationResult.totalQuestions) * 100
+                      : 0;
+                  const passedKkm = evaluationResult.totalQuestions > 0 && exactPct >= 80;
+                  return (
+                    <span
+                      className={`inline-flex items-center gap-1 px-3 py-1 rounded-full border text-xs font-extrabold font-mono-tabular ${
+                        passedKkm
+                          ? 'bg-emerald-50 dark:bg-emerald-500/15 border-emerald-200 dark:border-emerald-400/30 text-emerald-700 dark:text-emerald-300'
+                          : 'bg-rose-50 dark:bg-rose-500/15 border-rose-200 dark:border-rose-400/30 text-rose-700 dark:text-rose-300'
+                      }`}
+                    >
+                      {passedKkm ? (
+                        <CheckCircle2 className="w-3.5 h-3.5" />
+                      ) : (
+                        <XCircle className="w-3.5 h-3.5" />
+                      )}
+                      <span>
+                        {passedKkm ? 'LULUS' : 'TIDAK LULUS'} ({Math.round(exactPct)}% · KKM 80%)
+                      </span>
+                    </span>
+                  );
+                })()}
+              </div>
               <h1 className="text-2xl sm:text-3xl font-extrabold text-[#1E2238] dark:text-white">
                 Skor Total: <span className="font-mono-tabular text-[#FF4F38]">{evaluationResult.totalScore} / {evaluationResult.totalQuestions}</span>
               </h1>

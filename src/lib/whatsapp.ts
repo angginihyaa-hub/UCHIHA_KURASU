@@ -74,10 +74,12 @@ export interface ManufactureWhatsappPayload {
   no?: number | string;
   durationSeconds: number;
   studentName: string;
+  studentUsername?: string;
   kategoriShiken: string;
   passed: boolean;
   score: number;
   maxScore: number;
+  submittedAt?: string;
 }
 
 const MANUFACTURE_WA_SEQ_KEY = 'uchiha_manufacture_wa_seq_v1';
@@ -96,18 +98,27 @@ export function nextManufactureWhatsappNo(): number {
 export function buildManufactureWhatsappText(
   payload: ManufactureWhatsappPayload,
 ): string {
-  const no = payload.no ?? 1;
-  const time = formatDurationIndo(Math.max(0, Math.round(payload.durationSeconds)));
-  const nama = payload.studentName.trim() || 'Peserta';
-  const kategori = payload.kategoriShiken;
-  const keterangan = payload.passed ? 'LULUS' : 'TIDAK LULUS';
-  const nilai = `${payload.score}/${payload.maxScore}`;
+  const timestampStr = formatDateTimeIndo(payload.submittedAt || new Date().toISOString());
+  const durationStr = formatDurationIndo(Math.max(0, Math.round(payload.durationSeconds)));
+  const cleanName = payload.studentName.trim();
+  const cleanUser = (payload.studentUsername || '').trim();
+  const namaDisplay =
+    cleanName && cleanUser && cleanName.toLowerCase() !== cleanUser.toLowerCase()
+      ? `${cleanName} (@${cleanUser})`
+      : cleanName || (cleanUser ? `@${cleanUser}` : 'Peserta');
+
+  const exactPct = payload.maxScore > 0 ? (payload.score / payload.maxScore) * 100 : 0;
+  const pctDisplay = Math.round(exactPct);
+  // Strict KKM 80%: di bawah 80% dinyatakan Tidak Lulus
+  const isPassed = payload.maxScore > 0 && exactPct >= 80;
+  const keterangan = isPassed ? 'Lulus' : 'Tidak Lulus';
 
   return [
-    '*LAPORAN HASIL MANUFACTURE — UCHIHA KURASU*',
-    '',
-    'NO\tTIME\tNAMA\tKATEGORI SHIKEN\tKETERANGAN\tNilai',
-    `${no}\t${time}\t${nama}\t${kategori}\t${keterangan}\t${nilai}`,
+    `Time: ${timestampStr} (Durasi: ${durationStr})`,
+    `Nama: ${namaDisplay}`,
+    `Kategori: ${payload.kategoriShiken}`,
+    `Nilai: ${payload.score}/${payload.maxScore} (${pctDisplay}%)`,
+    `Keterangan: ${keterangan}`,
   ].join('\n');
 }
 

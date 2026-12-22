@@ -160,6 +160,8 @@ export interface StudentSummary {
   irodoriApproved?: boolean;
   manufactureApproved?: boolean;
   toJunbiApproved?: boolean;
+  avatarUrl?: string;
+  bio?: string;
   status: StudentPresenceStatus;
   activeStep: number | null;
   activeAnsweredCount: number;
@@ -183,6 +185,8 @@ export interface AuthUser {
   irodoriApproved?: boolean;
   manufactureApproved?: boolean;
   toJunbiApproved?: boolean;
+  avatarUrl?: string;
+  bio?: string;
   firebaseUid?: string;
   cloudEmail?: string;
 }
@@ -261,4 +265,91 @@ export interface PracticeQuestionItem {
   audioUrl?: string;
   audioScriptJp?: string;
   lastSelectedIndex?: number | null;
+}
+
+export type LearningTrackId = 'irodori' | 'to-junbi' | 'manufacture';
+
+export interface TrackAttemptRecord {
+  id: string;
+  username: string;
+  fullName: string;
+  track: LearningTrackId;
+  category: string;
+  unitId: string;
+  title: string;
+  score: number;
+  maxScore: number;
+  percentage: number;
+  kkm: number;
+  passed: boolean;
+  durationSeconds: number;
+  submittedAt: string;
+}
+
+export interface TrackStatsSummary {
+  track: LearningTrackId;
+  totalAttempts: number;
+  passedCount: number;
+  uniqueUnitsPassed: number;
+  avgPercentage: number;
+  bestPercentage: number;
+  worstPercentage: number;
+  latestPercentage: number | null;
+  prevPercentage: number | null;
+  trendDelta: number;
+  totalScorePoints: number;
+  history: TrackAttemptRecord[];
+}
+
+export interface MemberCommunityProfile {
+  username: string;
+  fullName: string;
+  role: 'student' | 'admin';
+  avatarUrl?: string;
+  bio?: string;
+  unlockedStep: number;
+  online: boolean;
+  joinedAt: string;
+  lastActiveAt: string | null;
+  tracks: {
+    irodori: TrackStatsSummary;
+    toJunbi: TrackStatsSummary;
+    manufacture: TrackStatsSummary;
+  };
+}
+
+export interface TrackLeaderboardItem {
+  rank: number;
+  username: string;
+  fullName: string;
+  avatarUrl?: string;
+  bio?: string;
+  track: LearningTrackId;
+  uniqueUnitsPassed: number;
+  passedCount: number;
+  totalAttempts: number;
+  avgPercentage: number;
+  bestPercentage: number;
+  latestPercentage: number | null;
+  trendDelta: number;
+  totalScorePoints: number;
+  lastActiveAt: string | null;
+  isCurrentUser?: boolean;
+}
+
+export interface CommunityOverviewResponse {
+  currentUserProfile: {
+    username: string;
+    fullName: string;
+    role: 'student' | 'admin';
+    avatarUrl?: string;
+    bio?: string;
+  };
+  members: MemberCommunityProfile[];
+  leaderboards: {
+    irodori: TrackLeaderboardItem[];
+    toJunbi: TrackLeaderboardItem[];
+    manufacture: TrackLeaderboardItem[];
+  };
+  recentTrackFeed: TrackAttemptRecord[];
 }

@@ -10,6 +10,7 @@ import type {
   SectionScoreBreakdown,
   StudentActivityEvent,
   StudentActivityType,
+  TrackAttemptRecord,
 } from '../src/types/jft';
 
 export interface WorkerBindings {
@@ -44,6 +45,41 @@ export interface DbStudentRow {
 export const IRODORI_APPROVAL_DRAFT_KEY = '__irodori_approved';
 export const MANUFACTURE_APPROVAL_DRAFT_KEY = '__manufacture_approved';
 export const TO_JUNBI_LOCKED_DRAFT_KEY = '__to_junbi_locked';
+export const AVATAR_DRAFT_KEY = '__avatar_url';
+export const BIO_DRAFT_KEY = '__profile_bio';
+export const TRACK_ATTEMPTS_DRAFT_KEY = '__track_attempts';
+
+export function extractAvatarUrl(
+  savedDrafts: Record<string, unknown> | null | undefined,
+): string | undefined {
+  if (!savedDrafts || typeof savedDrafts !== 'object') return undefined;
+  const val = savedDrafts[AVATAR_DRAFT_KEY];
+  return typeof val === 'string' && val.startsWith('data:image/') ? val : undefined;
+}
+
+export function extractProfileBio(
+  savedDrafts: Record<string, unknown> | null | undefined,
+): string | undefined {
+  if (!savedDrafts || typeof savedDrafts !== 'object') return undefined;
+  const val = savedDrafts[BIO_DRAFT_KEY];
+  return typeof val === 'string' && val.trim().length > 0 ? val.trim() : undefined;
+}
+
+export function extractTrackAttempts(
+  savedDrafts: Record<string, unknown> | null | undefined,
+): TrackAttemptRecord[] {
+  if (!savedDrafts || typeof savedDrafts !== 'object') return [];
+  const raw = savedDrafts[TRACK_ATTEMPTS_DRAFT_KEY];
+  if (!Array.isArray(raw)) return [];
+  return raw.filter(
+    (item): item is TrackAttemptRecord =>
+      Boolean(item) &&
+      typeof item === 'object' &&
+      typeof (item as TrackAttemptRecord).track === 'string' &&
+      typeof (item as TrackAttemptRecord).score === 'number' &&
+      typeof (item as TrackAttemptRecord).maxScore === 'number',
+  );
+}
 
 export function extractIrodoriApproved(
   savedDrafts: Record<string, unknown> | null | undefined,
