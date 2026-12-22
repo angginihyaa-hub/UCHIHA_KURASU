@@ -17,6 +17,7 @@
       "section": "teori",
       "chapterRef": 6,
       "questionJp": "ハイトゲージは、定盤（じょうばん）を使わずに手で持って測定（そくてい）する。",
+      "furigana": "ハイトゲージは、じょうばんを つかわずに てで もって そくていする。",
       "options": [
         { "key": "A", "text": "A. 正しい（ただしい）" },
         { "key": "B", "text": "B. 間違っている（まちがっている）" }
@@ -31,6 +32,7 @@
       "section": "teori",
       "chapterRef": 9,
       "questionJp": "同じ体積（たいせき）であれば、鉄（てつ）のほうがアルミニウムより重い。",
+      "furigana": "おなじ たいせきであれば、てつのほうが アルミニウムより おもい。",
       "options": [
         { "key": "A", "text": "A. 正しい（ただしい）" },
         { "key": "B", "text": "B. 間違っている（まちがっている）" }
@@ -45,6 +47,7 @@
       "section": "teori",
       "chapterRef": 9,
       "questionJp": "金属の光沢（こうたく）は、さびができると失われる。",
+      "furigana": "きんぞくの こうたくは、さびが できると うしなわれる。",
       "options": [
         { "key": "A", "text": "A. 正しい（ただしい）" },
         { "key": "B", "text": "B. 間違っている（まちがっている）" }
@@ -59,6 +62,7 @@
       "section": "teori",
       "chapterRef": 8,
       "questionJp": "会社のルールは、過去の事故から得られた教訓（きょうくん）に基づいて作られている。",
+      "furigana": "かいしゃの ルールは、かこの じこから えられた きょうくんに もとづいて つくられている。",
       "options": [
         { "key": "A", "text": "A. 正しい（ただしい）" },
         { "key": "B", "text": "B. 間違っている（まちがっている）" }
@@ -73,6 +77,7 @@
       "section": "teori",
       "chapterRef": 4,
       "questionJp": "同じ体積なら、銅（どう）は金（きん）より重い。",
+      "furigana": "おなじ たいせきなら、どうは きんより おもい。",
       "options": [
         { "key": "A", "text": "A. 正しい（ただしい）" },
         { "key": "B", "text": "B. 間違っている（まちがっている）" }
@@ -87,6 +92,7 @@
       "section": "teori",
       "chapterRef": 4,
       "questionJp": "pH12の水溶液（すいようえき）は、pH9の水溶液よりアルカリ性が強い。",
+      "furigana": "pH12の すいようえきは、pH9の すいようえきより アルカリせいが つよい。",
       "options": [
         { "key": "A", "text": "A. 正しい（ただしい）" },
         { "key": "B", "text": "B. 間違っている（まちがっている）" }
@@ -101,6 +107,7 @@
       "section": "teori",
       "chapterRef": 5,
       "questionJp": "1,000個生産して不適合品が5個のとき、不適合品率は0.5%である。",
+      "furigana": "1,000こ せいさんして ふてきごうひんが 5このとき、ふてきごうひんりつは 0.5%である。",
       "options": [
         { "key": "A", "text": "A. 正しい（ただしい）" },
         { "key": "B", "text": "B. 間違っている（まちがっている）" }
@@ -115,6 +122,7 @@
       "section": "teori",
       "chapterRef": 3,
       "questionJp": "パレート図（パレートず）を見ると、どの不良が最も多いかが分かる。",
+      "furigana": "パレートずを みると、どの ふりょうが もっとも おおいかに わかる。",
       "options": [
         { "key": "A", "text": "A. 正しい（ただしい）" },
         { "key": "B", "text": "B. 間違っている（まちがっている）" }
@@ -129,6 +137,7 @@
       "section": "teori",
       "chapterRef": 2,
       "questionJp": "上司に報告（ほうこく）するときは、結論（けつろん）を最後に言うようにする。",
+      "furigana": "じょうしに ほうこくするときは、けつろんを さいごに いうように する。",
       "options": [
         { "key": "A", "text": "A. 正しい（ただしい）" },
         { "key": "B", "text": "B. 間違っている（まちがっている）" }
@@ -143,6 +152,7 @@
       "section": "teori",
       "chapterRef": 2,
       "questionJp": "広域避難場所（こういきひなんばしょ）は、地震に伴う大規模な火災から身を守るための大きなオープンスペースである。",
+      "furigana": "こういきひなんばしょは、じしんに ともなう だいきぼな かさいから みを まもるための おおきな オープンスペースである。",
       "options": [
         { "key": "A", "text": "A. 正しい（ただしい）" },
         { "key": "B", "text": "B. 間違っている（まちがっている）" }
@@ -157,6 +167,7 @@
       "section": "teori",
       "chapterRef": 3,
       "questionJp": "管理項目（かんりこうもく）が基準から外れたときは、ラインを停止したり上司に報告したりする。",
+      "furigana": "かんりこうもくが きじゅんから はずれたときは、ラインを ていししたり じょうしに ほうこくしたりする。",
       "options": [
         { "key": "A", "text": "A. 正しい（ただしい）" },
         { "key": "B", "text": "B. 間違っている（まちがっている）" }
@@ -171,6 +182,7 @@
       "section": "teori",
       "chapterRef": 6,
       "questionJp": "デプスゲージは、深さを測定する測定器である。",
+      "furigana": "デプスゲージは、ふかさを そくていする そくていきである。",
       "options": [
         { "key": "A", "text": "A. 正しい（ただしい）" },
         { "key": "B", "text": "B. 間違っている（まちがっている）" }
@@ -185,6 +197,7 @@
       "section": "teori",
       "chapterRef": 5,
       "questionJp": "全数検査（ぜんすうけんさ）で破壊検査（はかいけんさ）を行うことはない。",
+      "furigana": "ぜんすうけんさで はかいけんさを おこなうことは ない。",
       "options": [
         { "key": "A", "text": "A. 正しい（ただしい）" },
         { "key": "B", "text": "B. 間違っている（まちがっている）" }
@@ -199,6 +212,7 @@
       "section": "teori",
       "chapterRef": 4,
       "questionJp": "燃焼（ねんしょう）は、物質が酸素を失って熱を出す反応である。",
+      "furigana": "ねんしょうは、ぶっしつが さんそを うしなって ねつを だす はんのうである。",
       "options": [
         { "key": "A", "text": "A. 正しい（ただしい）" },
         { "key": "B", "text": "B. 間違っている（まちがっている）" }
@@ -213,6 +227,7 @@
       "section": "teori",
       "chapterRef": 2,
       "questionJp": "トラブルが発生したときや分からないことがあるときは、「相談（そうだん）」をする。",
+      "furigana": "トラブルが はっせいしたときや わからないことが あるときは、「そうだん」を する。",
       "options": [
         { "key": "A", "text": "A. 正しい（ただしい）" },
         { "key": "B", "text": "B. 間違っている（まちがっている）" }
@@ -227,6 +242,7 @@
       "section": "teori",
       "chapterRef": 8,
       "questionJp": "フォークリフトは、運転の仕方を見て覚えれば、資格がなくても運転してよい。",
+      "furigana": "フォークリフトは、うんてんの しかたを みて おぼえれば、しかくが なくても うんてんしてよい。",
       "options": [
         { "key": "A", "text": "A. 正しい（ただしい）" },
         { "key": "B", "text": "B. 間違っている（まちがっている）" }
@@ -241,6 +257,7 @@
       "section": "teori",
       "chapterRef": 3,
       "questionJp": "「作業時間」と「不良品数」に相関関係（そうかんかんけい）があるかを調べるには、パレート図を使う。",
+      "furigana": "「さぎょうじかん」と「ふりょうひんすう」に そうかんかんけいが あるかを しらべるには、パレートずを つかう。",
       "options": [
         { "key": "A", "text": "A. 正しい（ただしい）" },
         { "key": "B", "text": "B. 間違っている（まちがっている）" }
@@ -255,6 +272,7 @@
       "section": "teori",
       "chapterRef": 2,
       "questionJp": "広域避難場所は、地震のときに建物の中で避難する場所である。",
+      "furigana": "こういきひなんばしょは、じしんのときに たてものの なかで ひなんする ばしょである。",
       "options": [
         { "key": "A", "text": "A. 正しい（ただしい）" },
         { "key": "B", "text": "B. 間違っている（まちがっている）" }
@@ -269,6 +287,7 @@
       "section": "teori",
       "chapterRef": 8,
       "questionJp": "清掃を省いた「整理」「整頓」「清潔」「躾（しつけ）」は、4Sといわれる。",
+      "furigana": "せいそうを はぶいた「せいり」「せいとん」「せいけつ」「しつけ」は、4Sと いわれる。",
       "options": [
         { "key": "A", "text": "A. 正しい（ただしい）" },
         { "key": "B", "text": "B. 間違っている（まちがっている）" }
@@ -283,6 +302,7 @@
       "section": "teori",
       "chapterRef": 3,
       "questionJp": "熱力学温度のSI単位は、ケルビン（K）である。",
+      "furigana": "ねつりきがくおんどの SIたんいは、ケルビン（K）である。",
       "options": [
         { "key": "A", "text": "A. 正しい（ただしい）" },
         { "key": "B", "text": "B. 間違っている（まちがっている）" }
@@ -297,6 +317,7 @@
       "section": "teori",
       "chapterRef": 5,
       "questionJp": "抜取検査（ぬきとりけんさ）は、少しの不適合品が混じる可能性が許容できる場合に行う。",
+      "furigana": "ぬきとりけんさは、すこしの ふてきごうひんが まじる かのうせいが きょようできる ばあいに おこなう。",
       "options": [
         { "key": "A", "text": "A. 正しい（ただしい）" },
         { "key": "B", "text": "B. 間違っている（まちがっている）" }
@@ -311,6 +332,7 @@
       "section": "teori",
       "chapterRef": 3,
       "questionJp": "標準化（ひょうじゅんか）をすると、作業の無駄が増える。",
+      "furigana": "ひょうじゅんかを すると、さぎょうの むだが ふえる。",
       "options": [
         { "key": "A", "text": "A. 正しい（ただしい）" },
         { "key": "B", "text": "B. 間違っている（まちがっている）" }
@@ -325,6 +347,7 @@
       "section": "teori",
       "chapterRef": 5,
       "questionJp": "ロックウェル硬さは、どの材料でも同じスケールを使う。",
+      "furigana": "ロックウェルかたさは、どの ざいりょうでも おなじ スケールを つかう。",
       "options": [
         { "key": "A", "text": "A. 正しい（ただしい）" },
         { "key": "B", "text": "B. 間違っている（まちがっている）" }
@@ -339,6 +362,7 @@
       "section": "teori",
       "chapterRef": 7,
       "questionJp": "寸法は、なるべく正面図に集中して指示する。",
+      "furigana": "すんぽうは、なるべく しょうめんずに しゅうちゅうして しじする。",
       "options": [
         { "key": "A", "text": "A. 正しい（ただしい）" },
         { "key": "B", "text": "B. 間違っている（まちがっている）" }
@@ -353,6 +377,7 @@
       "section": "teori",
       "chapterRef": 7,
       "questionJp": "倍尺（ばいしゃく）は、1:xのように表す。",
+      "furigana": "ばいしゃくは、1:xの ように あらわす。",
       "options": [
         { "key": "A", "text": "A. 正しい（ただしい）" },
         { "key": "B", "text": "B. 間違っている（まちがっている）" }
@@ -367,6 +392,7 @@
       "section": "teori",
       "chapterRef": 10,
       "questionJp": "抵抗（ていこう）は、電気の流れを妨げる部品である。",
+      "furigana": "ていこうは、でんきの ながれを さまたげる ぶひんである。",
       "options": [
         { "key": "A", "text": "A. 正しい（ただしい）" },
         { "key": "B", "text": "B. 間違っている（まちがっている）" }
@@ -381,6 +407,7 @@
       "section": "teori",
       "chapterRef": 2,
       "questionJp": "知らない機械でも、使い方が分かりそうなら、自分で動かしてみてよい。",
+      "furigana": "しらない きかいでも、つかいかたが わかりそうなら、じぶんで うごかしてみてよい。",
       "options": [
         { "key": "A", "text": "A. 正しい（ただしい）" },
         { "key": "B", "text": "B. 間違っている（まちがっている）" }
@@ -395,6 +422,7 @@
       "section": "teori",
       "chapterRef": 10,
       "questionJp": "感電している人を引き離すときは、金属の棒を使う。",
+      "furigana": "かんでんしている ひとを ひきはなすときは、きんぞくの ぼうを つかう。",
       "options": [
         { "key": "A", "text": "A. 正しい（ただしい）" },
         { "key": "B", "text": "B. 間違っている（まちがっている）" }
@@ -409,6 +437,7 @@
       "section": "teori",
       "chapterRef": 4,
       "questionJp": "交流（こうりゅう）は、周期的に流れる向きを変える。",
+      "furigana": "こうりゅうは、しゅうきてきに ながれる むきを かえる。",
       "options": [
         { "key": "A", "text": "A. 正しい（ただしい）" },
         { "key": "B", "text": "B. 間違っている（まちがっている）" }
@@ -423,6 +452,7 @@
       "section": "teori",
       "chapterRef": 10,
       "questionJp": "熱間圧延（ねっかんあつえん）は、冷めるときに縮まないので、正確な大きさにしやすい。",
+      "furigana": "ねっかんあつえんは、さめるときに ちぢまないので、せいかくな おおきさに しやすい。",
       "options": [
         { "key": "A", "text": "A. 正しい（ただしい）" },
         { "key": "B", "text": "B. 間違っている（まちがっている）" }
@@ -437,6 +467,7 @@
       "section": "teori",
       "chapterRef": 9,
       "questionJp": "焼入れ（やきいれ）では、加熱した金属を空気中でゆっくり冷やす。",
+      "furigana": "やきいれでは、かねつした きんぞくを くうきちゅうで ゆっくり ひやす。",
       "options": [
         { "key": "A", "text": "A. 正しい（ただしい）" },
         { "key": "B", "text": "B. 間違っている（まちがっている）" }
@@ -451,6 +482,7 @@
       "section": "teori",
       "chapterRef": 6,
       "questionJp": "ノギスは、外側の寸法だけを測る測定器である。",
+      "furigana": "ノギスは、そとがわの すんぽうだけを はかる そくていきである。",
       "options": [
         { "key": "A", "text": "A. 正しい（ただしい）" },
         { "key": "B", "text": "B. 間違っている（まちがっている）" }
@@ -465,6 +497,7 @@
       "section": "teori",
       "chapterRef": 6,
       "questionJp": "検査を楽にする、計測器やサンプルを固定する道具を、補助具や治具（じぐ）という。",
+      "furigana": "けんさを らくにする、けいそくきや サンプルを こていする どうぐを、ほじょぐや じぐと いう。",
       "options": [
         { "key": "A", "text": "A. 正しい（ただしい）" },
         { "key": "B", "text": "B. 間違っている（まちがっている）" }
@@ -479,6 +512,7 @@
       "section": "teori",
       "chapterRef": 8,
       "questionJp": "玉掛け（たまかけ）とは、高い場所で命綱をつけて作業することである。",
+      "furigana": "たまかけとは、たかい ばしょで いのちづなを つけて さぎょうすることである。",
       "options": [
         { "key": "A", "text": "A. 正しい（ただしい）" },
         { "key": "B", "text": "B. 間違っている（まちがっている）" }
@@ -493,6 +527,7 @@
       "section": "teori",
       "chapterRef": 5,
       "questionJp": "不適合品のかず数が不合格判定数以上でも、そのロットは合格になる。",
+      "furigana": "ふてきごうひんの かずが ふごうかくはんていすう いじょうでも、その ロットは ごうかくになる。",
       "options": [
         { "key": "A", "text": "A. 正しい（ただしい）" },
         { "key": "B", "text": "B. 間違っている（まちがっている）" }
@@ -507,6 +542,7 @@
       "section": "teori",
       "chapterRef": 7,
       "questionJp": "部材の端をいろいろな形に仕上げた、溶接のための形状を開先（かいさき）という。",
+      "furigana": "ぶざいの はしを いろいろな かたちに しあげた、ようせつの ための けいじょうを かいさきと いう。",
       "options": [
         { "key": "A", "text": "A. 正しい（ただしい）" },
         { "key": "B", "text": "B. 間違っている（まちがっている）" }
@@ -521,6 +557,7 @@
       "section": "teori",
       "chapterRef": 9,
       "questionJp": "鍛造（たんぞう）は、溶かした金属を砂の型に流し込む加工である。",
+      "furigana": "たんぞうは、とかした きんぞくを すなの かたに ながしこむ かこうである。",
       "options": [
         { "key": "A", "text": "A. 正しい（ただしい）" },
         { "key": "B", "text": "B. 間違っている（まちがっている）" }
@@ -535,6 +572,7 @@
       "section": "teori",
       "chapterRef": 10,
       "questionJp": "漏電（ろうでん）が起きたときに、漏れた電気を地面に逃がすため、アース（接地・せっち）を行う。",
+      "furigana": "ろうでんが おきたときに、もれた でんきを じめんに にがすため、アース（せっち）を おこなう。",
       "options": [
         { "key": "A", "text": "A. 正しい（ただしい）" },
         { "key": "B", "text": "B. 間違っている（まちがっている）" }
@@ -549,6 +587,7 @@
       "section": "teori",
       "chapterRef": 7,
       "questionJp": "溶接記号（ようせつきごう）は、データムと公差値からなる。",
+      "furigana": "ようせつきごうは、データムと こうさちから なる。",
       "options": [
         { "key": "A", "text": "A. 正しい（ただしい）" },
         { "key": "B", "text": "B. 間違っている（まちがっている）" }
@@ -563,6 +602,7 @@
       "section": "teori",
       "chapterRef": 8,
       "questionJp": "設計から出荷まで、すべての工程で全員が同じやり方で作業すると、品質は安定する。",
+      "furigana": "せっけいから しゅっかまで、すべての こうていで ぜんいんが おなじ やりかたで さぎょうすると、ひんしつは あんていする。",
       "options": [
         { "key": "A", "text": "A. 正しい（ただしい）" },
         { "key": "B", "text": "B. 間違っている（まちがっている）" }
@@ -577,12 +617,13 @@
       "section": "praktik",
       "chapterRef": 3,
       "questionJp": "図の管理図で、異常と判断されるのは何番目のデータか。正しいものを選びなさい。",
+      "furigana": "ずの かんりずで、いじょうと はんだんされるのは なんばんめの データか。ただしいものを えらびなさい。",
       "imagePath": "/images/manufacture-to/set-02/q41.png",
       "options": [
-        { "key": "A", "text": "A. 8番目" },
-        { "key": "B", "text": "B. 6番目" },
-        { "key": "C", "text": "C. 2番目" },
-        { "key": "D", "text": "D. 7番目" }
+        { "key": "A", "text": "A. 8番目", "furigana": "8ばんめ" },
+        { "key": "B", "text": "B. 6番目", "furigana": "6ばんめ" },
+        { "key": "C", "text": "C. 2番目", "furigana": "2ばんめ" },
+        { "key": "D", "text": "D. 7番目", "furigana": "7ばんめ" }
       ],
       "answer": "D",
       "translationId": "Pada control chart, data ke berapa yang dinilai abnormal?",
@@ -594,12 +635,13 @@
       "section": "praktik",
       "chapterRef": 3,
       "questionJp": "図の棒グラフの不良の合計件数として正しいものを選びなさい。",
+      "furigana": "ずの ぼうグラフの ふりょうの ごうけいけんすうとして ただしいものを えらびなさい。",
       "imagePath": "/images/manufacture-to/set-02/q42.png",
       "options": [
-        { "key": "A", "text": "A. 128件" },
-        { "key": "B", "text": "B. 47件" },
-        { "key": "C", "text": "C. 115件" },
-        { "key": "D", "text": "D. 138件" }
+        { "key": "A", "text": "A. 128件", "furigana": "128けん" },
+        { "key": "B", "text": "B. 47件", "furigana": "47けん" },
+        { "key": "C", "text": "C. 115件", "furigana": "115けん" },
+        { "key": "D", "text": "D. 138件", "furigana": "138けん" }
       ],
       "answer": "A",
       "translationId": "Berapa total jumlah cacat pada grafik batang?",
@@ -611,6 +653,7 @@
       "section": "praktik",
       "chapterRef": 5,
       "questionJp": "2,500個のロットから125個のサンプルを抜き取って検査したところ、不適合品が3個見つかった。推定される不適合品率として正しいものを選びなさい。",
+      "furigana": "2,500この ロットから 125この サンプルを ぬきとって けんさしたところ、ふてきごうひんが 3こ みつかった。すいていされる ふてきごうひんりつとして ただしいものを えらびなさい。",
       "options": [
         { "key": "A", "text": "A. 0.24%" },
         { "key": "B", "text": "B. 0.12%" },
@@ -627,11 +670,12 @@
       "section": "praktik",
       "chapterRef": 5,
       "questionJp": "抜取検査の結果が表のようになった。このロットの判定として正しいものを選びなさい。（サンプル数32、合格判定数3、不合格判定数4、見つかった不適合品3）",
+      "furigana": "ぬきとりけんさの けっかが ひょうのようになった。この ロットの はんていとして ただしいものを えらびなさい。（サンプルすう 32、ごうかくはんていすう 3、ふごうかくはんていすう 4、みつかった ふてきごうひん 3）",
       "options": [
-        { "key": "A", "text": "A. 合格" },
-        { "key": "B", "text": "B. 不合格" },
-        { "key": "C", "text": "C. もう一度同じサンプルを検査する" },
-        { "key": "D", "text": "D. 作業者が自分で判断する" }
+        { "key": "A", "text": "A. 合格", "furigana": "ごうかく" },
+        { "key": "B", "text": "B. 不合格", "furigana": "ふごうかく" },
+        { "key": "C", "text": "C. もう一度同じサンプルを検査する", "furigana": "もういちど おなじ サンプルを けんさする" },
+        { "key": "D", "text": "D. 作業者が自分で判断する", "furigana": "さぎょうしゃが じぶんで はんだんする" }
       ],
       "answer": "A",
       "translationId": "Hasil inspeksi sampling seperti tabel. Bagaimana keputusan lot ini?",
@@ -643,6 +687,7 @@
       "section": "praktik",
       "chapterRef": 6,
       "questionJp": "図のマイクロメータから読み取れる測定値として正しいものを選びなさい。",
+      "furigana": "ずの マイクロメータから よみとれる そくていちとして ただしいものを えらびなさい。",
       "imagePath": "/images/manufacture-to/set-02/q45.png",
       "options": [
         { "key": "A", "text": "A. 9.43mm" },
@@ -660,6 +705,7 @@
       "section": "praktik",
       "chapterRef": 6,
       "questionJp": "図のノギスの目盛りから読み取れる測定値として正しいものを選びなさい。（最小読取値0.05mm）",
+      "furigana": "ずの ノギスの めもりから よみとれる そくていちとして ただしいものを えらびなさい。（さいしょうよみとりち 0.05mm）",
       "imagePath": "/images/manufacture-to/set-02/q46.png",
       "options": [
         { "key": "A", "text": "A. 38.95mm" },
@@ -677,6 +723,7 @@
       "section": "praktik",
       "chapterRef": 6,
       "questionJp": "50mmのブロックゲージでダイヤルゲージのゼロ点を合わせた（①）。測定物に入れ替えると②のようになった。測定物の寸法として正しいものを選びなさい。",
+      "furigana": "50mmの ブロックゲージで ダイヤルゲージの ゼロてんを あわせた（①）。そくていぶつに いれかえると ②のようになった。そくていぶつの すんぽうとして ただしいものを えらびなさい。",
       "imagePath": "/images/manufacture-to/set-02/q47.png",
       "options": [
         { "key": "A", "text": "A. 51.70mm" },
@@ -694,6 +741,7 @@
       "section": "praktik",
       "chapterRef": 7,
       "questionJp": "図面の「?」の部分の実物の長さとして正しいものを選びなさい。（尺度 1：2）",
+      "furigana": "ずめんの「?」の ぶぶんの じつぶつの ながさとして ただしいものを えらびなさい。（しゃくど 1：2）",
       "imagePath": "/images/manufacture-to/set-02/q48.png",
       "options": [
         { "key": "A", "text": "A. 20mm" },
@@ -711,6 +759,7 @@
       "section": "praktik",
       "chapterRef": 9,
       "questionJp": "図のように、外径20mmの丸棒を切削速度12.56m/minで旋削する。主軸の回転数として正しいものを選びなさい。（π = 3.14）",
+      "furigana": "ずのように、がいけい 20mmの まるぼうを せっさくそくど 12.56m/minで せんさくする。しゅじくの かいてんすうとして ただしいものを えらびなさい。（π = 3.14）",
       "imagePath": "/images/manufacture-to/set-02/q49.png",
       "options": [
         { "key": "A", "text": "A. 200min⁻¹" },
@@ -728,12 +777,13 @@
       "section": "praktik",
       "chapterRef": 9,
       "questionJp": "図のように、外径50mmの丸棒を主軸回転数1000min⁻¹で旋削している。このときの切削速度に一番近いものを選びなさい。（π = 3.14）",
+      "furigana": "ずのように、がいけい 50mmの まるぼうを しゅじくかいてんすう 1000min⁻¹で せんさくしている。このときの せっさくそくどに いちばん ちかいものを えらびなさい。（π = 3.14）",
       "imagePath": "/images/manufacture-to/set-02/q50.png",
       "options": [
-        { "key": "A", "text": "A. 約157m/min" },
-        { "key": "B", "text": "B. 約1570m/min" },
-        { "key": "C", "text": "C. 約16m/min" },
-        { "key": "D", "text": "D. 約50m/min" }
+        { "key": "A", "text": "A. 約157m/min", "furigana": "やく 157m/min" },
+        { "key": "B", "text": "B. 約1570m/min", "furigana": "やく 1570m/min" },
+        { "key": "C", "text": "C. 約16m/min", "furigana": "やく 16m/min" },
+        { "key": "D", "text": "D. 約50m/min", "furigana": "やく 50m/min" }
       ],
       "answer": "A",
       "translationId": "Batang φ50 mm dibubut pada 1000 min⁻¹. Kecepatan potong yang paling mendekati? (π = 3,14)",

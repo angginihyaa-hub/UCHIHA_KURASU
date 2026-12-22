@@ -1,0 +1,794 @@
+{
+  "setId": "to-ssw-set-03",
+  "setNumber": 3,
+  "title": "Try Out SSW Manufaktur — Set 3",
+  "subtitleJp": "製造分野特定技能1号評価試験（機械金属加工区分）模擬試験",
+  "totalQuestions": 50,
+  "scoring": {
+    "pointsPerQuestion": 1,
+    "teoriMax": 40,
+    "praktikMax": 10,
+    "totalMax": 50
+  },
+  "questions": [
+    {
+      "id": "to-ssw-s03-01",
+      "number": 1,
+      "section": "teori",
+      "chapterRef": 10,
+      "questionJp": "押出加工（おしだしかこう）では、ビレットを加熱（かねつ）して柔らかくし、ダイスに押し通す。",
+      "furigana": "おしだしかこうでは、ビレットを かねつして やわらかくし、ダイスに おしとおす。",
+      "options": [
+        { "key": "A", "text": "A. 正しい（ただしい）" },
+        { "key": "B", "text": "B. 間違っている（まちがっている）" }
+      ],
+      "answer": "A",
+      "translationId": "Pada ekstrusi, billet dipanaskan hingga lunak lalu didorong melewati die.",
+      "explanationId": "Benar (latihan 10-10)."
+    },
+    {
+      "id": "to-ssw-s03-02",
+      "number": 2,
+      "section": "teori",
+      "chapterRef": 6,
+      "questionJp": "マイクロメータの測定値（そくていち）は、スリーブの値からシンブルの値を引いたものである。",
+      "furigana": "マイクロメータの そくていちは、スリーブの あたいから シンブルの あたいを ひいたものである。",
+      "options": [
+        { "key": "A", "text": "A. 正しい（ただしい）" },
+        { "key": "B", "text": "B. 間違っている（まちがっている）" }
+      ],
+      "answer": "B",
+      "translationId": "Hasil mikrometer adalah nilai sleeve dikurangi nilai thimble.",
+      "explanationId": "Hasilnya dijumlahkan."
+    },
+    {
+      "id": "to-ssw-s03-03",
+      "number": 3,
+      "section": "teori",
+      "chapterRef": 5,
+      "questionJp": "同じ条件（じょうけん）で製作されたひとまとまりを、サンプルという。",
+      "furigana": "おなじ じょうけんで せいさくされた ひとまとまりを、サンプルと いう。",
+      "options": [
+        { "key": "A", "text": "A. 正しい（ただしい）" },
+        { "key": "B", "text": "B. 間違っている（まちがっている）" }
+      ],
+      "answer": "B",
+      "translationId": "Sekumpulan barang dengan kondisi sama disebut sampel.",
+      "explanationId": "Disebut ロット. Sampel adalah yang dipilih untuk diperiksa."
+    },
+    {
+      "id": "to-ssw-s03-04",
+      "number": 4,
+      "section": "teori",
+      "chapterRef": 6,
+      "questionJp": "穴用の限界ゲージ（げんかいゲージ）には、挟みゲージがある。",
+      "furigana": "あなようの げんかいゲージには、はさみゲージが ある。",
+      "options": [
+        { "key": "A", "text": "A. 正しい（ただしい）" },
+        { "key": "B", "text": "B. 間違っている（まちがっている）" }
+      ],
+      "answer": "B",
+      "translationId": "Limit gauge untuk lubang antara lain snap gauge.",
+      "explanationId": "Lubang: plug gauge (栓ゲージ). 挟みゲージ untuk poros."
+    },
+    {
+      "id": "to-ssw-s03-05",
+      "number": 5,
+      "section": "teori",
+      "chapterRef": 2,
+      "questionJp": "5Sは、安全・品質・清掃・清潔・躾（しつけ）のことである。",
+      "furigana": "5Sは、あんぜん・ひんしつ・せいそう・せいけつ・しつけの ことである。",
+      "options": [
+        { "key": "A", "text": "A. 正しい（ただしい）" },
+        { "key": "B", "text": "B. 間違っている（まちがっている）" }
+      ],
+      "answer": "B",
+      "translationId": "5S adalah keselamatan, kualitas, seisou, seiketsu, shitsuke.",
+      "explanationId": "5S adalah 整理・整頓・清掃・清潔・躾."
+    },
+    {
+      "id": "to-ssw-s03-06",
+      "number": 6,
+      "section": "teori",
+      "chapterRef": 7,
+      "questionJp": "日本の機械製図（きかいせいず）は、第三角法（だいさんかくほう）で描くことがJISで定められている。",
+      "furigana": "にほんの きかいせいずは、だいさんかくほうで かくことが JISで さだめられている。",
+      "options": [
+        { "key": "A", "text": "A. 正しい（ただしい）" },
+        { "key": "B", "text": "B. 間違っている（まちがっている）" }
+      ],
+      "answer": "A",
+      "translationId": "JIS menetapkan gambar mesin Jepang memakai proyeksi sudut ketiga.",
+      "explanationId": "Benar."
+    },
+    {
+      "id": "to-ssw-s03-07",
+      "number": 7,
+      "section": "teori",
+      "chapterRef": 4,
+      "questionJp": "ペットボトルや牛乳パックを分別（ぶんべつ）して出すことは、リサイクルの例である。",
+      "furigana": "ペットボトルや ぎゅうにゅうパックを ぶんべつして だすことは、リサイクルの れいである。",
+      "options": [
+        { "key": "A", "text": "A. 正しい（ただしい）" },
+        { "key": "B", "text": "B. 間違っている（まちがっている）" }
+      ],
+      "answer": "A",
+      "translationId": "Memilah botol PET dan kotak susu adalah contoh recycle.",
+      "explanationId": "Benar."
+    },
+    {
+      "id": "to-ssw-s03-08",
+      "number": 8,
+      "section": "teori",
+      "chapterRef": 9,
+      "questionJp": "マシニングセンタは、工具の交換を必ず手で行う工作機械である。",
+      "furigana": "マシニングセンタは、こうぐの こうかんを かならず てで おこなう こうさくきかいである。",
+      "options": [
+        { "key": "A", "text": "A. 正しい（ただしい）" },
+        { "key": "B", "text": "B. 間違っている（まちがっている）" }
+      ],
+      "answer": "B",
+      "translationId": "Machining center adalah mesin yang penggantian alatnya selalu dengan tangan.",
+      "explanationId": "Machining center mengganti alat potong otomatis."
+    },
+    {
+      "id": "to-ssw-s03-09",
+      "number": 9,
+      "section": "teori",
+      "chapterRef": 8,
+      "questionJp": "ハインリッヒの法則では、1件の重大な事故の背後に、29件のヒヤリ・ハットがある。",
+      "furigana": "ハインリッヒの ほうそくでは、1けんの じゅうだいな じこの はいごに、29けんの ヒヤリ・ハットが ある。",
+      "options": [
+        { "key": "A", "text": "A. 正しい（ただしい）" },
+        { "key": "B", "text": "B. 間違っている（まちがっている）" }
+      ],
+      "answer": "B",
+      "translationId": "Menurut hukum Heinrich, di balik 1 kecelakaan serius ada 29 hiyari-hatto.",
+      "explanationId": "29 adalah kecelakaan ringan; hiyari-hatto 300."
+    },
+    {
+      "id": "to-ssw-s03-10",
+      "number": 10,
+      "section": "teori",
+      "chapterRef": 8,
+      "questionJp": "フォークリフトや産業用ロボットを動かすには、国が決めた資格や教育を受けなければならない。",
+      "furigana": "フォークリフトや さんぎょうようロボットを うごかすには、くにが きめた しかくや きょういくを うけなければ ならない。",
+      "options": [
+        { "key": "A", "text": "A. 正しい（ただしい）" },
+        { "key": "B", "text": "B. 間違っている（まちがっている）" }
+      ],
+      "answer": "A",
+      "translationId": "Untuk mengoperasikan forklift atau robot industri, wajib memiliki lisensi atau pendidikan dari negara.",
+      "explanationId": "Benar."
+    },
+    {
+      "id": "to-ssw-s03-11",
+      "number": 11,
+      "section": "teori",
+      "chapterRef": 4,
+      "questionJp": "サーキュラーエコノミーは、大量生産・大量消費・大量廃棄を進める経済システムである。",
+      "furigana": "サーキュラーエコノミーは、たいりょうせいさん・たいりょうしょうひ・たいりょうはいきを すすめる けいざいシステムである。",
+      "options": [
+        { "key": "A", "text": "A. 正しい（ただしい）" },
+        { "key": "B", "text": "B. 間違っている（まちがっている）" }
+      ],
+      "answer": "B",
+      "translationId": "Circular economy adalah sistem ekonomi yang mendorong produksi, konsumsi, dan pembuangan massal.",
+      "explanationId": "Justru keluar dari sistem satu arah itu dan memutar sumber daya."
+    },
+    {
+      "id": "to-ssw-s03-12",
+      "number": 12,
+      "section": "teori",
+      "chapterRef": 5,
+      "questionJp": "500個生産して不適合品が10個のとき、不適合品率は2%である。",
+      "furigana": "500こ せいさんして ふてきごうひんが 10このとき、ふてきごうひんりつは 2%である。",
+      "options": [
+        { "key": "A", "text": "A. 正しい（ただしい）" },
+        { "key": "B", "text": "B. 間違っている（まちがっている）" }
+      ],
+      "answer": "A",
+      "translationId": "Produksi 500, cacat 10, rasio cacat 2%.",
+      "explanationId": "10 ÷ 500 × 100 = 2%."
+    },
+    {
+      "id": "to-ssw-s03-13",
+      "number": 13,
+      "section": "teori",
+      "chapterRef": 8,
+      "questionJp": "ボルトの頭をハンマでたたいても、ねじ山には影響がない。",
+      "furigana": "ボルトの あたまを ハンマで たたいても、ねじやまには えいきょうが ない。",
+      "options": [
+        { "key": "A", "text": "A. 正しい（ただしい）" },
+        { "key": "B", "text": "B. 間違っている（まちがっている）" }
+      ],
+      "answer": "B",
+      "translationId": "Memukul kepala baut dengan palu tidak mempengaruhi ulir.",
+      "explanationId": "Ulir bisa berubah bentuk atau rusak."
+    },
+    {
+      "id": "to-ssw-s03-14",
+      "number": 14,
+      "section": "teori",
+      "chapterRef": 3,
+      "questionJp": "PDCAの順番は、Do→Plan→Act→Checkである。",
+      "furigana": "PDCAの じゅんばんは、Do→Plan→Act→Checkである。",
+      "options": [
+        { "key": "A", "text": "A. 正しい（ただしい）" },
+        { "key": "B", "text": "B. 間違っている（まちがっている）" }
+      ],
+      "answer": "B",
+      "translationId": "Urutan PDCA adalah Do → Plan → Act → Check.",
+      "explanationId": "Urutannya Plan → Do → Check → Act."
+    },
+    {
+      "id": "to-ssw-s03-15",
+      "number": 15,
+      "section": "teori",
+      "chapterRef": 6,
+      "questionJp": "目盛りを斜めから見ると異なった読みになることを、視差（しさ）という。",
+      "furigana": "めもりを ななめから みると ことなった よみに なることを、しさと いう。",
+      "options": [
+        { "key": "A", "text": "A. 正しい（ただしい）" },
+        { "key": "B", "text": "B. 間違っている（まちがっている）" }
+      ],
+      "answer": "A",
+      "translationId": "Pembacaan berbeda karena melihat skala dari samping disebut paralaks.",
+      "explanationId": "Benar."
+    },
+    {
+      "id": "to-ssw-s03-16",
+      "number": 16,
+      "section": "teori",
+      "chapterRef": 9,
+      "questionJp": "弾性（だんせい）とは、力を緩めると変形が元に戻る性質である。",
+      "furigana": "だんせいとは、ちからを ゆるめると へんけいが もとに もどる せいしつである。",
+      "options": [
+        { "key": "A", "text": "A. 正しい（ただしい）" },
+        { "key": "B", "text": "B. 間違っている（まちがっている）" }
+      ],
+      "answer": "A",
+      "translationId": "Elastisitas adalah sifat deformasi kembali semula saat gaya dilepas.",
+      "explanationId": "Benar (latihan 9-2)."
+    },
+    {
+      "id": "to-ssw-s03-17",
+      "number": 17,
+      "section": "teori",
+      "chapterRef": 7,
+      "questionJp": "中心線には、細い二点鎖線を使う。",
+      "furigana": "ちゅうしんせんには、ほそい にてんさせんを つかう。",
+      "options": [
+        { "key": "A", "text": "A. 正しい（ただしい）" },
+        { "key": "B", "text": "B. 間違っている（まちがっている）" }
+      ],
+      "answer": "B",
+      "translationId": "Garis sumbu memakai garis tipis titik ganda.",
+      "explanationId": "Garis sumbu memakai 細い一点鎖線 (garis tipis titik tunggal)."
+    },
+    {
+      "id": "to-ssw-s03-18",
+      "number": 18,
+      "section": "teori",
+      "chapterRef": 6,
+      "questionJp": "限界ゲージは、製品の穴や軸の寸法が公差内であるかを検査する。",
+      "furigana": "げんかいゲージは、せいひんの あなや じくの すんぽうが こうさないで あるかを けんさする。",
+      "options": [
+        { "key": "A", "text": "A. 正しい（ただしい）" },
+        { "key": "B", "text": "B. 間違っている（まちがっている）" }
+      ],
+      "answer": "A",
+      "translationId": "Limit gauge memeriksa apakah dimensi lubang atau poros dalam toleransi.",
+      "explanationId": "Benar."
+    },
+    {
+      "id": "to-ssw-s03-19",
+      "number": 19,
+      "section": "teori",
+      "chapterRef": 4,
+      "questionJp": "鉄の比重は約11.43である。",
+      "furigana": "てつの ひじゅうは やく 11.43である。",
+      "options": [
+        { "key": "A", "text": "A. 正しい（ただしい）" },
+        { "key": "B", "text": "B. 間違っている（まちがっている）" }
+      ],
+      "answer": "B",
+      "translationId": "Berat jenis besi kira-kira 11,43.",
+      "explanationId": "Besi 7,87. 11,43 adalah timbal."
+    },
+    {
+      "id": "to-ssw-s03-20",
+      "number": 20,
+      "section": "teori",
+      "chapterRef": 3,
+      "questionJp": "異常時の処置の例として、不良品を隔離（かくり）することがある。",
+      "furigana": "いじょうじの しょちの れいとして、ふりょうひんを かくりすることが ある。",
+      "options": [
+        { "key": "A", "text": "A. 正しい（ただしい）" },
+        { "key": "B", "text": "B. 間違っている（まちがっている）" }
+      ],
+      "answer": "A",
+      "translationId": "Contoh tindakan saat abnormal adalah memisahkan barang cacat.",
+      "explanationId": "Benar."
+    },
+    {
+      "id": "to-ssw-s03-21",
+      "number": 21,
+      "section": "teori",
+      "chapterRef": 9,
+      "questionJp": "鋳造（ちゅうぞう）は、溶かした金属を鋳型（いがた）に流し込み、冷やし固めて形を作る加工である。",
+      "furigana": "ちゅうぞうは、とかした きんぞくを いがたに ながしこみ、ひやしかためて かたちを つくる かこうである。",
+      "options": [
+        { "key": "A", "text": "A. 正しい（ただしい）" },
+        { "key": "B", "text": "B. 間違っている（まちがっている）" }
+      ],
+      "answer": "A",
+      "translationId": "Pengecoran adalah menuang logam cair ke cetakan lalu didinginkan agar berbentuk.",
+      "explanationId": "Benar."
+    },
+    {
+      "id": "to-ssw-s03-22",
+      "number": 22,
+      "section": "teori",
+      "chapterRef": 5,
+      "questionJp": "ブリネル硬さは、薄膜（はくまく）の測定に向いている。",
+      "furigana": "ブリネルかたさは、はくまくの そくていに むいている。",
+      "options": [
+        { "key": "A", "text": "A. 正しい（ただしい）" },
+        { "key": "B", "text": "B. 間違っている（まちがっている）" }
+      ],
+      "answer": "B",
+      "translationId": "Kekerasan Brinell cocok untuk mengukur lapisan tipis.",
+      "explanationId": "Brinell cocok untuk benda yang kekerasannya tidak merata seperti coran. Lapisan tipis cocok Knoop (latihan 5-5)."
+    },
+    {
+      "id": "to-ssw-s03-23",
+      "number": 23,
+      "section": "teori",
+      "chapterRef": 7,
+      "questionJp": "同じ寸法は、分かりやすくするために重複（ちょうふく）して描く。",
+      "furigana": "おなじ すんぽうは、わかりやすく するために ちょうふくして かく。",
+      "options": [
+        { "key": "A", "text": "A. 正しい（ただしい）" },
+        { "key": "B", "text": "B. 間違っている（まちがっている）" }
+      ],
+      "answer": "B",
+      "translationId": "Dimensi yang sama digambar berulang agar mudah dipahami.",
+      "explanationId": "Dimensi tidak boleh ditulis ganda."
+    },
+    {
+      "id": "to-ssw-s03-24",
+      "number": 24,
+      "section": "teori",
+      "chapterRef": 10,
+      "questionJp": "冷間圧延で材料が硬くなりすぎた場合は、焼入れで柔らかくする。",
+      "furigana": "れいかんあつえんで ざいりょうが かたくなりすぎた ばあいは、やきいれで やわらかくする。",
+      "options": [
+        { "key": "A", "text": "A. 正しい（ただしい）" },
+        { "key": "B", "text": "B. 間違っている（まちがっている）" }
+      ],
+      "answer": "B",
+      "translationId": "Kalau bahan terlalu keras karena rolling dingin, dilunakkan dengan quenching.",
+      "explanationId": "Dilunakkan dengan 焼きなまし (annealing) (latihan 10-9)."
+    },
+    {
+      "id": "to-ssw-s03-25",
+      "number": 25,
+      "section": "teori",
+      "chapterRef": 2,
+      "questionJp": "ヒヤリ・ハットは事故ではないので、無視（むし）してよい。",
+      "furigana": "ヒヤリ・ハットは じこではないので、むししてよい。",
+      "options": [
+        { "key": "A", "text": "A. 正しい（ただしい）" },
+        { "key": "B", "text": "B. 間違っている（まちがっている）" }
+      ],
+      "answer": "B",
+      "translationId": "Hiyari-hatto bukan kecelakaan, jadi boleh diabaikan.",
+      "explanationId": "Jika ditangani, kecelakaan besar bisa dicegah."
+    },
+    {
+      "id": "to-ssw-s03-26",
+      "number": 26,
+      "section": "teori",
+      "chapterRef": 10,
+      "questionJp": "押し出された製品は、冷却した後に矯正（きょうせい）をして、必要な長さに切断する。",
+      "furigana": "おしだされた せいひんは、れいきゃくした あとに きょうせいをして、ひつような ながさに せつだんする。",
+      "options": [
+        { "key": "A", "text": "A. 正しい（ただしい）" },
+        { "key": "B", "text": "B. 間違っている（まちがっている）" }
+      ],
+      "answer": "A",
+      "translationId": "Produk hasil ekstrusi didinginkan, diluruskan, lalu dipotong sesuai panjang.",
+      "explanationId": "Benar."
+    },
+    {
+      "id": "to-ssw-s03-27",
+      "number": 27,
+      "section": "teori",
+      "chapterRef": 10,
+      "questionJp": "冷間圧延は、材料を高い温度で加熱して柔らかくしてから加工する方法である。",
+      "furigana": "れいかんあつえんは、ざいりょうを たかい おんどで かねつして やわらかくしてから かこうする ほうほうである。",
+      "options": [
+        { "key": "A", "text": "A. 正しい（ただしい）" },
+        { "key": "B", "text": "B. 間違っている（まちがっている）" }
+      ],
+      "answer": "B",
+      "translationId": "Rolling dingin memanaskan bahan sampai lunak sebelum diproses.",
+      "explanationId": "Itu rolling panas. Rolling dingin tanpa pemanasan."
+    },
+    {
+      "id": "to-ssw-s03-28",
+      "number": 28,
+      "section": "teori",
+      "chapterRef": 8,
+      "questionJp": "製品の品質を一定に保つためには、作業方法を明確に定めて、全員がその通りに実行する。",
+      "furigana": "せいひんの ひんしつを いっていに たもつためには、さぎょうほうほうを めいかくに さだめて、ぜんいんが そのとおりに じっこうする。",
+      "options": [
+        { "key": "A", "text": "A. 正しい（ただしい）" },
+        { "key": "B", "text": "B. 間違っている（まちがっている）" }
+      ],
+      "answer": "A",
+      "translationId": "Untuk menjaga kualitas tetap, cara kerja ditetapkan jelas dan semua menjalankannya.",
+      "explanationId": "Benar."
+    },
+    {
+      "id": "to-ssw-s03-29",
+      "number": 29,
+      "section": "teori",
+      "chapterRef": 7,
+      "questionJp": "幾何公差は、長方形の枠の中に、記号、公差値、データムの順番で記入する。",
+      "furigana": "きかこうさは、ちょうほうけいの わくの なかに、きごう、こうさち、データムの じゅんばんで きにゅうする。",
+      "options": [
+        { "key": "A", "text": "A. 正しい（ただしい）" },
+        { "key": "B", "text": "B. 間違っている（まちがっている）" }
+      ],
+      "answer": "A",
+      "translationId": "Toleransi geometrik ditulis dalam kotak persegi panjang berurutan simbol, nilai toleransi, datum.",
+      "explanationId": "Benar."
+    },
+    {
+      "id": "to-ssw-s03-30",
+      "number": 30,
+      "section": "teori",
+      "chapterRef": 8,
+      "questionJp": "安全靴（あんぜんぐつ）は、足への落下物や足元の障害物から足を保護する。",
+      "furigana": "あんぜんぐつは、あしへの らっかぶつや あしもとの しょうがいぶつから あしを ほごする。",
+      "options": [
+        { "key": "A", "text": "A. 正しい（ただしい）" },
+        { "key": "B", "text": "B. 間違っている（まちがっている）" }
+      ],
+      "answer": "A",
+      "translationId": "Sepatu keselamatan melindungi kaki dari benda jatuh dan rintangan.",
+      "explanationId": "Benar."
+    },
+    {
+      "id": "to-ssw-s03-31",
+      "number": 31,
+      "section": "teori",
+      "chapterRef": 5,
+      "questionJp": "計数値（けいすうち）は、個数を数えて検査するデータである。",
+      "furigana": "けいすうちは、こすうを かぞえて けんさする データである。",
+      "options": [
+        { "key": "A", "text": "A. 正しい（ただしい）" },
+        { "key": "B", "text": "B. 間違っている（まちがっている）" }
+      ],
+      "answer": "A",
+      "translationId": "Nilai hitung adalah data yang diperiksa dengan menghitung jumlah.",
+      "explanationId": "Benar."
+    },
+    {
+      "id": "to-ssw-s03-32",
+      "number": 32,
+      "section": "teori",
+      "chapterRef": 2,
+      "questionJp": "安全衛生教育は、労働安全衛生法で定められている。",
+      "furigana": "あんぜんえいせいきょういくは、ろうどうあんぜんえいせいほうで さだめられている。",
+      "options": [
+        { "key": "A", "text": "A. 正しい（ただしい）" },
+        { "key": "B", "text": "B. 間違っている（まちがっている）" }
+      ],
+      "answer": "A",
+      "translationId": "Pendidikan K3 diatur dalam UU K3.",
+      "explanationId": "Benar."
+    },
+    {
+      "id": "to-ssw-s03-33",
+      "number": 33,
+      "section": "teori",
+      "chapterRef": 5,
+      "questionJp": "ブリネル硬さ試験は、正四角すいのダイヤモンド圧子を使う。",
+      "furigana": "ブリネルかたさしけんは、せいしかくすいの ダイヤモンドあっしを つかう。",
+      "options": [
+        { "key": "A", "text": "A. 正しい（ただしい）" },
+        { "key": "B", "text": "B. 間違っている（まちがっている）" }
+      ],
+      "answer": "B",
+      "translationId": "Uji Brinell memakai indentor intan piramida segi empat.",
+      "explanationId": "Itu Vickers. Brinell memakai indentor bola."
+    },
+    {
+      "id": "to-ssw-s03-34",
+      "number": 34,
+      "section": "teori",
+      "chapterRef": 2,
+      "questionJp": "労働安全衛生法は、労働者の安全と健康を守るための日本の法律である。",
+      "furigana": "ろうどうあんぜんえいせいほうは、ろうどうしゃの あんぜんと けんこうを まもるための にほんの ほうりつである。",
+      "options": [
+        { "key": "A", "text": "A. 正しい（ただしい）" },
+        { "key": "B", "text": "B. 間違っている（まちがっている）" }
+      ],
+      "answer": "A",
+      "translationId": "UU K3 adalah hukum Jepang untuk melindungi keselamatan dan kesehatan pekerja.",
+      "explanationId": "Benar."
+    },
+    {
+      "id": "to-ssw-s03-35",
+      "number": 35,
+      "section": "teori",
+      "chapterRef": 3,
+      "questionJp": "ISO9001は、環境マネジメントシステムの規格である。",
+      "furigana": "ISO9001は、かんきょうマネジメントシステムの きかくである。",
+      "options": [
+        { "key": "A", "text": "A. 正しい（ただしい）" },
+        { "key": "B", "text": "B. 間違っている（まちがっている）" }
+      ],
+      "answer": "B",
+      "translationId": "ISO 9001 adalah standar sistem manajemen lingkungan.",
+      "explanationId": "ISO 9001 = sistem manajemen mutu. Lingkungan = ISO 14001."
+    },
+    {
+      "id": "to-ssw-s03-36",
+      "number": 36,
+      "section": "teori",
+      "chapterRef": 3,
+      "questionJp": "質量のSI単位は、グラム（g）である。",
+      "furigana": "しつりょうの SIたんいは、グラム（g）である。",
+      "options": [
+        { "key": "A", "text": "A. 正しい（ただしい）" },
+        { "key": "B", "text": "B. 間違っている（まちがっている）" }
+      ],
+      "answer": "B",
+      "translationId": "Satuan SI massa adalah gram (g).",
+      "explanationId": "Satuan SI massa adalah kilogram (kg)."
+    },
+    {
+      "id": "to-ssw-s03-37",
+      "number": 37,
+      "section": "teori",
+      "chapterRef": 2,
+      "questionJp": "ヒヤリ・ハットは、大きな事故の前ぶれになることがある。",
+      "furigana": "ヒヤリ・ハットは、おおきな じこの まえぶれに なることが ある。",
+      "options": [
+        { "key": "A", "text": "A. 正しい（ただしい）" },
+        { "key": "B", "text": "B. 間違っている（まちがっている）" }
+      ],
+      "answer": "A",
+      "translationId": "Hiyari-hatto bisa menjadi pertanda kecelakaan besar.",
+      "explanationId": "Benar, sesuai hukum Heinrich."
+    },
+    {
+      "id": "to-ssw-s03-38",
+      "number": 38,
+      "section": "teori",
+      "chapterRef": 9,
+      "questionJp": "SS330の330は、材料の厚さを表す。",
+      "furigana": "SS330の 330は、ざいりょうの あつさを あらわす。",
+      "options": [
+        { "key": "A", "text": "A. 正しい（ただしい）" },
+        { "key": "B", "text": "B. 間違っている（まちがっている）" }
+      ],
+      "answer": "B",
+      "translationId": "330 pada SS330 menunjukkan tebal bahan.",
+      "explanationId": "Menunjukkan kuat tarik minimum 330 N/mm²."
+    },
+    {
+      "id": "to-ssw-s03-39",
+      "number": 39,
+      "section": "teori",
+      "chapterRef": 4,
+      "questionJp": "再生可能エネルギーの活用は、自然を再生する取り組みの例である。",
+      "furigana": "さいせいかのうエネルギーの かつようは、しぜんを さいせいする とりくみの れいである。",
+      "options": [
+        { "key": "A", "text": "A. 正しい（ただしい）" },
+        { "key": "B", "text": "B. 間違っている（まちがっている）" }
+      ],
+      "answer": "A",
+      "translationId": "Pemanfaatan energi terbarukan adalah contoh upaya memulihkan alam.",
+      "explanationId": "Benar."
+    },
+    {
+      "id": "to-ssw-s03-40",
+      "number": 40,
+      "section": "teori",
+      "chapterRef": 3,
+      "questionJp": "長さのSI単位は、メートル（m）である。",
+      "furigana": "ながさの SIたんいは、メートル（m）である。",
+      "options": [
+        { "key": "A", "text": "A. 正しい（ただしい）" },
+        { "key": "B", "text": "B. 間違っている（まちがっている）" }
+      ],
+      "answer": "A",
+      "translationId": "Satuan SI panjang adalah meter (m).",
+      "explanationId": "Benar."
+    },
+    {
+      "id": "to-ssw-s03-41",
+      "number": 41,
+      "section": "praktik",
+      "chapterRef": 3,
+      "questionJp": "図の棒グラフで、「変形」は不良全体の何%か。正しいものを選びなさい。",
+      "furigana": "ずの ぼうグラフで、「へんけい」は ふりょうぜんたいの なん%か。ただしいものを えらびなさい。",
+      "imagePath": "/images/manufacture-to/set-03/q41.png",
+      "options": [
+        { "key": "A", "text": "A. 60%" },
+        { "key": "B", "text": "B. 38%" },
+        { "key": "C", "text": "C. 40%" },
+        { "key": "D", "text": "D. 27%" }
+      ],
+      "answer": "C",
+      "translationId": "Pada grafik batang, \"変形\" berapa persen dari semua cacat?",
+      "explanationId": "Total = 38 + 26 + 25 + 6 = 95. 変形 = 38 ÷ 95 × 100 = 40% (Bab 3: グラフ)."
+    },
+    {
+      "id": "to-ssw-s03-42",
+      "number": 42,
+      "section": "praktik",
+      "chapterRef": 4,
+      "questionJp": "図のようなふたのない箱を板金で作る。必要な板の面積として正しいものを選びなさい。（板の厚さは考えない）",
+      "furigana": "ずのような ふたのない はこを ばんきんで つくる。ひつような いたの めんせきとして ただしいものを えらびなさい。（いたの あつさは かんがえない）",
+      "imagePath": "/images/manufacture-to/set-03/q42.png",
+      "options": [
+        { "key": "A", "text": "A. 2,200cm²" },
+        { "key": "B", "text": "B. 1,100cm²" },
+        { "key": "C", "text": "C. 1,400cm²" },
+        { "key": "D", "text": "D. 600cm²" }
+      ],
+      "answer": "C",
+      "translationId": "Kotak tanpa tutup dibuat dari pelat. Berapa luas pelat yang diperlukan?",
+      "explanationId": "Alas p×l + dinding 2×(p×t) + 2×(l×t) = 800 + 400 + 200 = 1,400 cm². (Rumus tambahan.)"
+    },
+    {
+      "id": "to-ssw-s03-43",
+      "number": 43,
+      "section": "praktik",
+      "chapterRef": 5,
+      "questionJp": "800個のロットから80個のサンプルを抜き取って検査したところ、不適合品が3個見つかった。推定される不適合品率として正しいものを選びなさい。",
+      "furigana": "800この ロットから 80この サンプルを ぬきとって けんさしたところ、ふてきごうひんが 3こ みつかった。すいていされる ふてきごうひんりつとして ただしいものを えらびなさい。",
+      "options": [
+        { "key": "A", "text": "A. 37.5%" },
+        { "key": "B", "text": "B. 0.375%" },
+        { "key": "C", "text": "C. 3%" },
+        { "key": "D", "text": "D. 3.75%" }
+      ],
+      "answer": "D",
+      "translationId": "Dari lot 800 buah diambil 80 sampel, ditemukan 3 cacat. Berapa rasio cacat yang diperkirakan?",
+      "explanationId": "Rasio cacat = 3 ÷ 80 × 100 = 3.75% (dihitung dari sampel, Bab 5)."
+    },
+    {
+      "id": "to-ssw-s03-44",
+      "number": 44,
+      "section": "praktik",
+      "chapterRef": 6,
+      "questionJp": "図のマイクロメータから読み取れる測定値として正しいものを選びなさい。",
+      "furigana": "ずの マイクロメータから よみとれる そくていちとして ただしいものを えらびなさい。",
+      "imagePath": "/images/manufacture-to/set-03/q44.png",
+      "options": [
+        { "key": "A", "text": "A. 12.21mm" },
+        { "key": "B", "text": "B. 12.71mm" },
+        { "key": "C", "text": "C. 13.71mm" },
+        { "key": "D", "text": "D. 12.79mm" }
+      ],
+      "answer": "B",
+      "translationId": "Pilih nilai ukur yang terbaca dari mikrometer pada gambar.",
+      "explanationId": "Sleeve: 12 mm + garis setengah mm terlihat (0,5 mm). Thimble menunjuk 21 → 0,21 mm. Hasil 12.71 mm."
+    },
+    {
+      "id": "to-ssw-s03-45",
+      "number": 45,
+      "section": "praktik",
+      "chapterRef": 6,
+      "questionJp": "図のノギスの目盛りから読み取れる測定値として正しいものを選びなさい。（最小読取値0.05mm）",
+      "furigana": "ずの ノギスの めもりから よみとれる そくていちとして ただしいものを えらびなさい。（さいしょうよみとりち 0.05mm）",
+      "imagePath": "/images/manufacture-to/set-03/q45.png",
+      "options": [
+        { "key": "A", "text": "A. 51.75mm" },
+        { "key": "B", "text": "B. 52.25mm" },
+        { "key": "C", "text": "C. 51.25mm" },
+        { "key": "D", "text": "D. 51.50mm" }
+      ],
+      "answer": "C",
+      "translationId": "Pilih nilai ukur jangka sorong (nilai baca minimum 0,05 mm).",
+      "explanationId": "Angka 0 vernier ada di antara 51 dan 52 mm pada skala utama. Garis vernier ke-5 berimpit (lihat gambar perbesaran) → 5 × 0,05 = 0.25 mm. 51 + 0.25 = 51.25 mm."
+    },
+    {
+      "id": "to-ssw-s03-46",
+      "number": 46,
+      "section": "praktik",
+      "chapterRef": 6,
+      "questionJp": "20mmのブロックゲージでダイヤルゲージのゼロ点を合わせた（①）。測定物に入れ替えると②のようになった。測定物の寸法として正しいものを選びなさい。",
+      "furigana": "20mmの ブロックゲージで ダイヤルゲージの ゼロてんを あわせた（①）。そくていぶつに いれかえると ②のようになった。そくていぶつの すんぽうとして ただしいものを えらびなさい。",
+      "imagePath": "/images/manufacture-to/set-03/q46.png",
+      "options": [
+        { "key": "A", "text": "A. 19.55mm" },
+        { "key": "B", "text": "B. 25.45mm" },
+        { "key": "C", "text": "C. 20.45mm" },
+        { "key": "D", "text": "D. 21.45mm" }
+      ],
+      "answer": "C",
+      "translationId": "Dial gauge di-nol-kan dengan block gauge 20 mm (①). Setelah diganti benda ukur menjadi ②. Berapa dimensinya?",
+      "explanationId": "Titik nol disetel dengan block gauge 20 mm. Jarum pendek bergerak dari 5 ke 5.45 (+0 mm penuh), jarum panjang di 45 (+0,45 mm), searah jarum jam = lebih besar. 20 + 0.45 = 20.45 mm."
+    },
+    {
+      "id": "to-ssw-s03-47",
+      "number": 47,
+      "section": "praktik",
+      "chapterRef": 7,
+      "questionJp": "図面の「?」の部分の実物の長さとして正しいものを選びなさい。（尺度 5：1）",
+      "furigana": "ずめんの「?」の ぶぶんの じつぶつの ながさとして ただしいものを えらびなさい。（しゃくど 5：1）",
+      "imagePath": "/images/manufacture-to/set-03/q47.png",
+      "options": [
+        { "key": "A", "text": "A. 46mm" },
+        { "key": "B", "text": "B. 9mm" },
+        { "key": "C", "text": "C. 45mm" },
+        { "key": "D", "text": "D. 225mm" }
+      ],
+      "answer": "B",
+      "translationId": "Berapa panjang sebenarnya bagian \"?\" pada gambar?",
+      "explanationId": "Skala 5 : 1 adalah skala perbesaran (倍尺). Panjang asli = 45 × 1 ÷ 5 = 9 mm (Bab 7)."
+    },
+    {
+      "id": "to-ssw-s03-48",
+      "number": 48,
+      "section": "praktik",
+      "chapterRef": 7,
+      "questionJp": "図の溶接記号で、溶接するのは（ア）と（イ）のどちら側か。正しいものを選びなさい。（矢は（イ）側を指している）",
+      "furigana": "ずの ようせつきごうで、ようせつするのは（ア）と（イ）の どちらがわか。ただしいものを えらびなさい。（やは（イ）がわを さしている）",
+      "imagePath": "/images/manufacture-to/set-03/q48.png",
+      "options": [
+        { "key": "A", "text": "A. （ア）側", "furigana": "（ア）がわ" },
+        { "key": "B", "text": "B. （イ）側", "furigana": "（イ）がわ" },
+        { "key": "C", "text": "C. 両側", "furigana": "りょうがわ" },
+        { "key": "D", "text": "D. 溶接しない", "furigana": "ようせつしない" }
+      ],
+      "answer": "A",
+      "translationId": "Pada simbol las di gambar, sisi mana yang dilas, (ア) atau (イ)? (Panah menunjuk sisi (イ).)",
+      "explanationId": "Simbol di ATAS garis dasar → yang dilas sisi kebalikan panah = (ア). (Bab 7)"
+    },
+    {
+      "id": "to-ssw-s03-49",
+      "number": 49,
+      "section": "praktik",
+      "chapterRef": 9,
+      "questionJp": "図のように、外径60mmの丸棒を切削速度150.72m/minで旋削する。主軸の回転数として正しいものを選びなさい。（π = 3.14）",
+      "furigana": "ずのように、がいけい 60mmの まるぼうを せっさくそくど 150.72m/minで せんさくする。しゅじくの かいてんすうとして ただしいものを えらびなさい。（π = 3.14）",
+      "imagePath": "/images/manufacture-to/set-03/q49.png",
+      "options": [
+        { "key": "A", "text": "A. 8,000min⁻¹" },
+        { "key": "B", "text": "B. 1,600min⁻¹" },
+        { "key": "C", "text": "C. 800min⁻¹" },
+        { "key": "D", "text": "D. 80min⁻¹" }
+      ],
+      "answer": "C",
+      "translationId": "Batang φ60 mm dibubut dengan kecepatan potong 150.72 m/menit. Berapa putaran spindel? (π = 3,14)",
+      "explanationId": "N = 1000 × V ÷ (π × D) = 1000 × 150.72 ÷ (3,14 × 60) = 800 min⁻¹. (Rumus tambahan, tidak ada di modul.)"
+    },
+    {
+      "id": "to-ssw-s03-50",
+      "number": 50,
+      "section": "praktik",
+      "chapterRef": 10,
+      "questionJp": "抵抗50Ωに100Vの電圧をかけた。流れる電流として正しいものを選びなさい。",
+      "furigana": "ていこう 50Ωに 100Vの でんあつを かけた。ながれる でんりゅうとして ただしいものを えらびなさい。",
+      "imagePath": "/images/manufacture-to/set-03/q50.png",
+      "options": [
+        { "key": "A", "text": "A. 4A" },
+        { "key": "B", "text": "B. 5000A" },
+        { "key": "C", "text": "C. 150A" },
+        { "key": "D", "text": "D. 2A" }
+      ],
+      "answer": "D",
+      "translationId": "Hambatan 50 Ω diberi tegangan 100 V. Berapa arusnya?",
+      "explanationId": "I = V ÷ R = 100 ÷ 50 = 2 A (Bab 10, hukum Ohm)."
+    }
+  ]
+}
