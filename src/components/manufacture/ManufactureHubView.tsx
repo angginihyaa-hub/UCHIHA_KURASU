@@ -14,6 +14,7 @@ import {
   Layers,
   LayoutGrid,
   Lock,
+  MessageCircle,
   RotateCcw,
   Sparkles,
   Wrench,
@@ -39,6 +40,12 @@ import {
   saveManufactureKotobaSetScore,
 } from '../../data/manufacture';
 import { api } from '../../lib/api';
+import {
+  buildManufactureWhatsappUrl,
+  nextManufactureWhatsappNo,
+  triggerManufactureWhatsappAutoSend,
+  type ManufactureWhatsappPayload,
+} from '../../lib/whatsapp';
 import type {
   ManufactureChapterMeta,
   ManufactureChapterProgress,
@@ -97,6 +104,8 @@ export const ManufactureHubView: React.FC<ManufactureHubViewProps> = ({
   const [brokenImages, setBrokenImages] = useState<Record<string, boolean>>({});
   const [syncStatus, setSyncStatus] = useState<'idle' | 'sending' | 'sent' | 'failed'>('idle');
   const [lockedAlert, setLockedAlert] = useState<string | null>(null);
+  const [sessionStartedAt, setSessionStartedAt] = useState<number>(() => Date.now());
+  const [whatsappPayload, setWhatsappPayload] = useState<ManufactureWhatsappPayload | null>(null);
 
   const activeChapter: ManufactureChapterMeta | null = useMemo(
     () => MANUFACTURE_CHAPTERS.find((c) => c.bab === activeBab) || null,
@@ -133,6 +142,8 @@ export const ManufactureHubView: React.FC<ManufactureHubViewProps> = ({
     setShowNavGrid(false);
     setLightboxSrc(null);
     setSyncStatus('idle');
+    setSessionStartedAt(Date.now());
+    setWhatsappPayload(null);
   };
 
   const openKotobaGroup = (groupId: string) => {
@@ -152,6 +163,8 @@ export const ManufactureHubView: React.FC<ManufactureHubViewProps> = ({
     setShowNavGrid(false);
     setLightboxSrc(null);
     setSyncStatus('idle');
+    setSessionStartedAt(Date.now());
+    setWhatsappPayload(null);
   };
 
   const exitActiveSession = () => {
@@ -187,6 +200,19 @@ export const ManufactureHubView: React.FC<ManufactureHubViewProps> = ({
       setKotobaProgressMap(updatedKotoba);
       setSubmitted(true);
       setSyncStatus('sending');
+      const durationSeconds = Math.max(1, Math.round((Date.now() - sessionStartedAt) / 1000));
+      const pct = questions.length > 0 ? Math.round((correctCount / questions.length) * 100) : 0;
+      const waPayload: ManufactureWhatsappPayload = {
+        no: nextManufactureWhatsappNo(),
+        durationSeconds,
+        studentName: studentName || studentUsername || 'Peserta',
+        kategoriShiken: `${activeKotobaGroup.titleId} (Set ${activeKotobaSetNum}/${activeKotobaGroup.totalSets})`,
+        passed: pct >= MANUFACTURE_KKM_PERCENT,
+        score: correctCount,
+        maxScore: questions.length,
+      };
+      setWhatsappPayload(waPayload);
+      triggerManufactureWhatsappAutoSend(waPayload);
       void api
         .submitManufactureScore({
           category: 'kotoba',
@@ -211,6 +237,19 @@ export const ManufactureHubView: React.FC<ManufactureHubViewProps> = ({
     setProgressMap(updated);
     setSubmitted(true);
     setSyncStatus('sending');
+    const durationSeconds = Math.max(1, Math.round((Date.now() - sessionStartedAt) / 1000));
+    const pct = questions.length > 0 ? Math.round((correctCount / questions.length) * 100) : 0;
+    const waPayload: ManufactureWhatsappPayload = {
+      no: nextManufactureWhatsappNo(),
+      durationSeconds,
+      studentName: studentName || studentUsername || 'Peserta',
+      kategoriShiken: `Bab ${activeChapter.bab} · ${activeChapter.title}`,
+      passed: pct >= MANUFACTURE_KKM_PERCENT,
+      score: correctCount,
+      maxScore: questions.length,
+    };
+    setWhatsappPayload(waPayload);
+    triggerManufactureWhatsappAutoSend(waPayload);
     void api
       .submitManufactureScore({
         category: activeChapter.section,
@@ -265,7 +304,13 @@ export const ManufactureHubView: React.FC<ManufactureHubViewProps> = ({
   // ==================== 1D. SUB-SCREEN TRYOUT ====================
   const isTryoutLocked = menuLocks['manufacture:tryout'] ?? true;
   if (activeMenu === 'tryout' && !isKotobaSetSession && activeBab === null && (isHost || !isTryoutLocked)) {
-    return <ManufactureTryOutView onBack={() => setActiveMenu(null)} />;
+    return (
+      <ManufactureTryOutView
+        onBack={() => setActiveMenu(null)}
+        studentName={studentName}
+        studentUsername={studentUsername}
+      />
+    );
   }
 
   // ==================== 1B. SUB-SCREEN PILIH SET KOTOBA (SET 1 / 5 s.d. SET 5 / 5) ====================
@@ -1310,6 +1355,20 @@ export const ManufactureHubView: React.FC<ManufactureHubViewProps> = ({
                   ? 'Hasil nilai terkirim ke rekap Google Sheet ✓'
                   : 'Nilai tersimpan lokal (gagal mengirim ke rekap Google Sheet).'}
               </span>
+            </div>
+          )}
+
+          {whatsappPayload && (
+            <div className="flex flex-wrap items-center gap-2">
+              <a
+                href={buildManufactureWhatsappUrl(whatsappPayload)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="min-h-[42px] px-4 py-2 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold inline-flex items-center gap-2 transition-colors shadow-sm"
+              >
+                <MessageCircle className="w-4 h-4" />
+                <span>Kirim Hasil ke WhatsApp (+6281287386016)</span>
+              </a>
             </div>
           )}
 

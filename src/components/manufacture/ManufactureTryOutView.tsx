@@ -11,6 +11,7 @@ import {
   Flag,
   Image as ImageIcon,
   LayoutGrid,
+  MessageCircle,
   RotateCcw,
   Wrench,
   X,
@@ -28,6 +29,12 @@ import {
   saveTryOutDraft,
   saveTryOutResult,
 } from '../../data/manufacture/tryoutSets';
+import {
+  buildManufactureWhatsappUrl,
+  nextManufactureWhatsappNo,
+  triggerManufactureWhatsappAutoSend,
+  type ManufactureWhatsappPayload,
+} from '../../lib/whatsapp';
 import type {
   TryOutAttemptResult,
   TryOutDraftState,
@@ -37,6 +44,8 @@ import type {
 
 export interface ManufactureTryOutViewProps {
   onBack: () => void;
+  studentName?: string;
+  studentUsername?: string;
 }
 
 type StatusFilter = 'all' | 'unattempted' | 'completed';
@@ -44,6 +53,8 @@ type SectionFocus = 'all' | 'teori' | 'praktik';
 
 export const ManufactureTryOutView: React.FC<ManufactureTryOutViewProps> = ({
   onBack,
+  studentName,
+  studentUsername,
 }) => {
   const [resultsMap, setResultsMap] = useState<Record<number, TryOutAttemptResult>>(() =>
     loadTryOutResults(),
@@ -66,6 +77,8 @@ export const ManufactureTryOutView: React.FC<ManufactureTryOutViewProps> = ({
   const [brokenImages, setBrokenImages] = useState<Record<string, boolean>>({});
   const [evaluationResult, setEvaluationResult] = useState<TryOutAttemptResult | null>(null);
   const [wrongOnlyFilter, setWrongOnlyFilter] = useState(false);
+  const [sessionStartedAt, setSessionStartedAt] = useState<number>(() => Date.now());
+  const [whatsappPayload, setWhatsappPayload] = useState<ManufactureWhatsappPayload | null>(null);
 
   const activeSet: TryOutSet | null = useMemo(
     () => (activeSetNumber !== null ? getTryOutSet(activeSetNumber) : null),
@@ -129,6 +142,8 @@ export const ManufactureTryOutView: React.FC<ManufactureTryOutViewProps> = ({
     setWrongOnlyFilter(false);
     setShowNavGrid(false);
     setLightboxSrc(null);
+    setSessionStartedAt(Date.now());
+    setWhatsappPayload(null);
   };
 
   const restartSet = (setItem: TryOutSet) => {
@@ -140,6 +155,8 @@ export const ManufactureTryOutView: React.FC<ManufactureTryOutViewProps> = ({
     setEvaluationResult(null);
     setWrongOnlyFilter(false);
     setShowNavGrid(false);
+    setSessionStartedAt(Date.now());
+    setWhatsappPayload(null);
   };
 
   const handleSelectOption = (questionId: string, optionKey: string) => {
@@ -163,6 +180,22 @@ export const ManufactureTryOutView: React.FC<ManufactureTryOutViewProps> = ({
     setDraftsMap(loadAllTryOutDrafts());
     setEvaluationResult(result);
     setWrongOnlyFilter(false);
+    const durationSeconds = Math.max(1, Math.round((Date.now() - sessionStartedAt) / 1000));
+    const pct =
+      result.totalQuestions > 0
+        ? Math.round((result.totalScore / result.totalQuestions) * 100)
+        : 0;
+    const waPayload: ManufactureWhatsappPayload = {
+      no: nextManufactureWhatsappNo(),
+      durationSeconds,
+      studentName: studentName || studentUsername || 'Peserta',
+      kategoriShiken: activeSet.title,
+      passed: pct >= 80,
+      score: result.totalScore,
+      maxScore: result.totalQuestions,
+    };
+    setWhatsappPayload(waPayload);
+    triggerManufactureWhatsappAutoSend(waPayload);
   };
 
   const completedCount = Object.keys(resultsMap).length;
@@ -476,6 +509,18 @@ export const ManufactureTryOutView: React.FC<ManufactureTryOutViewProps> = ({
                 {showFurigana ? <Eye className="w-3.5 h-3.5" /> : <EyeOff className="w-3.5 h-3.5" />}
                 <span>Furigana {showFurigana ? 'ON' : 'OFF'}</span>
               </button>
+
+              {whatsappPayload && (
+                <a
+                  href={buildManufactureWhatsappUrl(whatsappPayload)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="px-4 py-2 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold inline-flex items-center gap-1.5 transition-colors"
+                >
+                  <MessageCircle className="w-3.5 h-3.5" />
+                  <span>Kirim Hasil ke WhatsApp (+6281287386016)</span>
+                </a>
+              )}
             </div>
           </div>
         </div>

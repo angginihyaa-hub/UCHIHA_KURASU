@@ -69,3 +69,70 @@ export function triggerWhatsappAutoSend(attempt: ExamAttempt): boolean {
     return false;
   }
 }
+
+export interface ManufactureWhatsappPayload {
+  no?: number | string;
+  durationSeconds: number;
+  studentName: string;
+  kategoriShiken: string;
+  passed: boolean;
+  score: number;
+  maxScore: number;
+}
+
+const MANUFACTURE_WA_SEQ_KEY = 'uchiha_manufacture_wa_seq_v1';
+
+export function nextManufactureWhatsappNo(): number {
+  try {
+    const prev = Number(localStorage.getItem(MANUFACTURE_WA_SEQ_KEY) || '0');
+    const next = Number.isFinite(prev) ? prev + 1 : 1;
+    localStorage.setItem(MANUFACTURE_WA_SEQ_KEY, String(next));
+    return next;
+  } catch {
+    return 1;
+  }
+}
+
+export function buildManufactureWhatsappText(
+  payload: ManufactureWhatsappPayload,
+): string {
+  const no = payload.no ?? 1;
+  const time = formatDurationIndo(Math.max(0, Math.round(payload.durationSeconds)));
+  const nama = payload.studentName.trim() || 'Peserta';
+  const kategori = payload.kategoriShiken;
+  const keterangan = payload.passed ? 'LULUS' : 'TIDAK LULUS';
+  const nilai = `${payload.score}/${payload.maxScore}`;
+
+  return [
+    '*LAPORAN HASIL MANUFACTURE — UCHIHA KURASU*',
+    '',
+    'NO\tTIME\tNAMA\tKATEGORI SHIKEN\tKETERANGAN\tNilai',
+    `${no}\t${time}\t${nama}\t${kategori}\t${keterangan}\t${nilai}`,
+  ].join('\n');
+}
+
+export function buildManufactureWhatsappUrl(
+  payload: ManufactureWhatsappPayload,
+): string {
+  const text = buildManufactureWhatsappText(payload);
+  return `https://wa.me/${TARGET_WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`;
+}
+
+export function triggerManufactureWhatsappAutoSend(
+  payload: ManufactureWhatsappPayload,
+): boolean {
+  try {
+    const url = buildManufactureWhatsappUrl(payload);
+    const link = document.createElement('a');
+    link.href = url;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    link.style.display = 'none';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    return true;
+  } catch {
+    return false;
+  }
+}
