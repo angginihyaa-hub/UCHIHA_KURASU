@@ -42,6 +42,7 @@ import {
 import { api } from '../../lib/api';
 import {
   buildManufactureWhatsappUrl,
+  formatPercentDetail,
   nextManufactureWhatsappNo,
   triggerManufactureWhatsappAutoSend,
   type ManufactureWhatsappPayload,
@@ -1270,7 +1271,7 @@ export const ManufactureHubView: React.FC<ManufactureHubViewProps> = ({
     const totalPoints = correctCount; // 1 soal benar = 1 poin (bilangan bulat)
     const maxPoints = questions.length;
     const wrongCount = wrongQuestions.length;
-    const scorePct = maxPoints > 0 ? Math.round((totalPoints / maxPoints) * 100) : 0;
+    const scorePct = formatPercentDetail(totalPoints, maxPoints);
     const exactScorePct = maxPoints > 0 ? (totalPoints / maxPoints) * 100 : 0;
     const kkmMinPoints = Math.ceil((maxPoints * MANUFACTURE_KKM_PERCENT) / 100);
     const isPassed = maxPoints > 0 && exactScorePct >= MANUFACTURE_KKM_PERCENT;

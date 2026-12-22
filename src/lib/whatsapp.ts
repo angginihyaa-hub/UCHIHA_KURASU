@@ -95,6 +95,15 @@ export function nextManufactureWhatsappNo(): number {
   }
 }
 
+export function formatPercentDetail(score: number, maxScore: number): string {
+  if (maxScore <= 0) return '0';
+  const exact = (score / maxScore) * 100;
+  const truncated = Math.floor(exact * 10 + 1e-9) / 10;
+  return Number.isInteger(truncated)
+    ? String(truncated)
+    : truncated.toFixed(1).replace('.', ',');
+}
+
 export function buildManufactureWhatsappText(
   payload: ManufactureWhatsappPayload,
 ): string {
@@ -108,7 +117,7 @@ export function buildManufactureWhatsappText(
       : cleanName || (cleanUser ? `@${cleanUser}` : 'Peserta');
 
   const exactPct = payload.maxScore > 0 ? (payload.score / payload.maxScore) * 100 : 0;
-  const pctDisplay = Math.round(exactPct);
+  const pctDisplay = formatPercentDetail(payload.score, payload.maxScore);
   // Strict KKM 80%: di bawah 80% dinyatakan Tidak Lulus
   const isPassed = payload.maxScore > 0 && exactPct >= 80;
   const keterangan = isPassed ? 'Lulus' : 'Tidak Lulus';

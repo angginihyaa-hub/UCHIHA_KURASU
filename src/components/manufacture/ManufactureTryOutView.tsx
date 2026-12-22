@@ -33,6 +33,7 @@ import {
 import { api } from '../../lib/api';
 import {
   buildManufactureWhatsappUrl,
+  formatPercentDetail,
   nextManufactureWhatsappNo,
   triggerManufactureWhatsappAutoSend,
   type ManufactureWhatsappPayload,
@@ -583,7 +584,7 @@ export const ManufactureTryOutView: React.FC<ManufactureTryOutViewProps> = ({
                         <XCircle className="w-3.5 h-3.5" />
                       )}
                       <span>
-                        {passedKkm ? 'LULUS' : 'TIDAK LULUS'} ({Math.round(exactPct)}% · KKM 80%)
+                        {passedKkm ? 'LULUS' : 'TIDAK LULUS'} ({formatPercentDetail(evaluationResult.totalScore, evaluationResult.totalQuestions)}% · KKM 80%)
                       </span>
                     </span>
                   );
