@@ -211,28 +211,68 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
     };
   }, [activeTab, homeSubView]);
 
-  const isIrodoriApproved = Boolean(isHost || user.irodoriApproved || user.role === 'admin');
-  const isManufactureApproved = Boolean(isHost || user.manufactureApproved || user.role === 'admin');
-  const isToJunbiApproved = Boolean(isHost || user.role === 'admin' || user.toJunbiApproved !== false);
+  const [liveUserAccess, setLiveUserAccess] = useState<{
+    irodoriApproved: boolean;
+    manufactureApproved: boolean;
+    toJunbiApproved: boolean;
+  }>(() => ({
+    irodoriApproved: Boolean(user.irodoriApproved),
+    manufactureApproved: Boolean(user.manufactureApproved),
+    toJunbiApproved: user.toJunbiApproved !== false,
+  }));
+
+  useEffect(() => {
+    setLiveUserAccess({
+      irodoriApproved: Boolean(user.irodoriApproved),
+      manufactureApproved: Boolean(user.manufactureApproved),
+      toJunbiApproved: user.toJunbiApproved !== false,
+    });
+  }, [user.username, user.irodoriApproved, user.manufactureApproved, user.toJunbiApproved]);
+
+  const isIrodoriApproved = Boolean(isHost || liveUserAccess.irodoriApproved || user.role === 'admin');
+  const isManufactureApproved = Boolean(isHost || liveUserAccess.manufactureApproved || user.role === 'admin');
+  const isToJunbiApproved = Boolean(isHost || user.role === 'admin' || liveUserAccess.toJunbiApproved !== false);
 
   useEffect(() => {
     let active = true;
-    api
-      .getMenuLocks()
-      .then((res) => {
-        if (active && res?.locks) setMenuLocks(res.locks);
-      })
-      .catch(() => {
-        // ignore transient network error
-      });
+    const syncMenuLocks = () => {
+      api
+        .getMenuLocks()
+        .then((res) => {
+          if (!active) return;
+          if (res?.locks) setMenuLocks(res.locks);
+          if (res?.userAccess) setLiveUserAccess(res.userAccess);
+        })
+        .catch(() => {
+          // ignore transient network error
+        });
+    };
+
+    syncMenuLocks();
+
+    const onFocus = () => syncMenuLocks();
+    const onVisibilityChange = () => {
+      if (document.visibilityState === 'visible') {
+        syncMenuLocks();
+      }
+    };
+    window.addEventListener('focus', onFocus);
+    document.addEventListener('visibilitychange', onVisibilityChange);
+    const intervalId = window.setInterval(syncMenuLocks, 15000);
+
     return () => {
       active = false;
+      window.removeEventListener('focus', onFocus);
+      document.removeEventListener('visibilitychange', onVisibilityChange);
+      window.clearInterval(intervalId);
     };
-  }, []);
+  }, [activeTab, homeSubView]);
 
   const handleToggleMenuLock = async (key: string) => {
     if (!isHost) return;
-    const nextLocked = !menuLocks[key];
+    const defaultLocked = key === 'manufacture:tryout';
+    const currentLocked = menuLocks[key] ?? defaultLocked;
+    const nextLocked = !currentLocked;
     setLockBusyKey(key);
     setMenuLocks((prev) => {
       const next = { ...prev };
@@ -269,17 +309,16 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
     setLockBusyKey(key);
     setMenuLocks((prev) => ({ ...prev, [key]: nextLocked }));
     try {
-      const bulkPromise =
-        menu === 'irodori'
-          ? api.updateStudentIrodoriAccess('__all__', approveAll)
-          : menu === 'manufacture'
-          ? api.updateStudentManufactureAccess('__all__', approveAll)
-          : api.updateStudentToJunbiAccess('__all__', approveAll);
-      const [, lockRes] = await Promise.all([
-        bulkPromise,
-        api.setMenuLock(key, nextLocked),
-      ]);
+      if (menu === 'irodori') {
+        await api.updateStudentIrodoriAccess('__all__', approveAll);
+      } else if (menu === 'manufacture') {
+        await api.updateStudentManufactureAccess('__all__', approveAll);
+      } else {
+        await api.updateStudentToJunbiAccess('__all__', approveAll);
+      }
+      const lockRes = await api.getMenuLocks();
       if (lockRes?.locks) setMenuLocks(lockRes.locks);
+      if (lockRes?.userAccess) setLiveUserAccess(lockRes.userAccess);
       if (onRefreshHostOverview) void onRefreshHostOverview();
     } catch (err) {
       setMenuLocks((prev) => ({ ...prev, [key]: currentLocked }));

@@ -5,6 +5,7 @@ import {
   Award,
   BookOpen,
   CheckCircle2,
+  ClipboardCheck,
   Eye,
   EyeOff,
   Factory,
@@ -48,6 +49,7 @@ import type {
 } from '../../types/manufacture';
 import { MenuLockButton } from '../MenuLockButton';
 import { ManufactureKotobaFlashcardView } from './ManufactureKotobaFlashcardView';
+import { ManufactureTryOutView } from './ManufactureTryOutView';
 
 export interface ManufactureHubViewProps {
   onBack: () => void;
@@ -81,7 +83,9 @@ export const ManufactureHubView: React.FC<ManufactureHubViewProps> = ({
     Record<string, ManufactureKotobaSetProgress>
   >(() => loadManufactureKotobaProgress());
   const [activeBab, setActiveBab] = useState<number | null>(null);
-  const [activeMenu, setActiveMenu] = useState<ManufactureSectionCategory | 'flashcard' | null>(null);
+  const [activeMenu, setActiveMenu] = useState<
+    ManufactureSectionCategory | 'flashcard' | 'tryout' | null
+  >(null);
   const [activeKotobaGroupId, setActiveKotobaGroupId] = useState<string | null>(null);
   const [activeKotobaSetNum, setActiveKotobaSetNum] = useState<number | null>(null);
   const [currentIndex, setCurrentIndex] = useState(0);
@@ -256,6 +260,12 @@ export const ManufactureHubView: React.FC<ManufactureHubViewProps> = ({
         onToggleMenuLock={onToggleMenuLock}
       />
     );
+  }
+
+  // ==================== 1D. SUB-SCREEN TRYOUT ====================
+  const isTryoutLocked = menuLocks['manufacture:tryout'] ?? true;
+  if (activeMenu === 'tryout' && !isKotobaSetSession && activeBab === null && (isHost || !isTryoutLocked)) {
+    return <ManufactureTryOutView onBack={() => setActiveMenu(null)} />;
   }
 
   // ==================== 1B. SUB-SCREEN PILIH SET KOTOBA (SET 1 / 5 s.d. SET 5 / 5) ====================
@@ -1066,6 +1076,72 @@ export const ManufactureHubView: React.FC<ManufactureHubViewProps> = ({
 
             <div className="w-full pt-3 border-t border-[#E5E7EB]/80 dark:border-white/10 flex items-center justify-between text-xs font-bold text-teal-600 dark:text-teal-300">
               <span>Mulai Hafalan Flashcard</span>
+              <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+            </div>
+          </div>
+
+          {/* 5. TRYOUT */}
+          <div
+            role="button"
+            tabIndex={0}
+            onClick={() => {
+              if (!isHost && isTryoutLocked) {
+                setLockedAlert('Menu TRYOUT saat ini dikunci oleh Admin.');
+                return;
+              }
+              setActiveMenu('tryout');
+            }}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                if (!isHost && isTryoutLocked) {
+                  setLockedAlert('Menu TRYOUT saat ini dikunci oleh Admin.');
+                  return;
+                }
+                setActiveMenu('tryout');
+              }
+            }}
+            className={`group cursor-pointer bento-card-interactive rounded-3xl p-5 sm:p-6 text-left flex flex-col justify-between gap-5 sm:col-span-2 ${
+              !isHost && isTryoutLocked ? 'opacity-75' : ''
+            }`}
+          >
+            <div className="flex items-start justify-between gap-3 w-full">
+              <div className="w-12 h-12 rounded-2xl bg-violet-50 dark:bg-violet-500/15 border border-violet-200 dark:border-violet-400/30 text-violet-600 dark:text-violet-300 flex items-center justify-center shrink-0">
+                <ClipboardCheck className="w-6 h-6" />
+              </div>
+              <div className="flex items-center gap-1.5">
+                {onToggleMenuLock && (
+                  <MenuLockButton
+                    isHost={isHost}
+                    locked={isTryoutLocked}
+                    busy={lockBusyKey === 'manufacture:tryout'}
+                    onToggle={() => onToggleMenuLock('manufacture:tryout')}
+                  />
+                )}
+                {!isHost && isTryoutLocked ? (
+                  <span className="px-3 py-1 rounded-full bg-amber-50 dark:bg-amber-500/15 border border-amber-200 text-amber-700 dark:text-amber-300 text-xs font-bold inline-flex items-center gap-1">
+                    <Lock className="w-3 h-3" />
+                    <span>Terkunci</span>
+                  </span>
+                ) : (
+                  <span className="px-3 py-1 rounded-full bg-violet-50 dark:bg-violet-500/15 border border-violet-200 dark:border-violet-400/30 text-violet-700 dark:text-violet-300 text-xs font-extrabold font-mono-tabular">
+                    20 Set · 50 Soal / Set
+                  </span>
+                )}
+              </div>
+            </div>
+
+            <div className="space-y-1">
+              <h2 className="text-xl font-extrabold text-[#1E2238] dark:text-white tracking-tight">
+                TRYOUT
+              </h2>
+              <p className="text-xs sm:text-sm text-[#64748B] dark:text-zinc-400">
+                模擬試験 · Simulasi Try Out Resmi SSW Manufaktur Set 1–20 (40 Teori + 10 Praktik)
+              </p>
+            </div>
+
+            <div className="w-full pt-3 border-t border-[#E5E7EB]/80 dark:border-white/10 flex items-center justify-between text-xs font-bold text-violet-600 dark:text-violet-300">
+              <span>Buka Daftar 20 Set Try Out</span>
               <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
             </div>
           </div>

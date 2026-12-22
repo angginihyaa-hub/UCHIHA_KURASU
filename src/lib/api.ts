@@ -359,7 +359,14 @@ export const api = {
     ),
 
   getMenuLocks: () =>
-    request<{ locks: Record<string, boolean> }>('/api/menu-locks'),
+    request<{
+      locks: Record<string, boolean>;
+      userAccess?: {
+        irodoriApproved: boolean;
+        manufactureApproved: boolean;
+        toJunbiApproved: boolean;
+      };
+    }>('/api/menu-locks'),
 
   setMenuLock: (key: string, locked: boolean) =>
     request<{

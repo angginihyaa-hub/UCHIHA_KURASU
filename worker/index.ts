@@ -1772,10 +1772,55 @@ async function saveMenuLocks(
   }
 }
 
+async function updateStudentsInBatches(
+  supabase: ReturnType<typeof getSupabase>,
+  rows: Array<{ username: string; saved_drafts: Record<string, unknown> | null }>,
+  buildNextDrafts: (current: Record<string, unknown>) => Record<string, unknown>,
+): Promise<void> {
+  const BATCH_SIZE = 5;
+  for (let i = 0; i < rows.length; i += BATCH_SIZE) {
+    const chunk = rows.slice(i, i + BATCH_SIZE);
+    const results = await Promise.all(
+      chunk.map((row) =>
+        supabase
+          .from('students')
+          .update({ saved_drafts: buildNextDrafts(row.saved_drafts || {}) })
+          .eq('username', row.username),
+      ),
+    );
+    const failed = results.find((res) => res.error);
+    if (failed?.error) {
+      throw new Error(failed.error.message);
+    }
+  }
+}
+
 app.get('/api/menu-locks', requireAuth(), async (c) => {
+  const auth = c.get('auth');
   const supabase = getSupabase(c.env);
   const locks = await loadMenuLocks(supabase);
-  return c.json({ locks });
+
+  let userAccess = {
+    irodoriApproved: true,
+    manufactureApproved: true,
+    toJunbiApproved: true,
+  };
+
+  if (auth.role === 'student') {
+    const { data: student } = await supabase
+      .from('students')
+      .select('saved_drafts')
+      .eq('username', auth.username)
+      .maybeSingle<{ saved_drafts: Record<string, unknown> | null }>();
+    const drafts = student?.saved_drafts || {};
+    userAccess = {
+      irodoriApproved: Boolean(drafts[IRODORI_APPROVAL_DRAFT_KEY]),
+      manufactureApproved: Boolean(drafts[MANUFACTURE_APPROVAL_DRAFT_KEY]),
+      toJunbiApproved: drafts[TO_JUNBI_LOCKED_DRAFT_KEY] !== true,
+    };
+  }
+
+  return c.json({ locks, userAccess });
 });
 
 app.post('/api/admin/menu-locks', requireAuth('admin'), async (c) => {
@@ -1823,6 +1868,7 @@ app.post('/api/manufacture/submit-score', requireAuth(), async (c) => {
   const payload = {
     source: 'UCHIHA_KURASU_MANUFACTURE',
     username: auth.username,
+    nama: fullName,
     fullName,
     name: fullName,
     role: auth.role,
@@ -1846,8 +1892,20 @@ app.post('/api/manufacture/submit-score', requireAuth(), async (c) => {
       body: JSON.stringify(payload),
       redirect: 'follow',
     });
-    if (!res.ok) {
-      return c.json({ ok: true, synced: false, statusCode: res.status });
+    const rawText = await res.text().catch(() => '');
+    let parsed: { ok?: boolean; error?: string } | null = null;
+    try {
+      parsed = rawText ? (JSON.parse(rawText) as { ok?: boolean; error?: string }) : null;
+    } catch {
+      parsed = null;
+    }
+    if (!res.ok || parsed?.ok === false) {
+      return c.json({
+        ok: true,
+        synced: false,
+        statusCode: res.status,
+        error: parsed?.error || `HTTP ${res.status}`,
+      });
     }
     return c.json({ ok: true, synced: true });
   } catch (err) {
@@ -1872,22 +1930,29 @@ app.post('/api/admin/students/:username/irodori-access', requireAuth('admin'), a
     if (fetchErr) {
       return c.json({ error: fetchErr.message }, 500);
     }
-    await Promise.all(
-      (allStudents || []).map((row) => {
-        const nextDrafts: Record<string, unknown> = {
-          ...((row as { saved_drafts: Record<string, unknown> | null }).saved_drafts || {}),
-        };
-        if (approved) {
-          nextDrafts[IRODORI_APPROVAL_DRAFT_KEY] = true;
-        } else {
-          delete nextDrafts[IRODORI_APPROVAL_DRAFT_KEY];
-        }
-        return supabase
-          .from('students')
-          .update({ saved_drafts: nextDrafts })
-          .eq('username', (row as { username: string }).username);
-      }),
-    );
+    try {
+      await updateStudentsInBatches(
+        supabase,
+        (allStudents || []) as Array<{ username: string; saved_drafts: Record<string, unknown> | null }>,
+        (current) => {
+          const nextDrafts: Record<string, unknown> = { ...current };
+          if (approved) {
+            nextDrafts[IRODORI_APPROVAL_DRAFT_KEY] = true;
+          } else {
+            delete nextDrafts[IRODORI_APPROVAL_DRAFT_KEY];
+          }
+          return nextDrafts;
+        },
+      );
+      const locks = await loadMenuLocks(supabase);
+      locks['root:irodori'] = !approved;
+      await saveMenuLocks(supabase, locks);
+    } catch (err) {
+      return c.json(
+        { error: err instanceof Error ? err.message : 'Gagal memperbarui akses Irodori.' },
+        500,
+      );
+    }
     return c.json({
       ok: true,
       irodoriApproved: approved,
@@ -1945,22 +2010,29 @@ app.post('/api/admin/students/:username/manufacture-access', requireAuth('admin'
     if (fetchErr) {
       return c.json({ error: fetchErr.message }, 500);
     }
-    await Promise.all(
-      (allStudents || []).map((row) => {
-        const nextDrafts: Record<string, unknown> = {
-          ...((row as { saved_drafts: Record<string, unknown> | null }).saved_drafts || {}),
-        };
-        if (approved) {
-          nextDrafts[MANUFACTURE_APPROVAL_DRAFT_KEY] = true;
-        } else {
-          delete nextDrafts[MANUFACTURE_APPROVAL_DRAFT_KEY];
-        }
-        return supabase
-          .from('students')
-          .update({ saved_drafts: nextDrafts })
-          .eq('username', (row as { username: string }).username);
-      }),
-    );
+    try {
+      await updateStudentsInBatches(
+        supabase,
+        (allStudents || []) as Array<{ username: string; saved_drafts: Record<string, unknown> | null }>,
+        (current) => {
+          const nextDrafts: Record<string, unknown> = { ...current };
+          if (approved) {
+            nextDrafts[MANUFACTURE_APPROVAL_DRAFT_KEY] = true;
+          } else {
+            delete nextDrafts[MANUFACTURE_APPROVAL_DRAFT_KEY];
+          }
+          return nextDrafts;
+        },
+      );
+      const locks = await loadMenuLocks(supabase);
+      locks['root:manufacture'] = !approved;
+      await saveMenuLocks(supabase, locks);
+    } catch (err) {
+      return c.json(
+        { error: err instanceof Error ? err.message : 'Gagal memperbarui akses Manufacture.' },
+        500,
+      );
+    }
     return c.json({
       ok: true,
       manufactureApproved: approved,
@@ -2018,22 +2090,29 @@ app.post('/api/admin/students/:username/to-junbi-access', requireAuth('admin'), 
     if (fetchErr) {
       return c.json({ error: fetchErr.message }, 500);
     }
-    await Promise.all(
-      (allStudents || []).map((row) => {
-        const nextDrafts: Record<string, unknown> = {
-          ...((row as { saved_drafts: Record<string, unknown> | null }).saved_drafts || {}),
-        };
-        if (approved) {
-          delete nextDrafts[TO_JUNBI_LOCKED_DRAFT_KEY];
-        } else {
-          nextDrafts[TO_JUNBI_LOCKED_DRAFT_KEY] = true;
-        }
-        return supabase
-          .from('students')
-          .update({ saved_drafts: nextDrafts })
-          .eq('username', (row as { username: string }).username);
-      }),
-    );
+    try {
+      await updateStudentsInBatches(
+        supabase,
+        (allStudents || []) as Array<{ username: string; saved_drafts: Record<string, unknown> | null }>,
+        (current) => {
+          const nextDrafts: Record<string, unknown> = { ...current };
+          if (approved) {
+            delete nextDrafts[TO_JUNBI_LOCKED_DRAFT_KEY];
+          } else {
+            nextDrafts[TO_JUNBI_LOCKED_DRAFT_KEY] = true;
+          }
+          return nextDrafts;
+        },
+      );
+      const locks = await loadMenuLocks(supabase);
+      locks['root:to-junbi'] = !approved;
+      await saveMenuLocks(supabase, locks);
+    } catch (err) {
+      return c.json(
+        { error: err instanceof Error ? err.message : 'Gagal memperbarui akses TO 準備.' },
+        500,
+      );
+    }
     return c.json({
       ok: true,
       toJunbiApproved: approved,

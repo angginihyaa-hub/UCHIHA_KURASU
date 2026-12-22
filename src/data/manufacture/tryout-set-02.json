@@ -1,0 +1,743 @@
+{
+  "setId": "to-ssw-set-02",
+  "setNumber": 2,
+  "title": "Try Out SSW Manufaktur — Set 2",
+  "subtitleJp": "製造分野特定技能1号評価試験（機械金属加工区分）模擬試験",
+  "totalQuestions": 50,
+  "scoring": {
+    "pointsPerQuestion": 1,
+    "teoriMax": 40,
+    "praktikMax": 10,
+    "totalMax": 50
+  },
+  "questions": [
+    {
+      "id": "to-ssw-s02-01",
+      "number": 1,
+      "section": "teori",
+      "chapterRef": 6,
+      "questionJp": "ハイトゲージは、定盤（じょうばん）を使わずに手で持って測定（そくてい）する。",
+      "options": [
+        { "key": "A", "text": "A. 正しい（ただしい）" },
+        { "key": "B", "text": "B. 間違っている（まちがっている）" }
+      ],
+      "answer": "B",
+      "translationId": "Height gauge dipakai dengan dipegang tangan tanpa meja rata.",
+      "explanationId": "Height gauge dipakai di atas meja rata (定盤)."
+    },
+    {
+      "id": "to-ssw-s02-02",
+      "number": 2,
+      "section": "teori",
+      "chapterRef": 9,
+      "questionJp": "同じ体積（たいせき）であれば、鉄（てつ）のほうがアルミニウムより重い。",
+      "options": [
+        { "key": "A", "text": "A. 正しい（ただしい）" },
+        { "key": "B", "text": "B. 間違っている（まちがっている）" }
+      ],
+      "answer": "A",
+      "translationId": "Pada volume sama, besi lebih berat dari aluminium.",
+      "explanationId": "Benar."
+    },
+    {
+      "id": "to-ssw-s02-03",
+      "number": 3,
+      "section": "teori",
+      "chapterRef": 9,
+      "questionJp": "金属の光沢（こうたく）は、さびができると失われる。",
+      "options": [
+        { "key": "A", "text": "A. 正しい（ただしい）" },
+        { "key": "B", "text": "B. 間違っている（まちがっている）" }
+      ],
+      "answer": "A",
+      "translationId": "Kilap logam hilang jika timbul karat.",
+      "explanationId": "Benar."
+    },
+    {
+      "id": "to-ssw-s02-04",
+      "number": 4,
+      "section": "teori",
+      "chapterRef": 8,
+      "questionJp": "会社のルールは、過去の事故から得られた教訓（きょうくん）に基づいて作られている。",
+      "options": [
+        { "key": "A", "text": "A. 正しい（ただしい）" },
+        { "key": "B", "text": "B. 間違っている（まちがっている）" }
+      ],
+      "answer": "A",
+      "translationId": "Aturan perusahaan dibuat berdasarkan pelajaran dari kecelakaan masa lalu.",
+      "explanationId": "Benar."
+    },
+    {
+      "id": "to-ssw-s02-05",
+      "number": 5,
+      "section": "teori",
+      "chapterRef": 4,
+      "questionJp": "同じ体積なら、銅（どう）は金（きん）より重い。",
+      "options": [
+        { "key": "A", "text": "A. 正しい（ただしい）" },
+        { "key": "B", "text": "B. 間違っている（まちがっている）" }
+      ],
+      "answer": "B",
+      "translationId": "Pada volume sama, tembaga lebih berat dari emas.",
+      "explanationId": "Emas (19,32) lebih berat."
+    },
+    {
+      "id": "to-ssw-s02-06",
+      "number": 6,
+      "section": "teori",
+      "chapterRef": 4,
+      "questionJp": "pH12の水溶液（すいようえき）は、pH9の水溶液よりアルカリ性が強い。",
+      "options": [
+        { "key": "A", "text": "A. 正しい（ただしい）" },
+        { "key": "B", "text": "B. 間違っている（まちがっている）" }
+      ],
+      "answer": "A",
+      "translationId": "Larutan pH 12 lebih kuat basanya dari larutan pH 9.",
+      "explanationId": "Benar, nilai lebih besar = basa lebih kuat."
+    },
+    {
+      "id": "to-ssw-s02-07",
+      "number": 7,
+      "section": "teori",
+      "chapterRef": 5,
+      "questionJp": "1,000個生産して不適合品が5個のとき、不適合品率は0.5%である。",
+      "options": [
+        { "key": "A", "text": "A. 正しい（ただしい）" },
+        { "key": "B", "text": "B. 間違っている（まちがっている）" }
+      ],
+      "answer": "A",
+      "translationId": "Produksi 1.000, cacat 5, rasio cacat 0,5%.",
+      "explanationId": "5 ÷ 1000 × 100 = 0,5%."
+    },
+    {
+      "id": "to-ssw-s02-08",
+      "number": 8,
+      "section": "teori",
+      "chapterRef": 3,
+      "questionJp": "パレート図（パレートず）を見ると、どの不良が最も多いかが分かる。",
+      "options": [
+        { "key": "A", "text": "A. 正しい（ただしい）" },
+        { "key": "B", "text": "B. 間違っている（まちがっている）" }
+      ],
+      "answer": "A",
+      "translationId": "Dengan diagram Pareto, bisa diketahui cacat mana yang paling banyak.",
+      "explanationId": "Benar."
+    },
+    {
+      "id": "to-ssw-s02-09",
+      "number": 9,
+      "section": "teori",
+      "chapterRef": 2,
+      "questionJp": "上司に報告（ほうこく）するときは、結論（けつろん）を最後に言うようにする。",
+      "options": [
+        { "key": "A", "text": "A. 正しい（ただしい）" },
+        { "key": "B", "text": "B. 間違っている（まちがっている）" }
+      ],
+      "answer": "B",
+      "translationId": "Saat melapor ke atasan, kesimpulan disampaikan paling akhir.",
+      "explanationId": "Modul mengajarkan: bicara dengan jelas, fokus pada poin, dan kesimpulan disampaikan lebih dulu (結論は先に)."
+    },
+    {
+      "id": "to-ssw-s02-10",
+      "number": 10,
+      "section": "teori",
+      "chapterRef": 2,
+      "questionJp": "広域避難場所（こういきひなんばしょ）は、地震に伴う大規模な火災から身を守るための大きなオープンスペースである。",
+      "options": [
+        { "key": "A", "text": "A. 正しい（ただしい）" },
+        { "key": "B", "text": "B. 間違っている（まちがっている）" }
+      ],
+      "answer": "A",
+      "translationId": "Tempat evakuasi wilayah luas adalah ruang terbuka besar untuk melindungi diri dari kebakaran besar akibat gempa.",
+      "explanationId": "Benar."
+    },
+    {
+      "id": "to-ssw-s02-11",
+      "number": 11,
+      "section": "teori",
+      "chapterRef": 3,
+      "questionJp": "管理項目（かんりこうもく）が基準から外れたときは、ラインを停止したり上司に報告したりする。",
+      "options": [
+        { "key": "A", "text": "A. 正しい（ただしい）" },
+        { "key": "B", "text": "B. 間違っている（まちがっている）" }
+      ],
+      "answer": "A",
+      "translationId": "Kalau item kendali keluar dari standar, jalur dihentikan atau dilaporkan ke atasan.",
+      "explanationId": "Benar, ini 異常時の処置."
+    },
+    {
+      "id": "to-ssw-s02-12",
+      "number": 12,
+      "section": "teori",
+      "chapterRef": 6,
+      "questionJp": "デプスゲージは、深さを測定する測定器である。",
+      "options": [
+        { "key": "A", "text": "A. 正しい（ただしい）" },
+        { "key": "B", "text": "B. 間違っている（まちがっている）" }
+      ],
+      "answer": "A",
+      "translationId": "Depth gauge adalah alat ukur kedalaman.",
+      "explanationId": "Benar."
+    },
+    {
+      "id": "to-ssw-s02-13",
+      "number": 13,
+      "section": "teori",
+      "chapterRef": 5,
+      "questionJp": "全数検査（ぜんすうけんさ）で破壊検査（はかいけんさ）を行うことはない。",
+      "options": [
+        { "key": "A", "text": "A. 正しい（ただしい）" },
+        { "key": "B", "text": "B. 間違っている（まちがっている）" }
+      ],
+      "answer": "A",
+      "translationId": "Inspeksi merusak tidak pernah dilakukan sebagai inspeksi 100%.",
+      "explanationId": "Benar, kalau dirusak semua tidak ada produk tersisa (latihan 5-2)."
+    },
+    {
+      "id": "to-ssw-s02-14",
+      "number": 14,
+      "section": "teori",
+      "chapterRef": 4,
+      "questionJp": "燃焼（ねんしょう）は、物質が酸素を失って熱を出す反応である。",
+      "options": [
+        { "key": "A", "text": "A. 正しい（ただしい）" },
+        { "key": "B", "text": "B. 間違っている（まちがっている）" }
+      ],
+      "answer": "B",
+      "translationId": "Pembakaran adalah reaksi zat kehilangan oksigen dan mengeluarkan panas.",
+      "explanationId": "Pembakaran adalah bergabung cepat dengan oksigen."
+    },
+    {
+      "id": "to-ssw-s02-15",
+      "number": 15,
+      "section": "teori",
+      "chapterRef": 2,
+      "questionJp": "トラブルが発生したときや分からないことがあるときは、「相談（そうだん）」をする。",
+      "options": [
+        { "key": "A", "text": "A. 正しい（ただしい）" },
+        { "key": "B", "text": "B. 間違っている（まちがっている）" }
+      ],
+      "answer": "A",
+      "translationId": "Saat terjadi masalah atau ada hal yang tidak dimengerti, lakukan \"soudan\".",
+      "explanationId": "Benar."
+    },
+    {
+      "id": "to-ssw-s02-16",
+      "number": 16,
+      "section": "teori",
+      "chapterRef": 8,
+      "questionJp": "フォークリフトは、運転の仕方を見て覚えれば、資格がなくても運転してよい。",
+      "options": [
+        { "key": "A", "text": "A. 正しい（ただしい）" },
+        { "key": "B", "text": "B. 間違っている（まちがっている）" }
+      ],
+      "answer": "B",
+      "translationId": "Forklift boleh dikemudikan tanpa lisensi kalau sudah melihat dan hafal caranya.",
+      "explanationId": "Wajib lisensi/pendidikan yang ditentukan negara."
+    },
+    {
+      "id": "to-ssw-s02-17",
+      "number": 17,
+      "section": "teori",
+      "chapterRef": 3,
+      "questionJp": "「作業時間」と「不良品数」に相関関係（そうかんかんけい）があるかを調べるには、パレート図を使う。",
+      "options": [
+        { "key": "A", "text": "A. 正しい（ただしい）" },
+        { "key": "B", "text": "B. 間違っている（まちがっている）" }
+      ],
+      "answer": "B",
+      "translationId": "Untuk menyelidiki korelasi \"waktu kerja\" dan \"jumlah cacat\", dipakai diagram Pareto.",
+      "explanationId": "Dipakai 散布図."
+    },
+    {
+      "id": "to-ssw-s02-18",
+      "number": 18,
+      "section": "teori",
+      "chapterRef": 2,
+      "questionJp": "広域避難場所は、地震のときに建物の中で避難する場所である。",
+      "options": [
+        { "key": "A", "text": "A. 正しい（ただしい）" },
+        { "key": "B", "text": "B. 間違っている（まちがっている）" }
+      ],
+      "answer": "B",
+      "translationId": "Tempat evakuasi wilayah luas adalah tempat berlindung di dalam gedung saat gempa.",
+      "explanationId": "Tempat evakuasi wilayah luas adalah ruang terbuka besar untuk berlindung dari kebakaran besar akibat gempa."
+    },
+    {
+      "id": "to-ssw-s02-19",
+      "number": 19,
+      "section": "teori",
+      "chapterRef": 8,
+      "questionJp": "清掃を省いた「整理」「整頓」「清潔」「躾（しつけ）」は、4Sといわれる。",
+      "options": [
+        { "key": "A", "text": "A. 正しい（ただしい）" },
+        { "key": "B", "text": "B. 間違っている（まちがっている）" }
+      ],
+      "answer": "B",
+      "translationId": "Tanpa seisou, seiri-seiton-seiketsu-shitsuke disebut 4S.",
+      "explanationId": "4S adalah tanpa 躾."
+    },
+    {
+      "id": "to-ssw-s02-20",
+      "number": 20,
+      "section": "teori",
+      "chapterRef": 3,
+      "questionJp": "熱力学温度のSI単位は、ケルビン（K）である。",
+      "options": [
+        { "key": "A", "text": "A. 正しい（ただしい）" },
+        { "key": "B", "text": "B. 間違っている（まちがっている）" }
+      ],
+      "answer": "A",
+      "translationId": "Satuan SI suhu termodinamika adalah kelvin (K).",
+      "explanationId": "Benar."
+    },
+    {
+      "id": "to-ssw-s02-21",
+      "number": 21,
+      "section": "teori",
+      "chapterRef": 5,
+      "questionJp": "抜取検査（ぬきとりけんさ）は、少しの不適合品が混じる可能性が許容できる場合に行う。",
+      "options": [
+        { "key": "A", "text": "A. 正しい（ただしい）" },
+        { "key": "B", "text": "B. 間違っている（まちがっている）" }
+      ],
+      "answer": "A",
+      "translationId": "Inspeksi sampling dilakukan bila kemungkinan sedikit cacat tercampur masih bisa diterima.",
+      "explanationId": "Benar."
+    },
+    {
+      "id": "to-ssw-s02-22",
+      "number": 22,
+      "section": "teori",
+      "chapterRef": 3,
+      "questionJp": "標準化（ひょうじゅんか）をすると、作業の無駄が増える。",
+      "options": [
+        { "key": "A", "text": "A. 正しい（ただしい）" },
+        { "key": "B", "text": "B. 間違っている（まちがっている）" }
+      ],
+      "answer": "B",
+      "translationId": "Dengan standardisasi, pemborosan kerja bertambah.",
+      "explanationId": "Prosedur seragam justru menghilangkan pemborosan."
+    },
+    {
+      "id": "to-ssw-s02-23",
+      "number": 23,
+      "section": "teori",
+      "chapterRef": 5,
+      "questionJp": "ロックウェル硬さは、どの材料でも同じスケールを使う。",
+      "options": [
+        { "key": "A", "text": "A. 正しい（ただしい）" },
+        { "key": "B", "text": "B. 間違っている（まちがっている）" }
+      ],
+      "answer": "B",
+      "translationId": "Kekerasan Rockwell memakai skala yang sama untuk semua bahan.",
+      "explanationId": "Skala dipilih sesuai kekuatan bahan (A sampai K)."
+    },
+    {
+      "id": "to-ssw-s02-24",
+      "number": 24,
+      "section": "teori",
+      "chapterRef": 7,
+      "questionJp": "寸法は、なるべく正面図に集中して指示する。",
+      "options": [
+        { "key": "A", "text": "A. 正しい（ただしい）" },
+        { "key": "B", "text": "B. 間違っている（まちがっている）" }
+      ],
+      "answer": "A",
+      "translationId": "Dimensi sebisa mungkin dipusatkan di pandangan depan.",
+      "explanationId": "Benar."
+    },
+    {
+      "id": "to-ssw-s02-25",
+      "number": 25,
+      "section": "teori",
+      "chapterRef": 7,
+      "questionJp": "倍尺（ばいしゃく）は、1:xのように表す。",
+      "options": [
+        { "key": "A", "text": "A. 正しい（ただしい）" },
+        { "key": "B", "text": "B. 間違っている（まちがっている）" }
+      ],
+      "answer": "B",
+      "translationId": "Skala perbesaran ditulis 1:x.",
+      "explanationId": "倍尺 ditulis x:1. 1:x adalah 縮尺."
+    },
+    {
+      "id": "to-ssw-s02-26",
+      "number": 26,
+      "section": "teori",
+      "chapterRef": 10,
+      "questionJp": "抵抗（ていこう）は、電気の流れを妨げる部品である。",
+      "options": [
+        { "key": "A", "text": "A. 正しい（ただしい）" },
+        { "key": "B", "text": "B. 間違っている（まちがっている）" }
+      ],
+      "answer": "A",
+      "translationId": "Resistor adalah komponen yang menghambat aliran listrik.",
+      "explanationId": "Benar (latihan 10-4)."
+    },
+    {
+      "id": "to-ssw-s02-27",
+      "number": 27,
+      "section": "teori",
+      "chapterRef": 2,
+      "questionJp": "知らない機械でも、使い方が分かりそうなら、自分で動かしてみてよい。",
+      "options": [
+        { "key": "A", "text": "A. 正しい（ただしい）" },
+        { "key": "B", "text": "B. 間違っている（まちがっている）" }
+      ],
+      "answer": "B",
+      "translationId": "Mesin yang belum dikenal boleh dicoba dijalankan sendiri kalau cara pakainya kelihatan mudah.",
+      "explanationId": "Mesin atau alat yang belum dikenal tidak boleh disentuh sembarangan. Selalu tanya atasan dulu."
+    },
+    {
+      "id": "to-ssw-s02-28",
+      "number": 28,
+      "section": "teori",
+      "chapterRef": 10,
+      "questionJp": "感電している人を引き離すときは、金属の棒を使う。",
+      "options": [
+        { "key": "A", "text": "A. 正しい（ただしい）" },
+        { "key": "B", "text": "B. 間違っている（まちがっている）" }
+      ],
+      "answer": "B",
+      "translationId": "Untuk menarik orang yang tersengat, pakai batang logam.",
+      "explanationId": "Pakai benda yang tidak menghantar listrik, seperti kayu."
+    },
+    {
+      "id": "to-ssw-s02-29",
+      "number": 29,
+      "section": "teori",
+      "chapterRef": 4,
+      "questionJp": "交流（こうりゅう）は、周期的に流れる向きを変える。",
+      "options": [
+        { "key": "A", "text": "A. 正しい（ただしい）" },
+        { "key": "B", "text": "B. 間違っている（まちがっている）" }
+      ],
+      "answer": "A",
+      "translationId": "Arus bolak-balik berubah arah secara berkala.",
+      "explanationId": "Benar."
+    },
+    {
+      "id": "to-ssw-s02-30",
+      "number": 30,
+      "section": "teori",
+      "chapterRef": 10,
+      "questionJp": "熱間圧延（ねっかんあつえん）は、冷めるときに縮まないので、正確な大きさにしやすい。",
+      "options": [
+        { "key": "A", "text": "A. 正しい（ただしい）" },
+        { "key": "B", "text": "B. 間違っている（まちがっている）" }
+      ],
+      "answer": "B",
+      "translationId": "Rolling panas tidak menyusut saat dingin, jadi mudah mendapat ukuran tepat.",
+      "explanationId": "Menyusut saat dingin, sulit tepat ukurannya."
+    },
+    {
+      "id": "to-ssw-s02-31",
+      "number": 31,
+      "section": "teori",
+      "chapterRef": 9,
+      "questionJp": "焼入れ（やきいれ）では、加熱した金属を空気中でゆっくり冷やす。",
+      "options": [
+        { "key": "A", "text": "A. 正しい（ただしい）" },
+        { "key": "B", "text": "B. 間違っている（まちがっている）" }
+      ],
+      "answer": "B",
+      "translationId": "Pada quenching, logam panas didinginkan perlahan di udara.",
+      "explanationId": "Didinginkan cepat dengan air atau oli."
+    },
+    {
+      "id": "to-ssw-s02-32",
+      "number": 32,
+      "section": "teori",
+      "chapterRef": 6,
+      "questionJp": "ノギスは、外側の寸法だけを測る測定器である。",
+      "options": [
+        { "key": "A", "text": "A. 正しい（ただしい）" },
+        { "key": "B", "text": "B. 間違っている（まちがっている）" }
+      ],
+      "answer": "B",
+      "translationId": "Jangka sorong hanya mengukur dimensi luar.",
+      "explanationId": "Bisa dimensi luar, dalam, dan kedalaman."
+    },
+    {
+      "id": "to-ssw-s02-33",
+      "number": 33,
+      "section": "teori",
+      "chapterRef": 6,
+      "questionJp": "検査を楽にする、計測器やサンプルを固定する道具を、補助具や治具（じぐ）という。",
+      "options": [
+        { "key": "A", "text": "A. 正しい（ただしい）" },
+        { "key": "B", "text": "B. 間違っている（まちがっている）" }
+      ],
+      "answer": "A",
+      "translationId": "Alat yang memudahkan inspeksi dengan menahan alat ukur atau sampel disebut alat bantu atau jig.",
+      "explanationId": "Benar."
+    },
+    {
+      "id": "to-ssw-s02-34",
+      "number": 34,
+      "section": "teori",
+      "chapterRef": 8,
+      "questionJp": "玉掛け（たまかけ）とは、高い場所で命綱をつけて作業することである。",
+      "options": [
+        { "key": "A", "text": "A. 正しい（ただしい）" },
+        { "key": "B", "text": "B. 間違っている（まちがっている）" }
+      ],
+      "answer": "B",
+      "translationId": "Tamakake adalah bekerja di ketinggian dengan memakai tali pengaman.",
+      "explanationId": "Tamakake = mengaitkan/melepas barang di kait crane."
+    },
+    {
+      "id": "to-ssw-s02-35",
+      "number": 35,
+      "section": "teori",
+      "chapterRef": 5,
+      "questionJp": "不適合品のかず数が不合格判定数以上でも、そのロットは合格になる。",
+      "options": [
+        { "key": "A", "text": "A. 正しい（ただしい）" },
+        { "key": "B", "text": "B. 間違っている（まちがっている）" }
+      ],
+      "answer": "B",
+      "translationId": "Walaupun jumlah cacat sama atau di atas angka penolakan, lot itu lulus.",
+      "explanationId": "Lot itu tidak lulus."
+    },
+    {
+      "id": "to-ssw-s02-36",
+      "number": 36,
+      "section": "teori",
+      "chapterRef": 7,
+      "questionJp": "部材の端をいろいろな形に仕上げた、溶接のための形状を開先（かいさき）という。",
+      "options": [
+        { "key": "A", "text": "A. 正しい（ただしい）" },
+        { "key": "B", "text": "B. 間違っている（まちがっている）" }
+      ],
+      "answer": "A",
+      "translationId": "Bentuk ujung bahan yang disiapkan untuk pengelasan disebut kampuh (kaisaki).",
+      "explanationId": "Benar."
+    },
+    {
+      "id": "to-ssw-s02-37",
+      "number": 37,
+      "section": "teori",
+      "chapterRef": 9,
+      "questionJp": "鍛造（たんぞう）は、溶かした金属を砂の型に流し込む加工である。",
+      "options": [
+        { "key": "A", "text": "A. 正しい（ただしい）" },
+        { "key": "B", "text": "B. 間違っている（まちがっている）" }
+      ],
+      "answer": "B",
+      "translationId": "Tempa adalah menuang logam cair ke cetakan pasir.",
+      "explanationId": "Itu 鋳造. Tempa = memukul logam panas."
+    },
+    {
+      "id": "to-ssw-s02-38",
+      "number": 38,
+      "section": "teori",
+      "chapterRef": 10,
+      "questionJp": "漏電（ろうでん）が起きたときに、漏れた電気を地面に逃がすため、アース（接地・せっち）を行う。",
+      "options": [
+        { "key": "A", "text": "A. 正しい（ただしい）" },
+        { "key": "B", "text": "B. 間違っている（まちがっている）" }
+      ],
+      "answer": "A",
+      "translationId": "Ground dipasang untuk mengalirkan listrik bocor ke tanah saat terjadi kebocoran.",
+      "explanationId": "Benar (latihan 10-2)."
+    },
+    {
+      "id": "to-ssw-s02-39",
+      "number": 39,
+      "section": "teori",
+      "chapterRef": 7,
+      "questionJp": "溶接記号（ようせつきごう）は、データムと公差値からなる。",
+      "options": [
+        { "key": "A", "text": "A. 正しい（ただしい）" },
+        { "key": "B", "text": "B. 間違っている（まちがっている）" }
+      ],
+      "answer": "B",
+      "translationId": "Simbol las terdiri dari datum dan nilai toleransi.",
+      "explanationId": "Simbol las terdiri dari garis dasar dan simbol dasar."
+    },
+    {
+      "id": "to-ssw-s02-40",
+      "number": 40,
+      "section": "teori",
+      "chapterRef": 8,
+      "questionJp": "設計から出荷まで、すべての工程で全員が同じやり方で作業すると、品質は安定する。",
+      "options": [
+        { "key": "A", "text": "A. 正しい（ただしい）" },
+        { "key": "B", "text": "B. 間違っている（まちがっている）" }
+      ],
+      "answer": "A",
+      "translationId": "Kalau semua bekerja dengan cara sama di semua proses dari desain sampai pengiriman, kualitas stabil.",
+      "explanationId": "Benar."
+    },
+    {
+      "id": "to-ssw-s02-41",
+      "number": 41,
+      "section": "praktik",
+      "chapterRef": 3,
+      "questionJp": "図の管理図で、異常と判断されるのは何番目のデータか。正しいものを選びなさい。",
+      "imagePath": "/images/manufacture-to/set-02/q41.png",
+      "options": [
+        { "key": "A", "text": "A. 8番目" },
+        { "key": "B", "text": "B. 6番目" },
+        { "key": "C", "text": "C. 2番目" },
+        { "key": "D", "text": "D. 7番目" }
+      ],
+      "answer": "D",
+      "translationId": "Pada control chart, data ke berapa yang dinilai abnormal?",
+      "explanationId": "Data ke-7 keluar dari garis kendali bawah → abnormal (Bab 3: 管理図)."
+    },
+    {
+      "id": "to-ssw-s02-42",
+      "number": 42,
+      "section": "praktik",
+      "chapterRef": 3,
+      "questionJp": "図の棒グラフの不良の合計件数として正しいものを選びなさい。",
+      "imagePath": "/images/manufacture-to/set-02/q42.png",
+      "options": [
+        { "key": "A", "text": "A. 128件" },
+        { "key": "B", "text": "B. 47件" },
+        { "key": "C", "text": "C. 115件" },
+        { "key": "D", "text": "D. 138件" }
+      ],
+      "answer": "A",
+      "translationId": "Berapa total jumlah cacat pada grafik batang?",
+      "explanationId": "47 + 40 + 28 + 13 = 128 kasus (Bab 3)."
+    },
+    {
+      "id": "to-ssw-s02-43",
+      "number": 43,
+      "section": "praktik",
+      "chapterRef": 5,
+      "questionJp": "2,500個のロットから125個のサンプルを抜き取って検査したところ、不適合品が3個見つかった。推定される不適合品率として正しいものを選びなさい。",
+      "options": [
+        { "key": "A", "text": "A. 0.24%" },
+        { "key": "B", "text": "B. 0.12%" },
+        { "key": "C", "text": "C. 24%" },
+        { "key": "D", "text": "D. 2.4%" }
+      ],
+      "answer": "D",
+      "translationId": "Dari lot 2,500 buah diambil 125 sampel, ditemukan 3 cacat. Berapa rasio cacat yang diperkirakan?",
+      "explanationId": "Rasio cacat = 3 ÷ 125 × 100 = 2.4% (dihitung dari sampel, Bab 5)."
+    },
+    {
+      "id": "to-ssw-s02-44",
+      "number": 44,
+      "section": "praktik",
+      "chapterRef": 5,
+      "questionJp": "抜取検査の結果が表のようになった。このロットの判定として正しいものを選びなさい。（サンプル数32、合格判定数3、不合格判定数4、見つかった不適合品3）",
+      "options": [
+        { "key": "A", "text": "A. 合格" },
+        { "key": "B", "text": "B. 不合格" },
+        { "key": "C", "text": "C. もう一度同じサンプルを検査する" },
+        { "key": "D", "text": "D. 作業者が自分で判断する" }
+      ],
+      "answer": "A",
+      "translationId": "Hasil inspeksi sampling seperti tabel. Bagaimana keputusan lot ini?",
+      "explanationId": "Cacat 3 ≤ angka penerimaan 3 → lulus. (Bab 5)"
+    },
+    {
+      "id": "to-ssw-s02-45",
+      "number": 45,
+      "section": "praktik",
+      "chapterRef": 6,
+      "questionJp": "図のマイクロメータから読み取れる測定値として正しいものを選びなさい。",
+      "imagePath": "/images/manufacture-to/set-02/q45.png",
+      "options": [
+        { "key": "A", "text": "A. 9.43mm" },
+        { "key": "B", "text": "B. 9.07mm" },
+        { "key": "C", "text": "C. 9.93mm" },
+        { "key": "D", "text": "D. 10.43mm" }
+      ],
+      "answer": "A",
+      "translationId": "Pilih nilai ukur yang terbaca dari mikrometer pada gambar.",
+      "explanationId": "Sleeve: 9 mm (garis setengah mm belum terlihat). Thimble menunjuk 43 → 0,43 mm. Hasil 9.43 mm."
+    },
+    {
+      "id": "to-ssw-s02-46",
+      "number": 46,
+      "section": "praktik",
+      "chapterRef": 6,
+      "questionJp": "図のノギスの目盛りから読み取れる測定値として正しいものを選びなさい。（最小読取値0.05mm）",
+      "imagePath": "/images/manufacture-to/set-02/q46.png",
+      "options": [
+        { "key": "A", "text": "A. 38.95mm" },
+        { "key": "B", "text": "B. 38.05mm" },
+        { "key": "C", "text": "C. 37.95mm" },
+        { "key": "D", "text": "D. 39.95mm" }
+      ],
+      "answer": "A",
+      "translationId": "Pilih nilai ukur jangka sorong (nilai baca minimum 0,05 mm).",
+      "explanationId": "Angka 0 vernier ada di antara 38 dan 39 mm pada skala utama. Garis vernier ke-19 berimpit (lihat gambar perbesaran) → 19 × 0,05 = 0.95 mm. 38 + 0.95 = 38.95 mm."
+    },
+    {
+      "id": "to-ssw-s02-47",
+      "number": 47,
+      "section": "praktik",
+      "chapterRef": 6,
+      "questionJp": "50mmのブロックゲージでダイヤルゲージのゼロ点を合わせた（①）。測定物に入れ替えると②のようになった。測定物の寸法として正しいものを選びなさい。",
+      "imagePath": "/images/manufacture-to/set-02/q47.png",
+      "options": [
+        { "key": "A", "text": "A. 51.70mm" },
+        { "key": "B", "text": "B. 51.20mm" },
+        { "key": "C", "text": "C. 50.70mm" },
+        { "key": "D", "text": "D. 49.30mm" }
+      ],
+      "answer": "C",
+      "translationId": "Dial gauge di-nol-kan dengan block gauge 50 mm (①). Setelah diganti benda ukur menjadi ②. Berapa dimensinya?",
+      "explanationId": "Titik nol disetel dengan block gauge 50 mm. Jarum pendek bergerak dari 1 ke 1.70 (+0 mm penuh), jarum panjang di 70 (+0,70 mm), searah jarum jam = lebih besar. 50 + 0.70 = 50.70 mm."
+    },
+    {
+      "id": "to-ssw-s02-48",
+      "number": 48,
+      "section": "praktik",
+      "chapterRef": 7,
+      "questionJp": "図面の「?」の部分の実物の長さとして正しいものを選びなさい。（尺度 1：2）",
+      "imagePath": "/images/manufacture-to/set-02/q48.png",
+      "options": [
+        { "key": "A", "text": "A. 20mm" },
+        { "key": "B", "text": "B. 9mm" },
+        { "key": "C", "text": "C. 36mm" },
+        { "key": "D", "text": "D. 18mm" }
+      ],
+      "answer": "C",
+      "translationId": "Berapa panjang sebenarnya bagian \"?\" pada gambar?",
+      "explanationId": "Skala 1 : 2 adalah skala perkecilan (縮尺). Panjang asli = 18 × 2 ÷ 1 = 36 mm (Bab 7)."
+    },
+    {
+      "id": "to-ssw-s02-49",
+      "number": 49,
+      "section": "praktik",
+      "chapterRef": 9,
+      "questionJp": "図のように、外径20mmの丸棒を切削速度12.56m/minで旋削する。主軸の回転数として正しいものを選びなさい。（π = 3.14）",
+      "imagePath": "/images/manufacture-to/set-02/q49.png",
+      "options": [
+        { "key": "A", "text": "A. 200min⁻¹" },
+        { "key": "B", "text": "B. 20min⁻¹" },
+        { "key": "C", "text": "C. 400min⁻¹" },
+        { "key": "D", "text": "D. 2,000min⁻¹" }
+      ],
+      "answer": "A",
+      "translationId": "Batang φ20 mm dibubut dengan kecepatan potong 12.56 m/menit. Berapa putaran spindel? (π = 3,14)",
+      "explanationId": "N = 1000 × V ÷ (π × D) = 1000 × 12.56 ÷ (3,14 × 20) = 200 min⁻¹. (Rumus tambahan, tidak ada di modul.)"
+    },
+    {
+      "id": "to-ssw-s02-50",
+      "number": 50,
+      "section": "praktik",
+      "chapterRef": 9,
+      "questionJp": "図のように、外径50mmの丸棒を主軸回転数1000min⁻¹で旋削している。このときの切削速度に一番近いものを選びなさい。（π = 3.14）",
+      "imagePath": "/images/manufacture-to/set-02/q50.png",
+      "options": [
+        { "key": "A", "text": "A. 約157m/min" },
+        { "key": "B", "text": "B. 約1570m/min" },
+        { "key": "C", "text": "C. 約16m/min" },
+        { "key": "D", "text": "D. 約50m/min" }
+      ],
+      "answer": "A",
+      "translationId": "Batang φ50 mm dibubut pada 1000 min⁻¹. Kecepatan potong yang paling mendekati? (π = 3,14)",
+      "explanationId": "V = π × D × N ÷ 1000 = 3,14 × 50 × 1000 ÷ 1000 = 157.00 ≈ 157 m/menit. (Rumus tambahan.)"
+    }
+  ]
+}
