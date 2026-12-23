@@ -162,6 +162,60 @@ export function getManufactureQuestions(bab: number): ManufactureQuestion[] {
   return QUESTIONS_BY_BAB[bab] || [];
 }
 
+function shuffleInPlace<T>(arr: T[]): T[] {
+  const copy = [...arr];
+  for (let i = copy.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(Math.random() * (i + 1));
+    const tmp = copy[i];
+    copy[i] = copy[j];
+    copy[j] = tmp;
+  }
+  return copy;
+}
+
+export function randomizeManufactureQuestions(
+  rawQuestions: ManufactureQuestion[],
+): ManufactureQuestion[] {
+  const shuffledQuestions = shuffleInPlace(rawQuestions);
+  const letters = ['A', 'B', 'C', 'D'];
+
+  return shuffledQuestions.map((q, qIdx) => {
+    // Keep boolean ○ / × options in natural order; shuffle multiple-choice A-D options
+    if (q.type !== 'multiple_choice' || q.options.length <= 2) {
+      return {
+        ...q,
+        number: qIdx + 1,
+      };
+    }
+
+    const correctIdx = getManufactureCorrectIndex(q);
+    const tagged = q.options.map((opt, idx) => ({
+      opt,
+      isCorrect: idx === correctIdx,
+    }));
+    const shuffledOpts = shuffleInPlace(tagged);
+    const newCorrectIdx = Math.max(
+      0,
+      shuffledOpts.findIndex((item) => item.isCorrect),
+    );
+
+    const normalizedOpts: ManufactureOption[] = shuffledOpts.map((item, idx) => {
+      const label = getManufactureOptionLabel(item.opt);
+      return {
+        key: letters[idx] || String(idx + 1),
+        label,
+      };
+    });
+
+    return {
+      ...q,
+      number: qIdx + 1,
+      options: normalizedOpts,
+      answer: newCorrectIdx,
+    };
+  });
+}
+
 export function getManufactureOptionLabel(opt: ManufactureOption): string {
   return typeof opt === 'string' ? opt : opt.label;
 }
@@ -334,6 +388,46 @@ export function parseManufactureKotobaTerm(rawKotoba: string): {
   return { headword: rawKotoba };
 }
 
+function classifyMeaningBucket(meaning: string): string {
+  const lower = meaning.trim().toLowerCase();
+  if (/^(me|mem|men|meng|meny)[a-z]/.test(lower)) return 'verb-me';
+  if (/^(di|ter)[a-z]/.test(lower)) return 'verb-passive';
+  if (/^(ber|ke|se)[a-z]/.test(lower)) return 'verb-ber';
+  if (/^(pe|pem|pen|peng|peny|per)[a-z].*(an|nya)?/.test(lower)) return 'noun-pe';
+  if (/^(alat|mesin|pengukur|mikrometer|jangka|gauge|meter|saklar|sakelar|kabel|tombol|panel)/.test(lower)) {
+    return 'tool-device';
+  }
+  if (/^(suhu|tekanan|kecepatan|tegangan|arus|hambatan|ukuran|diameter|toleransi|kekuatan|kekerasan|kebisingan)/.test(lower)) {
+    return 'measurement-prop';
+  }
+  if (/^(dilarang|wajib|bahaya|awas|peringatan|hati-hati)/.test(lower)) return 'safety-rule';
+  return 'general-noun';
+}
+
+function scoreDistractorSimilarity(
+  targetMeaning: string,
+  targetBucket: string,
+  candidateMeaning: string,
+): number {
+  const candLower = candidateMeaning.trim().toLowerCase();
+  const targetLower = targetMeaning.trim().toLowerCase();
+  if (candLower === targetLower) return -999;
+
+  let score = 0;
+  if (classifyMeaningBucket(candidateMeaning) === targetBucket) score += 50;
+
+  const targetWords = targetLower.split(/[\s,;()/]+/).filter((w) => w.length >= 3);
+  const candWords = candLower.split(/[\s,;()/]+/).filter((w) => w.length >= 3);
+  for (const w of targetWords) {
+    if (candWords.includes(w)) score += 35;
+    else if (candWords.some((cw) => cw.slice(0, 4) === w.slice(0, 4))) score += 15;
+  }
+
+  const lenDiff = Math.abs(targetLower.length - candLower.length);
+  score += Math.max(0, 20 - lenDiff);
+  return score;
+}
+
 export function getManufactureKotobaSetQuestions(
   groupId: string,
   setNumber: number,
@@ -344,11 +438,63 @@ export function getManufactureKotobaSetQuestions(
   if (!setObj) return [];
   const keyArr = group.answerKey[`set-${setNumber}`] || [];
 
+  // Build pool of all real Indonesian meanings in this group for tricky, same-category distractors
+  const allGroupMeanings: string[] = [];
+  const seenMeanings = new Set<string>();
+  for (const s of group.sets) {
+    const sKeys = group.answerKey[`set-${s.set}`] || [];
+    s.questions.forEach((item, i) => {
+      const a1 = sKeys[i] ?? 1;
+      const cIdx = Math.max(0, Math.min(item.options.length - 1, a1 - 1));
+      const m = (item.options[cIdx] || '').trim();
+      const norm = m.toLowerCase();
+      if (m && !seenMeanings.has(norm)) {
+        seenMeanings.add(norm);
+        allGroupMeanings.push(m);
+      }
+    });
+  }
+
   return setObj.questions.map((q, idx) => {
     const { headword, furigana } = parseManufactureKotobaTerm(q.kotoba);
     const ans1Based = keyArr[idx] ?? 1;
-    const correctIdx = Math.max(0, Math.min(q.options.length - 1, ans1Based - 1));
-    const correctLabel = q.options[correctIdx] || '';
+    const origCorrectIdx = Math.max(0, Math.min(q.options.length - 1, ans1Based - 1));
+    const correctLabel = (q.options[origCorrectIdx] || '').trim();
+    const targetBucket = classifyMeaningBucket(correctLabel);
+
+    // Pick top confusable distractors from the group pool
+    const rankedCandidates = allGroupMeanings
+      .filter((m) => m.toLowerCase() !== correctLabel.toLowerCase())
+      .map((m) => ({
+        meaning: m,
+        sim: scoreDistractorSimilarity(correctLabel, targetBucket, m),
+      }))
+      .sort((a, b) => b.sim - a.sim);
+
+    const topPool = rankedCandidates.slice(0, 12);
+    const pickedDistractors = shuffleInPlace(topPool)
+      .slice(0, 3)
+      .map((x) => x.meaning);
+
+    // Fallback to original options if pool is smaller than 3
+    while (pickedDistractors.length < 3) {
+      const fallback = q.options.find(
+        (o) =>
+          o.trim().toLowerCase() !== correctLabel.toLowerCase() &&
+          !pickedDistractors.some((d) => d.toLowerCase() === o.trim().toLowerCase()),
+      );
+      if (!fallback) break;
+      pickedDistractors.push(fallback);
+    }
+
+    const combined = shuffleInPlace([
+      { label: correctLabel, isCorrect: true },
+      ...pickedDistractors.map((d) => ({ label: d, isCorrect: false })),
+    ]);
+    const finalCorrectIdx = Math.max(
+      0,
+      combined.findIndex((item) => item.isCorrect),
+    );
 
     return {
       id: q.id,
@@ -356,11 +502,11 @@ export function getManufactureKotobaSetQuestions(
       type: 'multiple_choice',
       question_jp: headword,
       furigana,
-      options: q.options.map((opt, optIdx) => ({
+      options: combined.map((opt, optIdx) => ({
         key: ['A', 'B', 'C', 'D'][optIdx] || String(optIdx + 1),
-        label: opt,
+        label: opt.label,
       })),
-      answer: correctIdx,
+      answer: finalCorrectIdx,
       translation_id: `${q.kotoba} = ${correctLabel}`,
       explanation_id: `Arti yang tepat untuk kosakata 「${q.kotoba}」 adalah "${correctLabel}".`,
       image: { required: false },

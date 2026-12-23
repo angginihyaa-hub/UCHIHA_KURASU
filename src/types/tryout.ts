@@ -57,5 +57,7 @@ export interface TryOutDraftState {
   currentIndex: number;
   answers: Record<string, string>;
   flaggedIds: string[];
+  questionOrder?: string[];
+  optionOrderById?: Record<string, string[]>;
   updatedAt: string;
 }

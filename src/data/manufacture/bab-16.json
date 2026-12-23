@@ -7,9 +7,9 @@
     "furigana": "「めっき」を おこなう おもな もくてきとして ただしいものは どれですか。",
     "options": [
       "金属の表面に薄い別の金属膜を作り、防錆・耐摩耗性・美観を高めるため",
-      "金属を溶かしてなくすため",
-      "金属をプラスチックに変えるため",
-      "金属を重くするためだけ"
+      "Untuk melarutkan seluruh logam dasar menjadi cairan kembali",
+      "Untuk menurunkan berat jenis logam secara drastis",
+      "Untuk mengubah sifat logam menjadi isolator listrik penuh"
     ],
     "answer": 0,
     "translation_id": "Apa tujuan utama proses pelapisan logam (Mekki / Electroplating)?",
@@ -26,9 +26,9 @@
     "furigana": "アルミニウムの ひょうめんに さんかひまくを つくる ひょうめんしょりは なんと よばれますか。",
     "options": [
       "アルマイト処理（陽極酸化処理）",
-      "はんだ付け",
-      "鋳造",
-      "鍛造"
+      "熱間圧延（Rolling panas）",
+      "焼鈍（Annealing / Pelunakan）",
+      "ダイカスト（Die casting）"
     ],
     "answer": 0,
     "translation_id": "Proses perlakuan permukaan yang membentuk lapisan oksida pada aluminium disebut apa?",
@@ -45,9 +45,9 @@
     "furigana": "「ぼうせい」の いみとして ただしいものは どれですか。",
     "options": [
       "金属に錆が発生するのを防ぐこと",
-      "金属をわざと錆びさせること",
-      "金属を切断すること",
-      "金属を曲げること"
+      "Mempercepat oksidasi permukaan agar logam berwarna cokelat",
+      "Mengukur ketebalan lapisan cat menggunakan mikrometer",
+      "Membersihkan serpihan logam menggunakan udara bertekanan"
     ],
     "answer": 0,
     "translation_id": "Apa arti dari \"Bousei\" (防錆)?",
@@ -64,9 +64,9 @@
     "furigana": "とそうや メッキを おこなう まえに、きんぞくひょうめんの あぶらや よごれを おとす こうていを なんと いいますか。",
     "options": [
       "脱脂（だっし・前処理）",
-      "出荷",
-      "梱包",
-      "溶接"
+      "焼き戻し（Tempering）",
+      "抜取検査（Inspeksi sampling）",
+      "梱包・出荷（Packing & shipping）"
     ],
     "answer": 0,
     "translation_id": "Proses menghilangkan minyak dan kotoran di permukaan logam sebelum pengecatan atau plating disebut apa?",
@@ -82,10 +82,10 @@
     "question_jp": "「酸（さん）」や「アルカリ」などの薬品槽を扱うときに必ず着用すべき保護具はどれですか。",
     "furigana": "「さん」や「アルカリ」などの やくひんそうを あつかうときに かならず ちゃくようすべき ほごぐは どれですか。",
     "options": [
-      "軍手とサンダル",
+      "Sarung tangan kain (軍手) dan kacamata baca biasa",
       "耐薬品性手袋・保護メガネ（ゴーグル）・保護エプロン・長靴",
-      "半袖Tシャツだけ",
-      "帽子だけ"
+      "Masker kertas sekali pakai dan topi kain kerja",
+      "Sarung tangan las kulit tanpa pelindung mata"
     ],
     "answer": 1,
     "translation_id": "APD apa yang wajib dipakai saat menangani tangki bahan kimia asam (酸) dan basa/alkali?",
@@ -102,9 +102,9 @@
     "furigana": "「とそう」さぎょうで はっせいする ゆうきようざいの じょうきを すいこまないために つかう ほごぐは どれですか。",
     "options": [
       "防毒マスク（有機ガス用マスク）",
-      "普通の紙マスク",
-      "耳栓",
-      "安全帯"
+      "防じんマスク（Masker khusus debu padat tanpa filter gas）",
+      "Masker bedah kain biasa (普通のガーゼマスク)",
+      "Pelindung wajah transparan tanpa penyaring udara"
     ],
     "answer": 0,
     "translation_id": "Pelindung pernapasan apa yang dipakai agar tidak menghirup uap pelarut organik saat pengecatan?",
@@ -121,9 +121,9 @@
     "furigana": "「けんま」とは どのような さぎょうですか。",
     "options": [
       "砥石やサンドペーパーなどを使って表面を削り、滑らかに磨く作業",
-      "金属を溶かして型に流す作業",
-      "製品を箱に入れる作業",
-      "電気を通す作業"
+      "Menuangkan logam cair ke dalam cetakan pasir hingga membeku",
+      "Memanaskan baja lalu mendinginkannya cepat dalam bak oli",
+      "Menyambung dua pelat logam dengan elektroda las busur"
     ],
     "answer": 0,
     "translation_id": "Pekerjaan seperti apakah \"Kenma\" (研磨 / Grinding & Polishing) itu?",
@@ -140,9 +140,9 @@
     "furigana": "「ねつしょり」を おこなう おもな もくてきは なんですか。",
     "options": [
       "金属を加熱・冷却して硬さや粘り強さ（機械的性質）を改善するため",
-      "金属の色を緑にするため",
-      "金属を洗うため",
-      "金属を軽くするため"
+      "Untuk menghilangkan sisa minyak sebelum proses pelapisan",
+      "Untuk menambah ketebalan lapisan cat di atas permukaan",
+      "Untuk melarutkan kerak oksida dengan cairan asam kuat"
     ],
     "answer": 0,
     "translation_id": "Apa tujuan utama melakukan perlakuan panas (Netsushori / Heat Treatment)?",
@@ -159,9 +159,9 @@
     "furigana": "「やきいれ」とは どのような ねつしょりですか。",
     "options": [
       "高温に加熱した鋼を水や油で急冷し、硬くすること",
-      "金属を冷蔵庫で冷やすだけ",
-      "金属にペンキを塗ること",
-      "金属をハンマーで叩くこと"
+      "Memanaskan baja lalu mendinginkannya perlahan di dalam tungku agar lunak",
+      "Mencelupkan aluminium ke dalam larutan elektrolit untuk anodizing",
+      "Menyemprotkan cat serbuk lalu memanggangnya di oven"
     ],
     "answer": 0,
     "translation_id": "Perlakuan panas seperti apakah \"Yakiire\" (焼き入れ / Quenching)?",
@@ -178,9 +178,9 @@
     "furigana": "とそうふりょうの ひとつである「えきだれ（タレ）」が おきる おもな げんいんは どれですか。",
     "options": [
       "塗料を一度に厚く塗りすぎたこと",
-      "塗料が少なすぎること",
-      "乾燥時間が長すぎること",
-      "風が強すぎること"
+      "Tekanan udara spray gun terlalu rendah saat cat sangat encer dan tipis",
+      "Suhu oven pengeringan terlalu rendah setelah cat mengering sempurna",
+      "Permukaan logam terlalu kasar setelah proses shot blasting"
     ],
     "answer": 0,
     "translation_id": "Apa penyebab utama cacat pengecatan berupa cat meleleh/menetes (タレ / Sagging)?",
@@ -197,9 +197,9 @@
     "furigana": "メッキごの せいひんを みずあらい（すいせん）する りゆうは なんですか。",
     "options": [
       "表面に残ったメッキ液や薬品を洗い流し、変色や腐食を防ぐため",
-      "製品を重くするため",
-      "製品を錆びさせるため",
-      "水玉模様をつけるため"
+      "Untuk meningkatkan berat jenis produk sebelum ditimbang",
+      "Untuk mempercepat terbentuknya karat merah di permukaan",
+      "Untuk melarutkan lapisan plating yang baru menempel"
     ],
     "answer": 0,
     "translation_id": "Apa alasan membilas produk dengan air setelah proses plating?",
@@ -216,9 +216,9 @@
     "furigana": "「まくあつ」とは なにを はかった すうちですか。",
     "options": [
       "塗装やメッキの層の厚さ",
-      "工場の壁の厚さ",
-      "作業服の厚さ",
-      "段ボールの厚さ"
+      "Diameter luar poros setelah proses pembubutan",
+      "Ketebalan pelat baja mentah sebelum dipotong",
+      "Kedalaman lubang ulir pada benda kerja"
     ],
     "answer": 0,
     "translation_id": "Apakah yang diukur oleh istilah \"Makuatsu\" (膜厚)?",
@@ -235,9 +235,9 @@
     "furigana": "ショットブラストさぎょうの もくてきとして ただしいのは どれですか。",
     "options": [
       "小さな鋼球や砂を吹き付けて、表面の錆・スケールを落とし粗面化すること",
-      "製品を水で濡らすこと",
-      "製品に油を塗ること",
-      "製品を梱包すること"
+      "Merendam logam ke dalam larutan basa panas untuk menghilangkan oli",
+      "Mengalirkan arus listrik searah untuk menempelkan lapisan seng",
+      "Mengeringkan lapisan cat basah menggunakan lampu inframerah"
     ],
     "answer": 0,
     "translation_id": "Apa tujuan dari proses Shot Blasting?",
@@ -254,9 +254,9 @@
     "furigana": "ひょうめんしょりこうじょうの はいすいしょりが きびしく かんりされている りゆうは なんですか。",
     "options": [
       "重金属や有害薬品が川や海に流れ出て環境汚染を起こすのを防ぐため",
-      "水道代を無料にするため",
-      "魚を増やすため",
-      "水を温めるため"
+      "Agar larutan asam dan basa bisa langsung dibuang tanpa penetralan",
+      "Untuk menaikkan suhu air buangan sebelum masuk ke saluran umum",
+      "Agar limbah logam berat dapat dicampur dengan sampah rumah tangga"
     ],
     "answer": 0,
     "translation_id": "Mengapa pengolahan air limbah di pabrik pengolahan permukaan logam diawasi ketat?",
@@ -273,9 +273,9 @@
     "furigana": "かんそうろ（オーブン）から やきつけとそうごの せいひんを とりだすときに かならず ひつようなものは どれですか。",
     "options": [
       "耐熱手袋（やけど防止）",
-      "普通のビニール手袋",
-      "素手",
-      "紙タオル"
+      "Sarung tangan tipis sekali pakai (ニトリル手袋)",
+      "Sarung tangan kain katun biasa (軍手) yang basah",
+      "Pinset plastik kecil tanpa pelindung tangan"
     ],
     "answer": 0,
     "translation_id": "Apa yang wajib dipakai saat mengeluarkan produk setelah pengeringan oven (baking paint)?",
@@ -292,9 +292,9 @@
     "furigana": "「ピンホール」とは とそうや メッキにおける どのような ふりょうですか。",
     "options": [
       "塗膜やメッキ層に針で刺したような小さな穴が開いている不良",
-      "表面が鏡のように光っている状態",
-      "色が濃すぎる状態",
-      "部品が大きい状態"
+      "Lapisan cat mengering dengan kilap merata seperti cermin",
+      "Ketebalan lapisan melebihi batas atas standar namun tetap rata",
+      "Perbedaan tipis warna cat antar batch produksi yang masih masuk toleransi"
     ],
     "answer": 0,
     "translation_id": "Cacat seperti apakah \"Pin hole\" dalam pengecatan atau plating?",
@@ -311,9 +311,9 @@
     "furigana": "メッキそうの じょうぶや そくめんで「はいきダクト」が つねに かどうしている りゆうは なんですか。",
     "options": [
       "薬品槽から発生する有害なミストやガスを吸い出し、作業者の健康を守るため",
-      "工場を冷やすため",
-      "音を出すため",
-      "電気を節約するため"
+      "Untuk meniupkan udara dingin agar larutan plating membeku",
+      "Untuk mengaduk larutan kimia dari atas permukaan tangki",
+      "Untuk mengeringkan produk yang masih terendam di dalam bak"
     ],
     "answer": 0,
     "translation_id": "Mengapa saluran penghisap udara (exhaust duct) selalu menyala di sisi/atas tangki plating?",
@@ -330,9 +330,9 @@
     "furigana": "あえんメッキが てつの さびを ふせぐ おもな しくみは なんですか。",
     "options": [
       "亜鉛が鉄の代わりに先に酸化（犠牲防食）し、鉄の腐食を守るため",
-      "鉄を冷たくするため",
-      "鉄を柔らかくするため",
-      "光を反射するから"
+      "Karena seng menurunkan suhu permukaan besi di bawah 0°C",
+      "Karena seng membuat besi menjadi lebih lunak dan mudah ditekuk",
+      "Karena lapisan seng memantulkan cahaya sehingga tidak berkarat"
     ],
     "answer": 0,
     "translation_id": "Bagaimana cara utama lapisan seng (galvanis/zinc plating) melindungi besi dari karat?",
@@ -349,9 +349,9 @@
     "furigana": "「はくり」とは どのような ふりょうですか。",
     "options": [
       "塗膜やメッキ層が金属表面から剥がれて浮き上がる不良",
-      "表面が硬くなること",
-      "色が白くなること",
-      "厚みが均一なこと"
+      "Permukaan lapisan menjadi terlalu keras akibat suhu pemanggangan tinggi",
+      "Lapisan cat menetes ke bagian bawah karena penyemprotan terlalu tebal",
+      "Ketebalan lapisan merata sempurna sesuai spesifikasi gambar"
     ],
     "answer": 0,
     "translation_id": "Cacat seperti apakah \"Hakuri\" (剥離 / Peeling)?",
@@ -367,10 +367,10 @@
     "question_jp": "塗料やシンナーの空き缶を捨てるときの正しいルールはどれですか。",
     "furigana": "とりょうや シンナーの あきかんを すてるときの ただしい ルールは どれですか。",
     "options": [
-      "一般の燃えるゴミに混ぜて捨てる",
+      "Dibuang ke tempat sampah organik biasa setelah dikeringkan",
       "決められた危険物・産業廃棄物ルールに従って分別し、火気のない場所に保管する",
-      "川に流して洗う",
-      "焚き火で燃やす"
+      "Dicuci dengan air mengalir di saluran pembuangan umum agar bersih",
+      "Dibakar di area terbuka pabrik agar sisa pelarut cepat habis"
     ],
     "answer": 1,
     "translation_id": "Bagaimana aturan yang benar saat membuang kaleng bekas cat atau thinner?",

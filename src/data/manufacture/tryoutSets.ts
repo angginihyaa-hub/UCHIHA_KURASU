@@ -110,12 +110,107 @@ export function getTryOutSet(setNumber: number): TryOutSet | null {
   return TRYOUT_SETS.find((s) => s.setNumber === setNumber) || null;
 }
 
+function shuffleArray<T>(items: T[]): T[] {
+  const copy = [...items];
+  for (let i = copy.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(Math.random() * (i + 1));
+    const tmp = copy[i];
+    copy[i] = copy[j];
+    copy[j] = tmp;
+  }
+  return copy;
+}
+
+export function createRandomTryOutOrder(questions: TryOutQuestion[]): {
+  questionOrder: string[];
+  optionOrderById: Record<string, string[]>;
+} {
+  const shuffled = shuffleArray(questions);
+  const questionOrder = shuffled.map((q) => q.id);
+  const optionOrderById: Record<string, string[]> = {};
+
+  for (const q of shuffled) {
+    if (q.type === 'multiple_choice' && q.options.length > 2) {
+      optionOrderById[q.id] = shuffleArray(q.options.map((o) => o.key));
+    }
+  }
+
+  return { questionOrder, optionOrderById };
+}
+
+export function applyTryOutRandomOrder(
+  questions: TryOutQuestion[],
+  questionOrder?: string[],
+  optionOrderById?: Record<string, string[]>,
+): TryOutQuestion[] {
+  const byId = new Map(questions.map((q) => [q.id, q]));
+  const ordered: TryOutQuestion[] = [];
+  if (questionOrder && questionOrder.length > 0) {
+    for (const id of questionOrder) {
+      const found = byId.get(id);
+      if (found) {
+        ordered.push(found);
+        byId.delete(id);
+      }
+    }
+  }
+  for (const rest of byId.values()) {
+    ordered.push(rest);
+  }
+
+  const letters = ['A', 'B', 'C', 'D'];
+  return ordered.map((q, idx) => {
+    const customOptKeys = optionOrderById?.[q.id];
+    if (
+      q.type !== 'multiple_choice' ||
+      !customOptKeys ||
+      customOptKeys.length === 0
+    ) {
+      return { ...q, number: idx + 1 };
+    }
+
+    const optByKey = new Map(q.options.map((o) => [o.key, o]));
+    const reorderedRaw: typeof q.options = [];
+    for (const k of customOptKeys) {
+      const foundOpt = optByKey.get(k);
+      if (foundOpt) {
+        reorderedRaw.push(foundOpt);
+        optByKey.delete(k);
+      }
+    }
+    for (const restOpt of optByKey.values()) {
+      reorderedRaw.push(restOpt);
+    }
+
+    let newAnswerKey = q.answer;
+    const newOptions = reorderedRaw.map((opt, optIdx) => {
+      const newKey = letters[optIdx] || String(optIdx + 1);
+      if (opt.key === q.answer) {
+        newAnswerKey = newKey;
+      }
+      return {
+        ...opt,
+        key: newKey,
+      };
+    });
+
+    return {
+      ...q,
+      number: idx + 1,
+      options: newOptions,
+      answer: newAnswerKey,
+    };
+  });
+}
+
 export function evaluateTryOutSet(
   set: TryOutSet,
   answers: Record<string, string>,
+  questionsOverride?: TryOutQuestion[],
 ): TryOutAttemptResult {
-  const teoriQuestions = set.questions.filter((q) => q.section === 'teori');
-  const praktikQuestions = set.questions.filter((q) => q.section === 'praktik');
+  const sourceQuestions = questionsOverride || set.questions;
+  const teoriQuestions = sourceQuestions.filter((q) => q.section === 'teori');
+  const praktikQuestions = sourceQuestions.filter((q) => q.section === 'praktik');
 
   let teoriScore = 0;
   for (const q of teoriQuestions) {

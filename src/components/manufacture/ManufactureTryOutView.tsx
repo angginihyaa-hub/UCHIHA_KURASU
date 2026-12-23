@@ -21,7 +21,9 @@ import {
 } from 'lucide-react';
 import {
   TRYOUT_SETS,
+  applyTryOutRandomOrder,
   clearTryOutDraft,
+  createRandomTryOutOrder,
   evaluateTryOutSet,
   getTryOutSet,
   loadAllTryOutDrafts,
@@ -92,22 +94,35 @@ export const ManufactureTryOutView: React.FC<ManufactureTryOutViewProps> = ({
   const [wrongOnlyFilter, setWrongOnlyFilter] = useState(false);
   const [sessionStartedAt, setSessionStartedAt] = useState<number>(() => Date.now());
   const [whatsappPayload, setWhatsappPayload] = useState<ManufactureWhatsappPayload | null>(null);
+  const [sessionOrder, setSessionOrder] = useState<{
+    questionOrder: string[];
+    optionOrderById: Record<string, string[]>;
+  } | null>(null);
 
   const activeSet: TryOutSet | null = useMemo(
     () => (activeSetNumber !== null ? getTryOutSet(activeSetNumber) : null),
     [activeSetNumber],
   );
 
-  const activeQuestions: TryOutQuestion[] = useMemo(() => {
+  const randomizedSetQuestions: TryOutQuestion[] = useMemo(() => {
     if (!activeSet) return [];
+    if (!sessionOrder) return activeSet.questions;
+    return applyTryOutRandomOrder(
+      activeSet.questions,
+      sessionOrder.questionOrder,
+      sessionOrder.optionOrderById,
+    );
+  }, [activeSet, sessionOrder]);
+
+  const activeQuestions: TryOutQuestion[] = useMemo(() => {
     if (sectionFocus === 'teori') {
-      return activeSet.questions.filter((q) => q.section === 'teori');
+      return randomizedSetQuestions.filter((q) => q.section === 'teori');
     }
     if (sectionFocus === 'praktik') {
-      return activeSet.questions.filter((q) => q.section === 'praktik');
+      return randomizedSetQuestions.filter((q) => q.section === 'praktik');
     }
-    return activeSet.questions;
-  }, [activeSet, sectionFocus]);
+    return randomizedSetQuestions;
+  }, [randomizedSetQuestions, sectionFocus]);
 
   const currentQuestion: TryOutQuestion | null = activeQuestions[currentIndex] || null;
 
@@ -125,10 +140,12 @@ export const ManufactureTryOutView: React.FC<ManufactureTryOutViewProps> = ({
       currentIndex,
       answers,
       flaggedIds,
+      questionOrder: sessionOrder?.questionOrder,
+      optionOrderById: sessionOrder?.optionOrderById,
       updatedAt: new Date().toISOString(),
     });
     setDraftsMap(loadAllTryOutDrafts());
-  }, [activeSetNumber, activeSet, activeQuestions.length, currentIndex, answers, flaggedIds, evaluationResult]);
+  }, [activeSetNumber, activeSet, activeQuestions.length, currentIndex, answers, flaggedIds, sessionOrder, evaluationResult]);
 
   const startSet = (setItem: TryOutSet) => {
     if (setItem.questions.length === 0) {
@@ -137,6 +154,15 @@ export const ManufactureTryOutView: React.FC<ManufactureTryOutViewProps> = ({
     }
 
     const existingDraft = loadTryOutDraft(setItem.setNumber);
+    const nextOrder =
+      existingDraft?.questionOrder && existingDraft.questionOrder.length > 0
+        ? {
+            questionOrder: existingDraft.questionOrder,
+            optionOrderById: existingDraft.optionOrderById || {},
+          }
+        : createRandomTryOutOrder(setItem.questions);
+    setSessionOrder(nextOrder);
+
     const filteredQuestions =
       sectionFocus === 'teori'
         ? setItem.questions.filter((q) => q.section === 'teori')
@@ -162,6 +188,7 @@ export const ManufactureTryOutView: React.FC<ManufactureTryOutViewProps> = ({
   const restartSet = (setItem: TryOutSet) => {
     clearTryOutDraft(setItem.setNumber);
     setDraftsMap(loadAllTryOutDrafts());
+    setSessionOrder(createRandomTryOutOrder(setItem.questions));
     setAnswers({});
     setFlaggedIds([]);
     setCurrentIndex(0);
@@ -186,7 +213,7 @@ export const ManufactureTryOutView: React.FC<ManufactureTryOutViewProps> = ({
 
   const handleSubmitTryOut = () => {
     if (!activeSet) return;
-    const result = evaluateTryOutSet(activeSet, answers);
+    const result = evaluateTryOutSet(activeSet, answers, randomizedSetQuestions);
     const nextResults = saveTryOutResult(result);
     setResultsMap(nextResults);
     clearTryOutDraft(activeSet.setNumber);
@@ -521,12 +548,12 @@ export const ManufactureTryOutView: React.FC<ManufactureTryOutViewProps> = ({
 
   // ==================== 2. EVALUASI AKHIR TRYOUT ====================
   if (evaluationResult) {
-    const reviewItems = activeSet.questions.filter((q) => {
+    const reviewItems = randomizedSetQuestions.filter((q) => {
       if (sectionFocus !== 'all' && q.section !== sectionFocus) return false;
       if (!wrongOnlyFilter) return true;
       return evaluationResult.answers[q.id] !== q.answer;
     });
-    const wrongTotal = activeSet.questions.filter(
+    const wrongTotal = randomizedSetQuestions.filter(
       (q) => evaluationResult.answers[q.id] !== q.answer,
     ).length;
 

@@ -36,6 +36,7 @@ import {
   isManufactureAnswerCorrect,
   loadManufactureKotobaProgress,
   loadManufactureProgress,
+  randomizeManufactureQuestions,
   saveManufactureChapterScore,
   saveManufactureKotobaSetScore,
 } from '../../data/manufacture';
@@ -107,6 +108,7 @@ export const ManufactureHubView: React.FC<ManufactureHubViewProps> = ({
   const [lockedAlert, setLockedAlert] = useState<string | null>(null);
   const [sessionStartedAt, setSessionStartedAt] = useState<number>(() => Date.now());
   const [whatsappPayload, setWhatsappPayload] = useState<ManufactureWhatsappPayload | null>(null);
+  const [sessionSeed, setSessionSeed] = useState(0);
 
   const activeChapter: ManufactureChapterMeta | null = useMemo(
     () => MANUFACTURE_CHAPTERS.find((c) => c.bab === activeBab) || null,
@@ -122,10 +124,15 @@ export const ManufactureHubView: React.FC<ManufactureHubViewProps> = ({
 
   const questions: ManufactureQuestion[] = useMemo(() => {
     if (activeKotobaGroupId !== null && activeKotobaSetNum !== null) {
-      return getManufactureKotobaSetQuestions(activeKotobaGroupId, activeKotobaSetNum);
+      return randomizeManufactureQuestions(
+        getManufactureKotobaSetQuestions(activeKotobaGroupId, activeKotobaSetNum),
+      );
     }
-    return activeBab !== null ? getManufactureQuestions(activeBab) : [];
-  }, [activeBab, activeKotobaGroupId, activeKotobaSetNum]);
+    return activeBab !== null
+      ? randomizeManufactureQuestions(getManufactureQuestions(activeBab))
+      : [];
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activeBab, activeKotobaGroupId, activeKotobaSetNum, sessionSeed]);
 
   const currentQuestion: ManufactureQuestion | null = questions[currentIndex] || null;
 
@@ -145,6 +152,7 @@ export const ManufactureHubView: React.FC<ManufactureHubViewProps> = ({
     setSyncStatus('idle');
     setSessionStartedAt(Date.now());
     setWhatsappPayload(null);
+    setSessionSeed((s) => s + 1);
   };
 
   const openKotobaGroup = (groupId: string) => {
@@ -166,6 +174,7 @@ export const ManufactureHubView: React.FC<ManufactureHubViewProps> = ({
     setSyncStatus('idle');
     setSessionStartedAt(Date.now());
     setWhatsappPayload(null);
+    setSessionSeed((s) => s + 1);
   };
 
   const exitActiveSession = () => {

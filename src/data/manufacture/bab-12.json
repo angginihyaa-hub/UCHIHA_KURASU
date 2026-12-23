@@ -246,10 +246,10 @@
     "question_jp": "図のフォークリフト死角図で、運転手から最も見えにくい場所はどこですか。",
     "furigana": "ずの フォークリフト しかくずで、うんてんしゅから もっとも みえにくい ばしょは どこですか。",
     "options": [
-      "真正面の遠い場所",
+      "真正面の遠い場所（3 meter di depan）",
       "荷物の陰と車体の真後ろ",
-      "運転席の真横",
-      "天井の照明"
+      "Sisi kiri dan kanan tepat di samping kursi pengemudi",
+      "Area terbuka di atas ketinggian tiang mast"
     ],
     "answer": 1,
     "translation_id": "Pada diagram titik buta forklift, di mana posisi yang paling sulit terlihat oleh pengemudi?",
@@ -266,10 +266,10 @@
     "question_jp": "図のGHSマーク（感嘆符「！」）が示す意味はどれですか。",
     "furigana": "ずの GHSマーク（かんたんふ「！」）が しめす いみは どれですか。",
     "options": [
-      "爆発物",
+      "爆発物（Bahan peledak）",
       "皮膚刺激性・有害性などの注意",
-      "安全で飲める",
-      "無臭"
+      "可燃性ガス（Gas mudah terbakar）",
+      "高圧ガス容器（Tabung gas bertekanan）"
     ],
     "answer": 1,
     "translation_id": "Apa arti simbol GHS tanda seru (!) pada gambar label kimia?",

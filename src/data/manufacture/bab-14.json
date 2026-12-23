@@ -6,10 +6,10 @@
     "question_jp": "電子部品の組み立て作業で、「静電気対策（ESD対策）」を行う目的は何ですか。",
     "furigana": "でんしぶひんの くみたてさぎょうで、「せいでんきたいさく」を おこなう もくてきは なんですか。",
     "options": [
-      "部品を温めるため",
+      "Meningkatkan daya hantar panas pada komponen daya",
       "静電気の放電によるICや半導体部品の破壊を防ぐため",
-      "部屋を明るくするため",
-      "はんだを早く冷やすため"
+      "Mempercepat proses pengeringan fluks setelah penyolderan",
+      "Menaikkan tegangan kerja papan sirkuit cetak (PCB)"
     ],
     "answer": 1,
     "translation_id": "Dalam perakitan komponen elektronik, apa tujuan tindakan anti-listrik statis (ESD)?",
@@ -26,9 +26,9 @@
     "furigana": "ESDたいさくとして さぎょうしゃが てくびに そうちゃくする ほごぐは なんですか。",
     "options": [
       "リストストラップ（静電気防止バンド）",
-      "軍手",
-      "腕時計",
-      "革ベルト"
+      "軍手（sarung tangan kain katun）",
+      "絶縁ゴム手袋（sarung tangan karet tegangan tinggi）",
+      "耐熱手袋（sarung tangan tahan panas solder）"
     ],
     "answer": 0,
     "translation_id": "Alat apa yang dipasang di pergelangan tangan pekerja sebagai tindakan pencegahan ESD?",
@@ -45,9 +45,9 @@
     "furigana": "プリントきばん（PCB）に でんしぶひんを せつごうするときに つかう きんぞくざいりょうは なんですか。",
     "options": [
       "はんだ（Solder）",
-      "接着剤（のり）",
-      "セメント",
-      "アルミホイル"
+      "シリコン接着剤（Lem isolator PCB）",
+      "グリース（Pelumas konduktif）",
+      "フラックス単体（Cairan pembersih oksida）"
     ],
     "answer": 0,
     "translation_id": "Bahan logam apa yang digunakan untuk menyambung komponen elektronik ke papan PCB?",
@@ -63,10 +63,10 @@
     "question_jp": "はんだ付け作業で発生する煙（ヒューム）への対策として正しいのはどれですか。",
     "furigana": "はんだづけ さぎょうで はっせいする けむり（ヒューム）への たいさくとして ただしいのは どれですか。",
     "options": [
-      "煙を直接吸い込む",
+      "Menutup lubang ventilasi agar suhu ujung solder tetap stabil",
       "局所排気装置（吸煙機）を動かし、換気しながら作業する",
-      "窓とドアをすべて閉め切る",
-      "扇風機で自分の顔に向ける"
+      "Menggunakan masker kain biasa tanpa menyalakan penghisap asap",
+      "Meniup asap secara manual ke arah meja rekan di samping"
     ],
     "answer": 1,
     "translation_id": "Langkah mana yang tepat untuk mengatasi asap (fume) saat menyolder?",
@@ -82,10 +82,10 @@
     "question_jp": "はんだごてを使ったあと、置いておく正しい場所はどこですか。",
     "furigana": "はんだごてを つかったあと、おいておく ただしい ばしょは どこですか。",
     "options": [
-      "作業台の木の上",
+      "Di atas mat anti-statis (ESD mat) tanpa dudukan",
       "専用のこて台（はんだごてスタンド）",
-      "自分のポケット",
-      "紙の上"
+      "Di atas baki komponen plastik (parts tray)",
+      "Di samping gulungan timah dan botol alkohol"
     ],
     "answer": 1,
     "translation_id": "Setelah menggunakan solder iron (besi solder), di mana tempat yang benar untuk meletakkannya?",
@@ -101,10 +101,10 @@
     "question_jp": "電気回路で「短絡（ショート）」が起きるとどうなりますか。",
     "furigana": "でんきかいろで「たんらく（ショート）」が おきると どうなりますか。",
     "options": [
-      "電気がまったく流れなくなる",
+      "Tegangan turun drastis namun arus tetap stabil seperti biasa",
       "過大な電流が流れ、発熱・発火や部品破損の原因になる",
-      "部品が冷たくなる",
-      "電池が長持ちする"
+      "Hambatan rangkaian naik menjadi tak terhingga sehingga aman",
+      "Kapasitor otomatis terisi penuh dan menghemat daya"
     ],
     "answer": 1,
     "translation_id": "Apa yang terjadi jika terjadi korsleting / hubungan singkat (短絡 / ショート) pada rangkaian listrik?",
@@ -121,9 +121,9 @@
     "furigana": "ていこう（レジスタ）の やくわりとして ただしいものは どれですか。",
     "options": [
       "電流を制限したり、電圧を分けたりする",
-      "電気を光に変えるだけ",
-      "音を大きくする",
-      "鉄をくっつける"
+      "Menyimpan muatan listrik sementara seperti baterai",
+      "Mengubah arus bolak-balik (AC) menjadi arus searah (DC)",
+      "Memperkuat sinyal listrik lemah menjadi sinyal berdaya besar"
     ],
     "answer": 0,
     "translation_id": "Manakah fungsi yang benar dari resistor (抵抗)?",
@@ -140,9 +140,9 @@
     "furigana": "でんかいコンデンサや ダイオードを きばんに とりつける さいに ちゅういすべきことは なんですか。",
     "options": [
       "極性（プラス＋とマイナス−の向き）を間違えないこと",
-      "どちら向きに挿しても同じ",
-      "足をすべて切ってしまうこと",
-      "ハンマーで叩いて挿すこと"
+      "Memasang kaki komponen secara acak karena arus AC simetris",
+      "Memotong seluruh kaki komponen sebelum disolder ke pad",
+      "Menyolder langsung dengan suhu maksimal 450°C selama 10 detik"
     ],
     "answer": 0,
     "translation_id": "Apa yang harus diperhatikan saat memasang kapasitor elektrolit atau dioda/LED ke PCB?",
@@ -177,10 +177,10 @@
     "question_jp": "作業前にリストストラップのチェッカーで点検する理由は何ですか。",
     "furigana": "さぎょうまえに リストストラップの チェッカーで てんけんする りゆうは なんですか。",
     "options": [
-      "バンドの色を見るため",
+      "Untuk mengecek apakah tali pergelangan cukup longgar",
       "断線していないか、適切な抵抗値でアースされているか確認するため",
-      "長さを測るため",
-      "時計の時刻を合わせるため"
+      "Untuk mengukur besar tegangan baterai pada meja kerja",
+      "Untuk menonaktifkan sistem ESD selama jam istirahat"
     ],
     "answer": 1,
     "translation_id": "Mengapa wrist strap harus diperiksa menggunakan tester sebelum mulai kerja?",
@@ -234,10 +234,10 @@
     "question_jp": "基板の「はんだブリッジ（ショート不良）」とはどのような状態ですか。",
     "furigana": "きばんの「はんだブリッジ」とは どのような じょうたいですか。",
     "options": [
-      "はんだが全くついていない状態",
+      "はんだが全くついていない状態（オープン不良）",
       "隣り合う端子同士が余分なはんだでつながってしまった状態",
-      "部品がきれいに並んでいる状態",
-      "基板が割れた状態"
+      "Permukaan solder mengkilap dan membentuk sudut kontak sempurna",
+      "Kaki komponen terpasang terbalik polaritasnya"
     ],
     "answer": 1,
     "translation_id": "Kondisi seperti apakah \"Solder Bridge\" (はんだブリッジ) pada papan PCB?",
@@ -253,10 +253,10 @@
     "question_jp": "電動ドライバーでねじを締めるとき、気をつけるべきことはどれですか。",
     "furigana": "でんどうドライバーで ねじを しめるとき、きをつけるべきことは どれですか。",
     "options": [
-      "ねじ山に対して斜めに押し当てる",
+      "Memiringkan mata obeng 45° agar torsi lebih cepat tercapai",
       "ねじに対して垂直に当て、規定のトルクで締める",
-      "最大速度で無理やり押し込む",
-      "手で支えずに落とす"
+      "Menggunakan kecepatan tertinggi dan terus menekan setelah berbunyi klik",
+      "Melepas pengaturan kopling torsi agar sekrup masuk lebih dalam"
     ],
     "answer": 1,
     "translation_id": "Apa yang harus diperhatikan saat mengencangkan sekrup dengan obeng listrik?",
@@ -273,9 +273,9 @@
     "furigana": "「なまりフリーはんだ」が つかわれる おもな りゆうは なんですか。",
     "options": [
       "環境や人体への有害物質（鉛）を減らすため（RoHS指令など）",
-      "鉛より非常に安いから",
-      "手で簡単に曲げられるから",
-      "水に溶けるから"
+      "Karena titik lelehnya jauh lebih rendah dari solder timbal biasa",
+      "Karena biaya produksinya jauh lebih murah dibanding timah-timbal",
+      "Agar sambungan solder lebih lunak dan mudah ditekuk dengan tangan"
     ],
     "answer": 0,
     "translation_id": "Apa alasan utama digunakannya timah solder bebas timbal (Lead-free solder)?",
@@ -291,10 +291,10 @@
     "question_jp": "基板（PCB）の端を持つとき、正しい持ち方はどれですか。",
     "furigana": "きばん（PCB）の はしを もつとき、ただしい もちかたは どれですか。",
     "options": [
-      "基板の中央のICチップを素手でしっかり握る",
+      "Memegang tepat di atas chip IC agar papan tidak melengkung",
       "基板の両端（エッジ部分）を持ち、回路や端子に触れないようにする",
-      "部品の足を引っ張って持つ",
-      "口にくわえて持つ"
+      "Menarik bagian kaki komponen kapasitor agar lebih stabil",
+      "Menekan jalur tembaga di bagian tengah dengan jari telunjuk"
     ],
     "answer": 1,
     "translation_id": "Bagaimana cara memegang papan PCB yang benar?",
@@ -310,10 +310,10 @@
     "question_jp": "電源装置の修理や内部点検を行う前に、必ず行うべきことはどれですか。",
     "furigana": "でんげんそうちの しゅうりや ないぶてんけんを おこなう まえに、かならず おこなうべきことは なんですか。",
     "options": [
-      "電源を入れっぱなしにする",
+      "Menyalakan daya penuh agar komponen yang rusak cepat terlihat",
       "主電源を切り、プラグを抜いてコンデンサの放電を確認する",
-      "濡れたタオルを中に入れる",
-      "カバーだけ外してすぐ触る"
+      "Langsung membuka penutup casing sambil steker masih terpasang",
+      "Menyentuh terminal kapasitor dengan tangan kosong untuk mengecek suhu"
     ],
     "answer": 1,
     "translation_id": "Sebelum memperbaiki atau memeriksa bagian dalam unit catu daya (power supply), apa yang wajib dilakukan?",
@@ -329,10 +329,10 @@
     "question_jp": "ハーネス（電線束）を結束バンド（インシュロック）で固定したあと、余った先端はどう処理しますか。",
     "furigana": "ハーネスを けっそくバンドで こていしたあと、あまった せんたんは どう しょりしますか。",
     "options": [
-      "そのまま長く残しておく",
+      "Menyisakan ujung sepanjang 2–3 cm sebagai pegangan teknisi",
       "ニッパーで根元から平らにきれいに切り落とす（突き出しを残さない）",
-      "ライターで溶かす",
-      "手でちぎる"
+      "Membakar sisa ujung plastik menggunakan ujung besi solder",
+      "Memutar sisa ujungnya dengan tang hingga putus sendiri"
     ],
     "answer": 1,
     "translation_id": "Setelah mengikat kabel harness dengan cable tie, bagaimana cara memotong sisa ujungnya?",
@@ -348,10 +348,10 @@
     "question_jp": "静電気防止靴（静電靴）を履く目的は何ですか。",
     "furigana": "せいでんきぼうしぐつ（せいでんぐつ）を はく もくてきは なんですか。",
     "options": [
-      "足が速くなるため",
+      "Menahan arus listrik bertegangan tinggi dari mesin las (isolasi penuh)",
       "体内に溜まった静電気を床へ逃がすため",
-      "水の中で泳ぐため",
-      "見た目を良くするため"
+      "Mencegah kaki tergelincir di lantai yang tergenang oli",
+      "Melindungi ujung jari kaki dari kejatuhan beban berat di atas 1 ton"
     ],
     "answer": 1,
     "translation_id": "Apa tujuan mengenakan sepatu anti-statis (静電靴)?",
@@ -367,10 +367,10 @@
     "question_jp": "電気機器から「焦げ臭いにおい」がしたときの正しい対処はどれですか。",
     "furigana": "でんきききから「こげくさい におい」が したときの ただしい たいしょは どれですか。",
     "options": [
-      "気のせいなので無視する",
+      "Melanjutkan pengoperasian sampai target produksi shift selesai",
       "すぐに電源を遮断し、周囲の安全を確認して責任者に報告する",
-      "水をかけて冷やす",
-      "扇風機でにおいを飛ばす"
+      "Menyiramkan air ke bagian panel untuk mendinginkan komponen",
+      "Membuka casing belakang saat mesin masih menyala untuk melihat asap"
     ],
     "answer": 1,
     "translation_id": "Bagaimana penanganan yang benar jika tercium bau hangus/terbakar dari peralatan listrik?",

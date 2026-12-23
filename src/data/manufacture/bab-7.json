@@ -46,9 +46,9 @@
       "furigana": "きかいから、いつもと ちがう おおきな おとが します。さいしょに することは どれですか。",
       "options": [
         { "key": "A", "label": "機械を止めて上司に報告する" },
-        { "key": "B", "label": "音が止まるまで待つ" },
-        { "key": "C", "label": "自分で機械を分解する" },
-        { "key": "D", "label": "音楽を聞いて気にしない" }
+        { "key": "B", "label": "音が止まるまで様子を見ながら運転を続ける" },
+        { "key": "C", "label": "自分でカバーを開けて部品を分解・調整する" },
+        { "key": "D", "label": "回転数を下げてそのまま作業を続ける" }
       ],
       "answer": "A",
       "translation_id": "Mesin mengeluarkan suara keras yang tidak biasa. Apa yang pertama dilakukan?",
@@ -130,10 +130,10 @@
       "question_jp": "溶接をします。必要な保護具の組み合わせはどれですか。",
       "furigana": "ようせつを します。ひつような ほごぐの くみあわせは どれですか。",
       "options": [
-        { "key": "A", "label": "軍手・サンダル・半そで" },
+        { "key": "A", "label": "軍手・保護メガネ・半袖作業服" },
         { "key": "B", "label": "遮光面・革手袋・前かけ" },
-        { "key": "C", "label": "サングラスと軍手" },
-        { "key": "D", "label": "耳栓だけ" }
+        { "key": "C", "label": "防じんマスク・ゴム手袋・長靴" },
+        { "key": "D", "label": "耐熱手袋・耳栓・ヘルメット" }
       ],
       "answer": "B",
       "translation_id": "Akan mengelas. Kombinasi APD yang diperlukan?",

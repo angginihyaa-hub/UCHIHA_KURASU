@@ -12,8 +12,8 @@
       "furigana": "あさ、こうじょうに きました。さいしょに なんと いいますか。",
       "options": [
         { "key": "A", "label": "おつかれさまでした" },
-        { "key": "B", "label": "おやすみなさい" },
-        { "key": "C", "label": "いただきます" },
+        { "key": "B", "label": "お先に失礼します" },
+        { "key": "C", "label": "ありがとうございました" },
         { "key": "D", "label": "おはようございます" }
       ],
       "answer": "D",
@@ -28,10 +28,10 @@
       "question_jp": "先に帰るとき、何と言いますか。",
       "furigana": "さきに かえるとき、なんと いいますか。",
       "options": [
-        { "key": "A", "label": "はじめまして" },
+        { "key": "A", "label": "おはようございます" },
         { "key": "B", "label": "お先に失礼します" },
-        { "key": "C", "label": "いってきます" },
-        { "key": "D", "label": "ただいま" }
+        { "key": "C", "label": "いらっしゃいませ" },
+        { "key": "D", "label": "ただいま戻りました" }
       ],
       "answer": "B",
       "translation_id": "Saat pulang duluan, apa yang diucapkan?",
@@ -130,9 +130,9 @@
       "question_jp": "ミスをしました。上司に何と言いますか。",
       "furigana": "ミスを しました。じょうしに なんと いいますか。",
       "options": [
-        { "key": "A", "label": "おめでとうございます" },
+        { "key": "A", "label": "どういたしまして" },
         { "key": "B", "label": "いってらっしゃい" },
-        { "key": "C", "label": "どういたしまして" },
+        { "key": "C", "label": "おつかれさまでした" },
         { "key": "D", "label": "申し訳ありません" }
       ],
       "answer": "D",
@@ -317,10 +317,10 @@
       "question_jp": "同僚がけがをしました。最初に何をしますか。",
       "furigana": "どうりょうが けがを しました。さいしょに なにを しますか。",
       "options": [
-        { "key": "A", "label": "写真をとる" },
-        { "key": "B", "label": "そのまま作業を続ける" },
+        { "key": "A", "label": "機械を止めて写真を撮る" },
+        { "key": "B", "label": "自分の作業だけ急いで終わらせる" },
         { "key": "C", "label": "上司や周りの人を呼ぶ" },
-        { "key": "D", "label": "家に帰る" }
+        { "key": "D", "label": "本人に歩いて医務室へ行ってもらう" }
       ],
       "answer": "C",
       "translation_id": "Rekan kerja terluka. Apa yang pertama dilakukan?",
