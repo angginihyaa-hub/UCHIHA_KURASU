@@ -7,6 +7,13 @@ import type {
 import set01Raw from './tryout-set-01.json';
 import set02Raw from './tryout-set-02.json';
 import set03Raw from './tryout-set-03.json';
+import set04Raw from './tryout-set-04.json';
+import set05Raw from './tryout-set-05.json';
+import set06Raw from './tryout-set-06.json';
+import set07Raw from './tryout-set-07.json';
+import set08Raw from './tryout-set-08.json';
+import set09Raw from './tryout-set-09.json';
+import set10Raw from './tryout-set-10.json';
 
 const TRYOUT_RESULTS_STORAGE_KEY = 'uchiha_manufacture_tryout_results_v1';
 const TRYOUT_DRAFTS_STORAGE_KEY = 'uchiha_manufacture_tryout_drafts_v1';
@@ -82,6 +89,13 @@ const TRYOUT_QUESTION_OVERRIDES: Partial<Record<number, TryOutQuestion[]>> = {
   1: normalizeTryOutQuestions(set01Raw.questions as RawTryOutQuestion[]),
   2: normalizeTryOutQuestions(set02Raw.questions as RawTryOutQuestion[]),
   3: normalizeTryOutQuestions(set03Raw.questions as RawTryOutQuestion[]),
+  4: normalizeTryOutQuestions(set04Raw.questions as RawTryOutQuestion[]),
+  5: normalizeTryOutQuestions(set05Raw.questions as RawTryOutQuestion[]),
+  6: normalizeTryOutQuestions(set06Raw.questions as RawTryOutQuestion[]),
+  7: normalizeTryOutQuestions(set07Raw.questions as RawTryOutQuestion[]),
+  8: normalizeTryOutQuestions(set08Raw.questions as RawTryOutQuestion[]),
+  9: normalizeTryOutQuestions(set09Raw.questions as RawTryOutQuestion[]),
+  10: normalizeTryOutQuestions(set10Raw.questions as RawTryOutQuestion[]),
 };
 
 export const TRYOUT_SETS: TryOutSet[] = Array.from({ length: 20 }, (_, idx) => {

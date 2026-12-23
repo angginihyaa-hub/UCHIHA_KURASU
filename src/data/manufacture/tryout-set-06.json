@@ -1,0 +1,744 @@
+{
+  "setId": "to-ssw-set-06",
+  "setNumber": 6,
+  "title": "Try Out SSW Manufaktur — Set 6",
+  "subtitleJp": "製造分野特定技能1号評価試験（機械金属加工区分）模擬試験",
+  "totalQuestions": 50,
+  "scoring": {
+    "pointsPerQuestion": 1,
+    "teoriMax": 40,
+    "praktikMax": 10,
+    "totalMax": 50
+  },
+  "questions": [
+    {
+      "id": "to-ssw-s06-01",
+      "number": 1,
+      "section": "teori",
+      "chapterRef": 2,
+      "questionJp": "労働安全衛生法（ろうどうあんぜんえいせいほう）は、作業者（さぎょうしゃ）1人（ひとり）1人（ひとり）が安全（あんぜん）について考（かんが）え、行動（こうどう）することを促進（そくしん）している。",
+      "options": [
+        { "key": "A", "text": "A. 正（ただ）しい" },
+        { "key": "B", "text": "B. 間違（まちが）っている" }
+      ],
+      "answer": "A",
+      "translationId": "UU K3 mendorong setiap pekerja berpikir dan bertindak untuk keselamatan.",
+      "explanationId": "Benar, ini 自主的活動の促進."
+    },
+    {
+      "id": "to-ssw-s06-02",
+      "number": 2,
+      "section": "teori",
+      "chapterRef": 2,
+      "questionJp": "労働安全衛生法（ろうどうあんぜんえいせいほう）のルールは、会社（かいしゃ）だけが守（まも）ればよい。",
+      "options": [
+        { "key": "A", "text": "A. 正（ただ）しい" },
+        { "key": "B", "text": "B. 間違（まちが）っている" }
+      ],
+      "answer": "B",
+      "translationId": "Aturan UU K3 cukup ditaati oleh perusahaan saja.",
+      "explanationId": "Perusahaan dan pekerja sama-sama harus menaati."
+    },
+    {
+      "id": "to-ssw-s06-03",
+      "number": 3,
+      "section": "teori",
+      "chapterRef": 9,
+      "questionJp": "不適合品（ふてきごうひん）を次（つぎ）の工程（こうてい）に送（おく）らないためには、各工程内（かくこうていない）で検査（けんさ）を行（おこな）うことが重要（じゅうよう）である。",
+      "options": [
+        { "key": "A", "text": "A. 正（ただ）しい" },
+        { "key": "B", "text": "B. 間違（まちが）っている" }
+      ],
+      "answer": "A",
+      "translationId": "Agar produk tidak sesuai tidak dikirim ke proses berikut, penting inspeksi di setiap proses.",
+      "explanationId": "Benar (latihan 9-6)."
+    },
+    {
+      "id": "to-ssw-s06-04",
+      "number": 4,
+      "section": "teori",
+      "chapterRef": 6,
+      "questionJp": "慣（な）れていない測定者（そくていしゃ）は、熟練（じゅくれん）の測定者（そくていしゃ）より誤差（ごさ）が大（おお）きくなりやすい。",
+      "options": [
+        { "key": "A", "text": "A. 正（ただ）しい" },
+        { "key": "B", "text": "B. 間違（まちが）っている" }
+      ],
+      "answer": "A",
+      "translationId": "Pengukur yang belum terbiasa cenderung kesalahannya lebih besar dari yang mahir.",
+      "explanationId": "Benar."
+    },
+    {
+      "id": "to-ssw-s06-05",
+      "number": 5,
+      "section": "teori",
+      "chapterRef": 9,
+      "questionJp": "外側（そとがわ）マイクロメータで測定（そくてい）する前（まえ）には、測定面（そくていめん）の両面（りょうめん）を拭（ふ）き取（と）る。",
+      "options": [
+        { "key": "A", "text": "A. 正（ただ）しい" },
+        { "key": "B", "text": "B. 間違（まちが）っている" }
+      ],
+      "answer": "A",
+      "translationId": "Sebelum mengukur dengan mikrometer luar, kedua permukaan ukur dibersihkan.",
+      "explanationId": "Benar (latihan 9-6)."
+    },
+    {
+      "id": "to-ssw-s06-06",
+      "number": 6,
+      "section": "teori",
+      "chapterRef": 8,
+      "questionJp": "測定器（そくていき）は、買（か）ったときに正（ただ）しければ、校正（こうせい）をする必要（ひつよう）はない。",
+      "options": [
+        { "key": "A", "text": "A. 正（ただ）しい" },
+        { "key": "B", "text": "B. 間違（まちが）っている" }
+      ],
+      "answer": "B",
+      "translationId": "Alat ukur tidak perlu kalibrasi jika benar saat dibeli.",
+      "explanationId": "Nilai bisa bergeser, jadi perlu kalibrasi berkala."
+    },
+    {
+      "id": "to-ssw-s06-07",
+      "number": 7,
+      "section": "teori",
+      "chapterRef": 4,
+      "questionJp": "電気（でんき）の流（なが）れ方（かた）には、直流（ちょくりゅう）・交流（こうりゅう）・電圧（でんあつ）の3つがある。",
+      "options": [
+        { "key": "A", "text": "A. 正（ただ）しい" },
+        { "key": "B", "text": "B. 間違（まちが）っている" }
+      ],
+      "answer": "B",
+      "translationId": "Cara aliran listrik ada tiga: searah, bolak-balik, dan tegangan.",
+      "explanationId": "Hanya dua: 直流 dan 交流."
+    },
+    {
+      "id": "to-ssw-s06-08",
+      "number": 8,
+      "section": "teori",
+      "chapterRef": 3,
+      "questionJp": "三現主義（さんげんしゅぎ）の三現（さんげん）とは、現場（げんば）・現物（げんぶつ）・現実（げんじつ）のことである。",
+      "options": [
+        { "key": "A", "text": "A. 正（ただ）しい" },
+        { "key": "B", "text": "B. 間違（まちが）っている" }
+      ],
+      "answer": "A",
+      "translationId": "Tiga \"gen\" dalam sangen-shugi adalah genba, genbutsu, genjitsu.",
+      "explanationId": "Benar."
+    },
+    {
+      "id": "to-ssw-s06-09",
+      "number": 9,
+      "section": "teori",
+      "chapterRef": 6,
+      "questionJp": "ダイヤルゲージのプランジャは、測定（そくてい）したい方向（ほうこう）に対（たい）して平行（へいこう）にする必要（ひつよう）がある。",
+      "options": [
+        { "key": "A", "text": "A. 正（ただ）しい" },
+        { "key": "B", "text": "B. 間違（まちが）っている" }
+      ],
+      "answer": "A",
+      "translationId": "Plunger dial gauge harus sejajar dengan arah yang diukur.",
+      "explanationId": "Benar (latihan 6-4)."
+    },
+    {
+      "id": "to-ssw-s06-10",
+      "number": 10,
+      "section": "teori",
+      "chapterRef": 10,
+      "questionJp": "ブレーカーは、回路（かいろ）に過剰（かじょう）な電流（でんりゅう）が流（なが）れたときに、自動（じどう）で電気（でんき）を止（と）める安全装置（あんぜんそうち）である。",
+      "options": [
+        { "key": "A", "text": "A. 正（ただ）しい" },
+        { "key": "B", "text": "B. 間違（まちが）っている" }
+      ],
+      "answer": "A",
+      "translationId": "Breaker adalah alat pengaman yang otomatis memutus listrik saat arus berlebih.",
+      "explanationId": "Benar (latihan 10-3)."
+    },
+    {
+      "id": "to-ssw-s06-11",
+      "number": 11,
+      "section": "teori",
+      "chapterRef": 8,
+      "questionJp": "小（ちい）さな事故（じこ）やヒヤリ・ハットが多（おお）く発生（はっせい）すると、重大事故（じゅうだいじこ）につながるという法則（ほうそく）を、ハインリッヒの法則（ほうそく）という。",
+      "options": [
+        { "key": "A", "text": "A. 正（ただ）しい" },
+        { "key": "B", "text": "B. 間違（まちが）っている" }
+      ],
+      "answer": "A",
+      "translationId": "Hukum bahwa banyaknya kecelakaan kecil dan hiyari-hatto berujung pada kecelakaan serius disebut hukum Heinrich.",
+      "explanationId": "Benar (latihan 8-1)."
+    },
+    {
+      "id": "to-ssw-s06-12",
+      "number": 12,
+      "section": "teori",
+      "chapterRef": 8,
+      "questionJp": "暑（あつ）い日（ひ）は、半袖（はんそで）の作業服（さぎょうふく）のほうが、火傷（やけど）から体（からだ）を守（まも）ることができる。",
+      "options": [
+        { "key": "A", "text": "A. 正（ただ）しい" },
+        { "key": "B", "text": "B. 間違（まちが）っている" }
+      ],
+      "answer": "B",
+      "translationId": "Pada hari panas, baju kerja lengan pendek lebih bisa melindungi dari luka bakar.",
+      "explanationId": "Lengan panjang yang melindungi dari luka bakar."
+    },
+    {
+      "id": "to-ssw-s06-13",
+      "number": 13,
+      "section": "teori",
+      "chapterRef": 5,
+      "questionJp": "抜取検査（ぬきとりけんさ）では、ロットの中（なか）から検査（けんさ）するサンプルを任意（にんい）に選（えら）ぶ。",
+      "options": [
+        { "key": "A", "text": "A. 正（ただ）しい" },
+        { "key": "B", "text": "B. 間違（まちが）っている" }
+      ],
+      "answer": "A",
+      "translationId": "Dalam inspeksi sampling, sampel dipilih secara acak dari lot.",
+      "explanationId": "Benar (latihan 5-2)."
+    },
+    {
+      "id": "to-ssw-s06-14",
+      "number": 14,
+      "section": "teori",
+      "chapterRef": 9,
+      "questionJp": "キズがある部分（ぶぶん）で発生（はっせい）する漏洩磁束（ろうえいじそく）を利用（りよう）する検査（けんさ）は、超音波探傷試験（ちょうおんぱたんしょうしけん）である。",
+      "options": [
+        { "key": "A", "text": "A. 正（ただ）しい" },
+        { "key": "B", "text": "B. 間違（まちが）っている" }
+      ],
+      "answer": "B",
+      "translationId": "Inspeksi yang memakai kebocoran fluks magnet di bagian cacat adalah uji ultrasonik.",
+      "explanationId": "Itu 磁粉探傷検査 (latihan 9-5)."
+    },
+    {
+      "id": "to-ssw-s06-15",
+      "number": 15,
+      "section": "teori",
+      "chapterRef": 6,
+      "questionJp": "ノギスで外径（がいけい）を測（はか）るときは、内側用測定面（うちがわようそくていめん）を使用（しよう）する。",
+      "options": [
+        { "key": "A", "text": "A. 正（ただ）しい" },
+        { "key": "B", "text": "B. 間違（まちが）っている" }
+      ],
+      "answer": "B",
+      "translationId": "Saat mengukur diameter luar dengan jangka sorong, dipakai permukaan ukur dalam.",
+      "explanationId": "Diameter luar memakai permukaan ukur luar."
+    },
+    {
+      "id": "to-ssw-s06-16",
+      "number": 16,
+      "section": "teori",
+      "chapterRef": 10,
+      "questionJp": "絶縁体（ぜつえんたい）は、感電（かんでん）を防（ふせ）ぐために電線（でんせん）や電気機器（でんききき）の周（まわ）りを覆（おお）う。",
+      "options": [
+        { "key": "A", "text": "A. 正（ただ）しい" },
+        { "key": "B", "text": "B. 間違（まちが）っている" }
+      ],
+      "answer": "A",
+      "translationId": "Isolator membungkus kabel dan alat listrik untuk mencegah sengatan.",
+      "explanationId": "Benar."
+    },
+    {
+      "id": "to-ssw-s06-17",
+      "number": 17,
+      "section": "teori",
+      "chapterRef": 3,
+      "questionJp": "パレート図（ず）は、件数（けんすう）の多（おお）い順（じゅん）に並（なら）べた棒（ぼう）グラフと、累積比率（るいせきひりつ）の折（お）れ線（せん）グラフを組（く）み合（あ）わせた図（ず）である。",
+      "options": [
+        { "key": "A", "text": "A. 正（ただ）しい" },
+        { "key": "B", "text": "B. 間違（まちが）っている" }
+      ],
+      "answer": "A",
+      "translationId": "Diagram Pareto menggabungkan grafik batang urut dari jumlah terbanyak dan grafik garis rasio kumulatif.",
+      "explanationId": "Benar."
+    },
+    {
+      "id": "to-ssw-s06-18",
+      "number": 18,
+      "section": "teori",
+      "chapterRef": 3,
+      "questionJp": "品質（ひんしつ）とは、製造（せいぞう）する側（がわ）の要求（ようきゅう）を満（み）たすことである。",
+      "options": [
+        { "key": "A", "text": "A. 正（ただ）しい" },
+        { "key": "B", "text": "B. 間違（まちが）っている" }
+      ],
+      "answer": "B",
+      "translationId": "Kualitas adalah memenuhi permintaan pihak pembuat.",
+      "explanationId": "Kualitas adalah memenuhi harapan pelanggan, bukan pihak pembuat."
+    },
+    {
+      "id": "to-ssw-s06-19",
+      "number": 19,
+      "section": "teori",
+      "chapterRef": 7,
+      "questionJp": "軸線（じくせん）をデータムにする場合（ばあい）は、寸法線（すんぽうせん）の延長線上（えんちょうせんじょう）に指示（しじ）する。",
+      "options": [
+        { "key": "A", "text": "A. 正（ただ）しい" },
+        { "key": "B", "text": "B. 間違（まちが）っている" }
+      ],
+      "answer": "A",
+      "translationId": "Kalau sumbu dijadikan datum, ditunjukkan pada perpanjangan garis ukuran.",
+      "explanationId": "Benar."
+    },
+    {
+      "id": "to-ssw-s06-20",
+      "number": 20,
+      "section": "teori",
+      "chapterRef": 4,
+      "questionJp": "リサイクルとは、ゴミを資源（しげん）として再利用（さいりよう）することである。",
+      "options": [
+        { "key": "A", "text": "A. 正（ただ）しい" },
+        { "key": "B", "text": "B. 間違（まちが）っている" }
+      ],
+      "answer": "A",
+      "translationId": "Recycle adalah memanfaatkan kembali sampah sebagai sumber daya.",
+      "explanationId": "Benar."
+    },
+    {
+      "id": "to-ssw-s06-21",
+      "number": 21,
+      "section": "teori",
+      "chapterRef": 4,
+      "questionJp": "物質（ぶっしつ）が水素（すいそ）を失（うしな）うことも、酸化（さんか）と呼（よ）ばれる。",
+      "options": [
+        { "key": "A", "text": "A. 正（ただ）しい" },
+        { "key": "B", "text": "B. 間違（まちが）っている" }
+      ],
+      "answer": "A",
+      "translationId": "Zat kehilangan hidrogen juga disebut oksidasi.",
+      "explanationId": "Benar."
+    },
+    {
+      "id": "to-ssw-s06-22",
+      "number": 22,
+      "section": "teori",
+      "chapterRef": 5,
+      "questionJp": "「選別（せんべつ）」とは、不合格（ふごうかく）のロットをすべて廃棄（はいき）することである。",
+      "options": [
+        { "key": "A", "text": "A. 正（ただ）しい" },
+        { "key": "B", "text": "B. 間違（まちが）っている" }
+      ],
+      "answer": "B",
+      "translationId": "\"Senbetsu\" adalah membuang seluruh lot yang gagal.",
+      "explanationId": "選別 = inspeksi 100% lalu hanya mengirim yang sesuai. Membuang semua = 全数廃棄."
+    },
+    {
+      "id": "to-ssw-s06-23",
+      "number": 23,
+      "section": "teori",
+      "chapterRef": 6,
+      "questionJp": "パスは、ものの重（おも）さを量（はか）るための補助具（ほじょぐ）である。",
+      "options": [
+        { "key": "A", "text": "A. 正（ただ）しい" },
+        { "key": "B", "text": "B. 間違（まちが）っている" }
+      ],
+      "answer": "B",
+      "translationId": "Kaliper (pasu) adalah alat bantu untuk menimbang berat.",
+      "explanationId": "Pasu untuk memindahkan ukuran bagian yang sulit diukur langsung."
+    },
+    {
+      "id": "to-ssw-s06-24",
+      "number": 24,
+      "section": "teori",
+      "chapterRef": 7,
+      "questionJp": "寸法（すんぽう）は、図面（ずめん）の下辺（かへん）か右辺（うへん）から読（よ）めるように描（えが）く。",
+      "options": [
+        { "key": "A", "text": "A. 正（ただ）しい" },
+        { "key": "B", "text": "B. 間違（まちが）っている" }
+      ],
+      "answer": "A",
+      "translationId": "Dimensi ditulis agar terbaca dari sisi bawah atau kanan gambar.",
+      "explanationId": "Benar."
+    },
+    {
+      "id": "to-ssw-s06-25",
+      "number": 25,
+      "section": "teori",
+      "chapterRef": 8,
+      "questionJp": "品質管理（ひんしつかんり）は会社全体（かいしゃぜんたい）で進（すす）めるのが良（よ）い。",
+      "options": [
+        { "key": "A", "text": "A. 正（ただ）しい" },
+        { "key": "B", "text": "B. 間違（まちが）っている" }
+      ],
+      "answer": "A",
+      "translationId": "Pengendalian kualitas sebaiknya dijalankan seluruh perusahaan.",
+      "explanationId": "Benar (latihan 8-7)."
+    },
+    {
+      "id": "to-ssw-s06-26",
+      "number": 26,
+      "section": "teori",
+      "chapterRef": 10,
+      "questionJp": "コンデンサは、小（ちい）さな電気信号（でんきしんごう）を増幅（ぞうふく）する部品（ぶひん）である。",
+      "options": [
+        { "key": "A", "text": "A. 正（ただ）しい" },
+        { "key": "B", "text": "B. 間違（まちが）っている" }
+      ],
+      "answer": "B",
+      "translationId": "Kapasitor adalah komponen penguat sinyal kecil.",
+      "explanationId": "Itu transistor. Kapasitor menyimpan listrik sementara."
+    },
+    {
+      "id": "to-ssw-s06-27",
+      "number": 27,
+      "section": "teori",
+      "chapterRef": 5,
+      "questionJp": "ショア硬さ試験（かたさしけん）は、ダイヤモンドハンマを落下（らっか）させて、跳（は）ね返（かえ）りの高（たか）さから硬（かた）さを求（もと）める。",
+      "options": [
+        { "key": "A", "text": "A. 正（ただ）しい" },
+        { "key": "B", "text": "B. 間違（まちが）っている" }
+      ],
+      "answer": "A",
+      "translationId": "Uji Shore menjatuhkan palu intan dan menentukan kekerasan dari tinggi pantulan.",
+      "explanationId": "Benar, simbol HS."
+    },
+    {
+      "id": "to-ssw-s06-28",
+      "number": 28,
+      "section": "teori",
+      "chapterRef": 4,
+      "questionJp": "pH8の水溶液（すいようえき）は、中性（ちゅうせい）である。",
+      "options": [
+        { "key": "A", "text": "A. 正（ただ）しい" },
+        { "key": "B", "text": "B. 間違（まちが）っている" }
+      ],
+      "answer": "B",
+      "translationId": "Larutan pH 8 bersifat netral.",
+      "explanationId": "pH 8 sedikit basa. Netral = pH 7."
+    },
+    {
+      "id": "to-ssw-s06-29",
+      "number": 29,
+      "section": "teori",
+      "chapterRef": 2,
+      "questionJp": "「絶対安全（ぜったいあんぜん）」は、しっかり対策（たいさく）をすれば実現（じつげん）できると考（かんが）えられている。",
+      "options": [
+        { "key": "A", "text": "A. 正（ただ）しい" },
+        { "key": "B", "text": "B. 間違（まちが）っている" }
+      ],
+      "answer": "B",
+      "translationId": "\"Keselamatan mutlak\" dianggap bisa dicapai kalau tindakan pencegahannya benar.",
+      "explanationId": "Keselamatan mutlak dianggap tidak mungkin. Tujuannya adalah memperkecil bahaya sebanyak mungkin."
+    },
+    {
+      "id": "to-ssw-s06-30",
+      "number": 30,
+      "section": "teori",
+      "chapterRef": 5,
+      "questionJp": "超音波探傷試験（ちょうおんぱたんしょうしけん・UT）は、圧延材（あつえんざい）や鍛造材（たんぞうざい）、溶接部（ようせつぶ）の内部（ないぶ）のキズの検査（けんさ）によく使（つか）われる。",
+      "options": [
+        { "key": "A", "text": "A. 正（ただ）しい" },
+        { "key": "B", "text": "B. 間違（まちが）っている" }
+      ],
+      "answer": "A",
+      "translationId": "UT sering dipakai untuk cacat dalam bahan rol, bahan tempa, dan las.",
+      "explanationId": "Benar."
+    },
+    {
+      "id": "to-ssw-s06-31",
+      "number": 31,
+      "section": "teori",
+      "chapterRef": 3,
+      "questionJp": "QC工程図（こうていず）の「工程名（こうていめい）」の例（れい）として、切断（せつだん）、溶接（ようせつ）、塗装（とそう）などがある。",
+      "options": [
+        { "key": "A", "text": "A. 正（ただ）しい" },
+        { "key": "B", "text": "B. 間違（まちが）っている" }
+      ],
+      "answer": "A",
+      "translationId": "Contoh \"nama proses\" dalam diagram QC adalah pemotongan, pengelasan, pengecatan.",
+      "explanationId": "Benar."
+    },
+    {
+      "id": "to-ssw-s06-32",
+      "number": 32,
+      "section": "teori",
+      "chapterRef": 2,
+      "questionJp": "産業医（さんぎょうい）は、企業（きぎょう）で働（はたら）く人々（ひとびと）の健康（けんこう）を守（まも）る専門（せんもん）の医者（いしゃ）である。",
+      "options": [
+        { "key": "A", "text": "A. 正（ただ）しい" },
+        { "key": "B", "text": "B. 間違（まちが）っている" }
+      ],
+      "answer": "A",
+      "translationId": "Dokter industri adalah dokter ahli yang menjaga kesehatan orang yang bekerja di perusahaan.",
+      "explanationId": "Benar."
+    },
+    {
+      "id": "to-ssw-s06-33",
+      "number": 33,
+      "section": "teori",
+      "chapterRef": 10,
+      "questionJp": "押出加工（おしだしかこう）の製品（せいひん）は、ダイスの穴（あな）の形（かたち）とは関係（かんけい）のない断面（だんめん）になる。",
+      "options": [
+        { "key": "A", "text": "A. 正（ただ）しい" },
+        { "key": "B", "text": "B. 間違（まちが）っている" }
+      ],
+      "answer": "B",
+      "translationId": "Produk ekstrusi memiliki penampang yang tidak berhubungan dengan bentuk lubang die.",
+      "explanationId": "Penampangnya sama dengan bentuk lubang die."
+    },
+    {
+      "id": "to-ssw-s06-34",
+      "number": 34,
+      "section": "teori",
+      "chapterRef": 2,
+      "questionJp": "リスク・アセスメントの最初（さいしょ）の手順（てじゅん）は「対策（たいさく）の実行（じっこう）と徹底（てってい）」である。",
+      "options": [
+        { "key": "A", "text": "A. 正（ただ）しい" },
+        { "key": "B", "text": "B. 間違（まちが）っている" }
+      ],
+      "answer": "B",
+      "translationId": "Langkah pertama risk assessment adalah \"melaksanakan tindakan secara tuntas\".",
+      "explanationId": "Itu langkah terakhir (④). Langkah pertama adalah 危険を見つける."
+    },
+    {
+      "id": "to-ssw-s06-35",
+      "number": 35,
+      "section": "teori",
+      "chapterRef": 5,
+      "questionJp": "ロックウェル硬さ試験（かたさしけん）は、跳（は）ね返（かえ）りの高（たか）さから硬（かた）さを求（もと）める。",
+      "options": [
+        { "key": "A", "text": "A. 正（ただ）しい" },
+        { "key": "B", "text": "B. 間違（まちが）っている" }
+      ],
+      "answer": "B",
+      "translationId": "Rockwell menentukan kekerasan dari tinggi pantulan.",
+      "explanationId": "Itu Shore. Rockwell dari kedalaman lekukan."
+    },
+    {
+      "id": "to-ssw-s06-36",
+      "number": 36,
+      "section": "teori",
+      "chapterRef": 9,
+      "questionJp": "溶接（ようせつ）は、接着剤（せっちゃくざい）やねじより弱（よわ）い結合（けつごう）しか作（つく）れない。",
+      "options": [
+        { "key": "A", "text": "A. 正（ただ）しい" },
+        { "key": "B", "text": "B. 間違（まちが）っている" }
+      ],
+      "answer": "B",
+      "translationId": "Pengelasan hanya menghasilkan sambungan lebih lemah dari lem atau baut.",
+      "explanationId": "Pengelasan menghasilkan sambungan sangat kuat."
+    },
+    {
+      "id": "to-ssw-s06-37",
+      "number": 37,
+      "section": "teori",
+      "chapterRef": 7,
+      "questionJp": "部品（ぶひん）を組（く）み立（た）てるための図面（ずめん）を、配置図（はいちず）という。",
+      "options": [
+        { "key": "A", "text": "A. 正（ただ）しい" },
+        { "key": "B", "text": "B. 間違（まちが）っている" }
+      ],
+      "answer": "B",
+      "translationId": "Gambar untuk merakit komponen disebut gambar tata letak.",
+      "explanationId": "Itu 組立図. 配置図 untuk pemasangan mesin."
+    },
+    {
+      "id": "to-ssw-s06-38",
+      "number": 38,
+      "section": "teori",
+      "chapterRef": 3,
+      "questionJp": "作業標準（さぎょうひょうじゅん）は、ベテランの作業者（さぎょうしゃ）だけが使（つか）うものである。",
+      "options": [
+        { "key": "A", "text": "A. 正（ただ）しい" },
+        { "key": "B", "text": "B. 間違（まちが）っている" }
+      ],
+      "answer": "B",
+      "translationId": "Standar kerja hanya dipakai pekerja senior.",
+      "explanationId": "Standar kerja dibuat agar siapa pun dan kapan pun bisa bekerja aman dengan kualitas sama."
+    },
+    {
+      "id": "to-ssw-s06-39",
+      "number": 39,
+      "section": "teori",
+      "chapterRef": 7,
+      "questionJp": "寸法線（すんぽうせん）には、太（ふと）い破線（はせん）を使（つか）う。",
+      "options": [
+        { "key": "A", "text": "A. 正（ただ）しい" },
+        { "key": "B", "text": "B. 間違（まちが）っている" }
+      ],
+      "answer": "B",
+      "translationId": "Garis ukuran memakai garis putus-putus tebal.",
+      "explanationId": "Garis ukuran memakai garis tipis penuh."
+    },
+    {
+      "id": "to-ssw-s06-40",
+      "number": 40,
+      "section": "teori",
+      "chapterRef": 8,
+      "questionJp": "QCサークル活動（かつどう）は、管理者（かんりしゃ）だけが集（あつ）まって行（おこな）う活動（かつどう）である。",
+      "options": [
+        { "key": "A", "text": "A. 正（ただ）しい" },
+        { "key": "B", "text": "B. 間違（まちが）っている" }
+      ],
+      "answer": "B",
+      "translationId": "Kegiatan QC circle hanya dilakukan oleh para manajer.",
+      "explanationId": "Dilakukan oleh pekerja lapangan."
+    },
+    {
+      "id": "to-ssw-s06-41",
+      "number": 41,
+      "section": "praktik",
+      "chapterRef": 3,
+      "questionJp": "図（ず）の棒（ぼう）グラフの不良（ふりょう）の合計件数（ごうけいけんすう）として正（ただ）しいものを選（えら）びなさい。",
+      "imagePath": "/images/manufacture-to/set-06/q41.png",
+      "options": [
+        { "key": "A", "text": "A. 201件（けん）" },
+        { "key": "B", "text": "B. 159件（けん）" },
+        { "key": "C", "text": "C. 57件（けん）" },
+        { "key": "D", "text": "D. 191件（けん）" }
+      ],
+      "answer": "D",
+      "translationId": "Berapa total jumlah cacat pada grafik batang?",
+      "explanationId": "57 + 55 + 47 + 32 = 191 kasus (Bab 3)."
+    },
+    {
+      "id": "to-ssw-s06-42",
+      "number": 42,
+      "section": "praktik",
+      "chapterRef": 4,
+      "questionJp": "図（ず）のようなふたのない箱（はこ）を板金（ばんきん）で作（つく）る。必要（ひつよう）な板（いた）の面積（めんせき）として正（ただ）しいものを選（えら）びなさい。（板（いた）の厚（あつ）さは考（かんが）えない）",
+      "imagePath": "/images/manufacture-to/set-06/q42.png",
+      "options": [
+        { "key": "A", "text": "A. 2,950cm²" },
+        { "key": "B", "text": "B. 2,200cm²" },
+        { "key": "C", "text": "C. 1,850cm²" },
+        { "key": "D", "text": "D. 3,700cm²" }
+      ],
+      "answer": "A",
+      "translationId": "Kotak tanpa tutup dibuat dari pelat. Berapa luas pelat yang diperlukan?",
+      "explanationId": "Alas p×l + dinding 2×(p×t) + 2×(l×t) = 750 + 1200 + 1000 = 2,950 cm². (Rumus tambahan.)"
+    },
+    {
+      "id": "to-ssw-s06-43",
+      "number": 43,
+      "section": "praktik",
+      "chapterRef": 5,
+      "questionJp": "800個（こ）のロットから40個（こ）のサンプルを抜（ぬ）き取（と）って検査（けんさ）したところ、不適合品（ふてきごうひん）が8個（こ）見（み）つかった。推定（すいてい）される不適合品率（ふてきごうひんりつ）として正（ただ）しいものを選（えら）びなさい。",
+      "options": [
+        { "key": "A", "text": "A. 20%" },
+        { "key": "B", "text": "B. 2%" },
+        { "key": "C", "text": "C. 200%" },
+        { "key": "D", "text": "D. 1%" }
+      ],
+      "answer": "A",
+      "translationId": "Dari lot 800 buah diambil 40 sampel, ditemukan 8 cacat. Berapa rasio cacat yang diperkirakan?",
+      "explanationId": "Rasio cacat = 8 ÷ 40 × 100 = 20% (dihitung dari sampel, Bab 5)."
+    },
+    {
+      "id": "to-ssw-s06-44",
+      "number": 44,
+      "section": "praktik",
+      "chapterRef": 6,
+      "questionJp": "図（ず）のマイクロメータから読（よ）み取（と）れる測定値（そくていち）として正（ただ）しいものを選（えら）びなさい。",
+      "imagePath": "/images/manufacture-to/set-06/q44.png",
+      "options": [
+        { "key": "A", "text": "A. 15.77mm" },
+        { "key": "B", "text": "B. 15.23mm" },
+        { "key": "C", "text": "C. 16.73mm" },
+        { "key": "D", "text": "D. 15.73mm" }
+      ],
+      "answer": "D",
+      "translationId": "Pilih nilai ukur yang terbaca dari mikrometer pada gambar.",
+      "explanationId": "Sleeve: 15 mm + garis setengah mm terlihat (0,5 mm). Thimble menunjuk 23 → 0,23 mm. Hasil 15.73 mm."
+    },
+    {
+      "id": "to-ssw-s06-45",
+      "number": 45,
+      "section": "praktik",
+      "chapterRef": 6,
+      "questionJp": "図（ず）のノギスの目盛（めも）りから読（よ）み取（と）れる測定値（そくていち）として正（ただ）しいものを選（えら）びなさい。（最小読取値（さいしょうよみとりち）0.05mm）",
+      "imagePath": "/images/manufacture-to/set-06/q45.png",
+      "options": [
+        { "key": "A", "text": "A. 85.50mm" },
+        { "key": "B", "text": "B. 84.50mm" },
+        { "key": "C", "text": "C. 126.75mm" },
+        { "key": "D", "text": "D. 83.50mm" }
+      ],
+      "answer": "B",
+      "translationId": "Pilih nilai ukur jangka sorong (nilai baca minimum 0,05 mm).",
+      "explanationId": "Angka 0 vernier ada di antara 84 dan 85 mm pada skala utama. Garis vernier ke-10 berimpit (lihat gambar perbesaran) → 10 × 0,05 = 0.50 mm. 84 + 0.50 = 84.50 mm."
+    },
+    {
+      "id": "to-ssw-s06-46",
+      "number": 46,
+      "section": "praktik",
+      "chapterRef": 6,
+      "questionJp": "25mmのブロックゲージでダイヤルゲージのゼロ点（てん）を合（あ）わせた（①）。測定物（そくていぶつ）に入（い）れ替（か）えると②のようになった。測定物（そくていぶつ）の寸法（すんぽう）として正（ただ）しいものを選（えら）びなさい。",
+      "imagePath": "/images/manufacture-to/set-06/q46.png",
+      "options": [
+        { "key": "A", "text": "A. 28.10mm" },
+        { "key": "B", "text": "B. 23.90mm" },
+        { "key": "C", "text": "C. 25.10mm" },
+        { "key": "D", "text": "D. 26.10mm" }
+      ],
+      "answer": "D",
+      "translationId": "Dial gauge di-nol-kan dengan block gauge 25 mm (①). Setelah diganti benda ukur menjadi ②. Berapa dimensinya?",
+      "explanationId": "Titik nol disetel dengan block gauge 25 mm. Jarum pendek bergerak dari 2 ke 3.10 (+1 mm penuh), jarum panjang di 10 (+0,10 mm), searah jarum jam = lebih besar. 25 + 1.10 = 26.10 mm."
+    },
+    {
+      "id": "to-ssw-s06-47",
+      "number": 47,
+      "section": "praktik",
+      "chapterRef": 7,
+      "questionJp": "図面（ずめん）の「?」の部分（ぶぶん）の実物（じつぶつ）の長（なが）さとして正（ただ）しいものを選（えら）びなさい。（尺度（しゃくど） 1：10）",
+      "imagePath": "/images/manufacture-to/set-06/q47.png",
+      "options": [
+        { "key": "A", "text": "A. 40mm" },
+        { "key": "B", "text": "B. 50mm" },
+        { "key": "C", "text": "C. 400mm" },
+        { "key": "D", "text": "D. 4mm" }
+      ],
+      "answer": "C",
+      "translationId": "Berapa panjang sebenarnya bagian \"?\" pada gambar?",
+      "explanationId": "Skala 1 : 10 adalah skala perkecilan (縮尺). Panjang asli = 40 × 10 ÷ 1 = 400 mm (Bab 7)."
+    },
+    {
+      "id": "to-ssw-s06-48",
+      "number": 48,
+      "section": "praktik",
+      "chapterRef": 9,
+      "questionJp": "図（ず）のように、外径（がいけい）60mmの丸棒（まるぼう）を切削速度（せっさくそくど）226.08m/minで旋削（せんさく）する。主軸（しゅじく）の回転数（かいてんすう）として正（ただ）しいものを選（えら）びなさい。（π = 3.14）",
+      "imagePath": "/images/manufacture-to/set-06/q48.png",
+      "options": [
+        { "key": "A", "text": "A. 1,200min⁻¹" },
+        { "key": "B", "text": "B. 12,000min⁻¹" },
+        { "key": "C", "text": "C. 120min⁻¹" },
+        { "key": "D", "text": "D. 2,400min⁻¹" }
+      ],
+      "answer": "A",
+      "translationId": "Batang φ60 mm dibubut dengan kecepatan potong 226.08 m/menit. Berapa putaran spindel? (π = 3,14)",
+      "explanationId": "N = 1000 × V ÷ (π × D) = 1000 × 226.08 ÷ (3,14 × 60) = 1200 min⁻¹. (Rumus tambahan, tidak ada di modul.)"
+    },
+    {
+      "id": "to-ssw-s06-49",
+      "number": 49,
+      "section": "praktik",
+      "chapterRef": 9,
+      "questionJp": "図（ず）のように、外径（がいけい）100mmの丸棒（まるぼう）を主軸回転数（しゅじくかいてんすう）1000min⁻¹で旋削（せんさく）している。このときの切削速度（せっさくそくど）に一番（いちばん）近（ちか）いものを選（えら）びなさい。（π = 3.14）",
+      "imagePath": "/images/manufacture-to/set-06/q49.png",
+      "options": [
+        { "key": "A", "text": "A. 約（やく）314m/min" },
+        { "key": "B", "text": "B. 約（やく）100m/min" },
+        { "key": "C", "text": "C. 約（やく）31m/min" },
+        { "key": "D", "text": "D. 約（やく）3140m/min" }
+      ],
+      "answer": "A",
+      "translationId": "Batang φ100 mm dibubut pada 1000 min⁻¹. Kecepatan potong yang paling mendekati? (π = 3,14)",
+      "explanationId": "V = π × D × N ÷ 1000 = 3,14 × 100 × 1000 ÷ 1000 = 314.00 ≈ 314 m/menit. (Rumus tambahan.)"
+    },
+    {
+      "id": "to-ssw-s06-50",
+      "number": 50,
+      "section": "praktik",
+      "chapterRef": 10,
+      "questionJp": "抵抗（ていこう）25Ωに50Vの電圧（でんあつ）をかけた。流（なが）れる電流（でんりゅう）として正（ただ）しいものを選（えら）びなさい。",
+      "imagePath": "/images/manufacture-to/set-06/q50.png",
+      "options": [
+        { "key": "A", "text": "A. 75A" },
+        { "key": "B", "text": "B. 1250A" },
+        { "key": "C", "text": "C. 4A" },
+        { "key": "D", "text": "D. 2A" }
+      ],
+      "answer": "D",
+      "translationId": "Hambatan 25 Ω diberi tegangan 50 V. Berapa arusnya?",
+      "explanationId": "I = V ÷ R = 50 ÷ 25 = 2 A (Bab 10, hukum Ohm)."
+    }
+  ]
+}
