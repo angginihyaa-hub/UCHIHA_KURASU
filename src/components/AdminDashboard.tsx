@@ -435,7 +435,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       onMessage: handleRealtimeMessage,
     });
 
-    // Layer 3: Lightweight live-sync fallback (every 15s when visible + instant on tab focus)
+    // Layer 3: Manual & tab-focus sync only (no background interval polling to save Supabase egress)
     let syncing = false;
     const syncLiveNow = async () => {
       if (!active || syncing || document.visibilityState === 'hidden') return;
@@ -451,7 +451,6 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       }
     };
 
-    const syncTimer = window.setInterval(syncLiveNow, 15000);
     const onVisibilityOrFocus = () => {
       if (document.visibilityState === 'visible') {
         void syncLiveNow();
@@ -481,7 +480,6 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       active = false;
       wsConn.disconnect();
       sseConn.disconnect();
-      window.clearInterval(syncTimer);
       window.clearInterval(clockTimer);
       window.removeEventListener('focus', onVisibilityOrFocus);
       document.removeEventListener('visibilitychange', onVisibilityOrFocus);

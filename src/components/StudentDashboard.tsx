@@ -258,8 +258,6 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
 
   useEffect(() => {
     refreshCommunity();
-    const intervalId = window.setInterval(refreshCommunity, 25000);
-    return () => window.clearInterval(intervalId);
   }, [activeTab]);
 
   useEffect(() => {
@@ -299,13 +297,11 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
     };
     window.addEventListener('focus', onFocus);
     document.addEventListener('visibilitychange', onVisibilityChange);
-    const intervalId = window.setInterval(syncMenuLocks, 15000);
 
     return () => {
       active = false;
       window.removeEventListener('focus', onFocus);
       document.removeEventListener('visibilitychange', onVisibilityChange);
-      window.clearInterval(intervalId);
     };
   }, [activeTab, homeSubView]);
 

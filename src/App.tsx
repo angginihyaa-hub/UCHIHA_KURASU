@@ -56,10 +56,10 @@ export default function App() {
     return () => setOnKickedHandler(null);
   }, []);
 
-  // Maintain live member presence heartbeat on dashboard (every 45s while tab visible)
+  // Sync member state when returning to tab (no background interval polling)
   useEffect(() => {
     if (!user || user.role !== 'student' || screen !== 'unified-dashboard') return;
-    const hb = window.setInterval(() => {
+    const syncMe = () => {
       if (document.visibilityState === 'hidden') return;
       api
         .getMe()
@@ -70,14 +70,18 @@ export default function App() {
         .catch(() => {
           // Kick error is handled globally via api.ts onKickedHandler
         });
-    }, 45000);
-    return () => window.clearInterval(hb);
+    };
+    const onVis = () => {
+      if (document.visibilityState === 'visible') syncMe();
+    };
+    document.addEventListener('visibilitychange', onVis);
+    return () => document.removeEventListener('visibilitychange', onVis);
   }, [user, screen]);
 
-  // Maintain live host sync on unified dashboard (every 30s while tab visible)
+  // Sync host state when returning to tab (no background interval polling)
   useEffect(() => {
     if (!user || user.role !== 'admin' || screen !== 'unified-dashboard') return;
-    const poll = window.setInterval(() => {
+    const syncHost = () => {
       if (document.visibilityState === 'hidden') return;
       api
         .getAdminLiveSync()
@@ -93,10 +97,14 @@ export default function App() {
           );
         })
         .catch(() => {
-          // Ignore transient polling errors
+          // Ignore transient sync errors
         });
-    }, 30000);
-    return () => window.clearInterval(poll);
+    };
+    const onVis = () => {
+      if (document.visibilityState === 'visible') syncHost();
+    };
+    document.addEventListener('visibilitychange', onVis);
+    return () => document.removeEventListener('visibilitychange', onVis);
   }, [user, screen]);
 
   const loadMemberDashboard = useCallback(async () => {

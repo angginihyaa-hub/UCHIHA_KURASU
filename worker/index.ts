@@ -390,14 +390,26 @@ app.onError((err, c) => {
 });
 
 // ==================== AUTH ROUTES ====================
+function formatSupabaseErrorMessage(err: { message?: string } | null | undefined): string {
+  const msg = String(err?.message || '').toLowerCase();
+  if (msg.includes('exceed_egress_quota') || msg.includes('restricted')) {
+    return 'Layanan database Supabase sedang dibatasi karena kuota egress habis. Admin perlu membuka limit/upgrade di dashboard Supabase.';
+  }
+  return 'Koneksi ke database sedang bermasalah. Silakan coba sesaat lagi.';
+}
+
 app.get('/api/auth/status', async (c) => {
   const envAdmin = getEnvAdminCredentials(c.env);
   const supabase = getSupabase(c.env);
-  const { data: adminRow } = await supabase
+  const { data: adminRow, error: adminErr } = await supabase
     .from('admins')
     .select('username')
     .limit(1)
     .maybeSingle<{ username: string }>();
+
+  if (adminErr && !envAdmin) {
+    return c.json({ error: formatSupabaseErrorMessage(adminErr) }, 503);
+  }
 
   return c.json({
     adminConfiguredViaEnv: Boolean(envAdmin),
@@ -635,11 +647,15 @@ app.post('/api/auth/login', async (c) => {
   }
 
   const supabase = getSupabase(c.env);
-  const { data: student } = await supabase
+  const { data: student, error: studentErr } = await supabase
     .from('students')
     .select('*')
     .eq('username', username)
     .maybeSingle<DbStudentRow>();
+
+  if (studentErr) {
+    return c.json({ error: formatSupabaseErrorMessage(studentErr) }, 503);
+  }
 
   if (student?.needs_setup) {
     return c.json(
@@ -711,11 +727,15 @@ app.post('/api/auth/login', async (c) => {
 app.post('/api/auth/admin/claim', async (c) => {
   const envAdmin = getEnvAdminCredentials(c.env);
   const supabase = getSupabase(c.env);
-  const { data: existingAdmin } = await supabase
+  const { data: existingAdmin, error: adminCheckErr } = await supabase
     .from('admins')
     .select('username')
     .limit(1)
     .maybeSingle<{ username: string }>();
+
+  if (adminCheckErr && !envAdmin) {
+    return c.json({ error: formatSupabaseErrorMessage(adminCheckErr) }, 503);
+  }
 
   if (envAdmin || existingAdmin) {
     return c.json({ error: 'Akun Host Admin sudah aktif. Silakan gunakan Login Admin.' }, 403);
@@ -785,7 +805,10 @@ app.post('/api/auth/admin/login', async (c) => {
     });
   }
 
-  const { data: adminRows } = await supabase.from('admins').select('*').limit(1);
+  const { data: adminRows, error: adminErr } = await supabase.from('admins').select('*').limit(1);
+  if (adminErr) {
+    return c.json({ error: formatSupabaseErrorMessage(adminErr) }, 503);
+  }
   const admin = (adminRows?.[0] as DbAdminRow | undefined) ?? null;
   if (!admin) {
     return c.json(
