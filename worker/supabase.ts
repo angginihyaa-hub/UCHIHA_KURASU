@@ -231,7 +231,7 @@ export async function fetchAllRows<T>(
 }
 
 export const OPEN_CRUCIAL_STEP_MIN = 25;
-export const OPEN_CRUCIAL_STEP_MAX = 34;
+export const OPEN_CRUCIAL_STEP_MAX = 39;
 
 /**
  * Crucial JFT-Basic packages (STEP 25–34) that every student may access directly

@@ -422,7 +422,7 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
 
   const passedStepsCount = useMemo(() => steps.filter((s) => s.passed).length, [steps]);
   const crucialStepsCount = useMemo(
-    () => steps.filter((s) => s.stepNumber >= 25 && s.stepNumber <= 34).length,
+    () => steps.filter((s) => s.stepNumber >= 25 && s.stepNumber <= 39).length,
     [steps],
   );
   const openReadyCount = useMemo(
@@ -463,7 +463,7 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
   const filteredSteps = useMemo(() => {
     const q = stepSearch.trim().toLowerCase();
     return steps.filter((step) => {
-      const isCrucial = step.stepNumber >= 25 && step.stepNumber <= 34;
+      const isCrucial = step.stepNumber >= 25 && step.stepNumber <= 39;
       if (stepFilter === 'open' && (!step.unlocked || step.passed)) return false;
       if (stepFilter === 'crucial' && !isCrucial) return false;
       if (stepFilter === 'passed' && !step.passed) return false;
@@ -1418,7 +1418,7 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
                             Pilih Soal Simulasi CBT (Terbuka &amp; Krusial)
                           </h4>
                           <p className="text-xs text-[#64748B] dark:text-zinc-400">
-                            Akses diatur oleh sistem KKM ≥ 220 &amp; kontrol Anggi Sensei (Step Terbuka: 1–{user.unlockedStep} + Krusial 25–34).
+                            Akses diatur oleh sistem KKM ≥ 220 &amp; kontrol Anggi Sensei (Step Terbuka: 1–{user.unlockedStep} + Krusial 25–39).
                           </p>
                         </div>
                         <button
@@ -1435,7 +1435,7 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
                           .filter((s) => s.unlocked && s.questionCount > 0)
                           .slice(0, 8)
                           .map((st) => {
-                            const isCrucial = st.stepNumber >= 25 && st.stepNumber <= 34;
+                            const isCrucial = st.stepNumber >= 25 && st.stepNumber <= 39;
                             const lastAttemptForStep = attempts.find(
                               (a) => a.stepNumber === st.stepNumber,
                             );
@@ -1697,7 +1697,7 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
                   <h2 className="text-lg font-extrabold text-[#1E2238] dark:text-white">Daftar Step Simulasi JFT-Basic</h2>
                   <p className="text-xs text-[#64748B] dark:text-zinc-400 mt-0.5">
                     Step 1–24 berjenjang (≥ 220) ·{' '}
-                    <strong className="text-[#B45309] dark:text-amber-300">Step 25–34 Krusial terbuka untuk semua siswa</strong>
+                    <strong className="text-[#B45309] dark:text-amber-300">Step 25–39 Krusial terbuka untuk semua siswa</strong>
                   </p>
                 </div>
 
@@ -1721,7 +1721,7 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
                   [
                     { id: 'all', label: `Semua (${steps.length})` },
                     { id: 'open', label: `Siap Dikerjakan (${openReadyCount})` },
-                    { id: 'crucial', label: `Step Krusial 25–34 (${crucialStepsCount})` },
+                    { id: 'crucial', label: `Step Krusial 25–39 (${crucialStepsCount})` },
                     { id: 'passed', label: `Sudah Lulus (${passedStepsCount})` },
                     { id: 'locked', label: 'Terkunci' },
                   ] as const
@@ -1751,7 +1751,7 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
               ) : (
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                   {filteredSteps.map((step) => {
-                    const isCrucialOpen = step.stepNumber >= 25 && step.stepNumber <= 34;
+                    const isCrucialOpen = step.stepNumber >= 25 && step.stepNumber <= 39;
                     const isLocked = !step.unlocked;
                     const draft = step.inProgress;
                     const hasDraft = Boolean(draft);
@@ -2546,7 +2546,7 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
                         : 'Semua Step Terbuka Sudah Dikerjakan'}
                     </div>
                     <p className="text-xs text-[#64748B] dark:text-zinc-400">
-                      Step Krusial (25–34) juga dapat diakses langsung melalui menu TO 準備 → Paket Step.
+                      Step Krusial (25–39) juga dapat diakses langsung melalui menu TO 準備 → Paket Step.
                     </p>
                   </div>
                   <button

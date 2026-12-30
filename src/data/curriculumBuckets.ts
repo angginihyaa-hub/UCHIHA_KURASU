@@ -54,7 +54,7 @@ export interface IrodoriLevelProgressSummary {
 }
 
 const CRUCIAL_STEP_MIN = 25;
-const CRUCIAL_STEP_MAX = 34;
+const CRUCIAL_STEP_MAX = 39;
 
 /**
  * 24 ekspresi kosakata & instruksi kelas Bab 1 (第1課: おはようございます)
